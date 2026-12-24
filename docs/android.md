@@ -57,8 +57,8 @@ The app is native Kotlin with Jetpack Compose screens and Material 3 components 
   `generate-phone-conversation.ts`,
   `generate-phone-call-turns.ts`,
   `generate-phone-cards.ts`,
-  `generate-phone-settings.ts` and the phone's message files from `generate-messages.ts`) writes an Android output beside its iPhone one,
-  and `pnpm check` holds both fresh.
+  `generate-phone-settings.ts` and the phone's message files from `generate-messages.ts`) writes an Android output beside its iPhone one;
+  git holds neither, and `pnpm install` and every phone build write both.
   Words go to `strings.xml` with plurals in every catalog language, Arabic right to left.
 - **Cards and panels.**
   Card and panel bodies run the generated card runtime in a sandboxed Android System WebView, with a page for the card shown and its neighbours, capped by the phone's memory class.
