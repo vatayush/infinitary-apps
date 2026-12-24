@@ -5,7 +5,7 @@ import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
 import { COMPILED_PATH, inlineCatalogPlugin } from "./generate-messages.ts";
 import { HOST_MODULES, PHONE_CARD_CATALOG, PHONE_CARD_CATALOG_GLOBAL } from "./phone-card-modules.ts";
-import { ANDROID_ASSETS, ANDROID_WEBVIEW_TARGET } from "./phone-android.ts";
+import { ANDROID_ASSETS, ANDROID_WEBVIEW_TARGET, gitHeld } from "./phone-android.ts";
 
 /**
  * INF-64 piece 4: bundle the actual desktop bridge/styles, not a second form implementation.
@@ -19,6 +19,7 @@ function keep(name: string, contents: string | Buffer, into = directory) {
   const path = join(into, name);
   const bytes = Buffer.from(contents);
   if (check) {
+    if (!gitHeld(REPO_ROOT, [relative(REPO_ROOT, path)]).size) return;
     if (!readFileSync(path).equals(bytes)) throw staleGeneratedFile(relative(REPO_ROOT, path), "node scripts/generate-phone-cards.ts");
   } else { mkdirSync(into, { recursive: true }); writeFileSync(path, bytes); }
 }
@@ -77,7 +78,8 @@ for (const [target, into] of [["safari18", directory], [ANDROID_WEBVIEW_TARGET, 
   // INF-3830 piece 2: the parent page of each of the captain's panels, built from the desktop's frame controller.
   await bundle("panelHost.ts", "PhonePanelHost", "PanelHost.generated.js", target, into);
 }
-keep(HOST_MODULES, `${JSON.stringify(modules, null, 2)}\n`, REPO_ROOT);
+// --files-only is a build writing its files: the committed record is a change's own to write.
+if (!process.argv.includes("--files-only")) keep(HOST_MODULES, `${JSON.stringify(modules, null, 2)}\n`, REPO_ROOT);
 const runner = await openModuleRunner();
 try {
   const { frameFontFileNames } = await runner.import<{ frameFontFileNames(): string[] }>(join(REPO_ROOT, "src/renderer/src/plugins/frames/frameStylesheet.ts"));
