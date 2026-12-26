@@ -88,6 +88,7 @@
     "src/preload/readableRequest.ts",
     // The rules a window over a connection keeps, which the browser door's page keeps too.
     "src/main/callsHere.ts",
+    "src/main/attendance.ts",
     "src/main/view/browserWatches.ts",
     // How a request past half a frame goes in parts, which the browser door's page packs too.
     "src/core/connection/stagedText.ts",

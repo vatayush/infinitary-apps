@@ -101,7 +101,7 @@ test("a paired browser is notified of a card while its page is closed, opens it 
     await ask(page, SECOND_AWAY);
     await expect.poll(() => service.posts.length, { timeout: 30_000 }).toBe(2);
     const opened = () => service.posts.map((post) => stood.opened(post.body));
-    const asked = opened()[0]?.cardId ?? "";
+    const asked = String(opened()[0]?.cardId);
     await page.evaluate(([id, text]) => window.infinitary.cards.reply(id, { text }), [
       asked,
       PUSHED_QUESTION,

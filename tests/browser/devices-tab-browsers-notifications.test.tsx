@@ -1,3 +1,4 @@
+import type { NotificationsHere } from "@shared/browserPush";
 import * as m from "@shared/i18n/messages.generated";
 import { IN_BROWSER_ATTRIBUTE } from "@shared/platform";
 import { expect, test } from "vitest";
@@ -25,7 +26,7 @@ const PHONE = {
 test("a browser's notifications are said in its row, and turned on from the browser itself", async () => {
   document.documentElement.setAttribute(IN_BROWSER_ATTRIBUTE, "");
   const off = { ...CHROME, notifications: { on: false } };
-  let here = "ask";
+  let here: NotificationsHere["state"] = "ask";
   const { bridge } = await openedBrowsers(view({ browsers: [off, PHONE] }));
   bridge.answer("inf:browsers:notifications-here", () => ({ state: here }));
   bridge.push("inf:browsers", view({ browsers: [off, PHONE] }));

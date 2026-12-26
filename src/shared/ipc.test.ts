@@ -347,11 +347,11 @@ describe("ipc contract", () => {
       "inf:app:start-details",
       "inf:app:start-here",
       "inf:app:stop-command",
-      // INF-15581's approved plan: one call drawn in every page of this program, the card
-      // overlay's panel included, and what those pages ask of the one holding it.
       // A browser window's own notifications, which the desktop app answers with none (docs/browser-door.md).
       "inf:browsers:notifications-here",
       "inf:browsers:notify-here",
+      // INF-15581's approved plan: one call drawn in every page of this program, the card
+      // overlay's panel included, and what those pages ask of the one holding it.
       "inf:call:ask",
       "inf:call:share",
       "inf:call:shared",
