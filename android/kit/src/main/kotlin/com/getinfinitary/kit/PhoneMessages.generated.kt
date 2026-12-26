@@ -2127,6 +2127,7 @@ object PhoneMessages {
     fun `devicesBrowserAdd`(): String = PhoneWords.format("devicesBrowserAdd", listOf())
     fun `devicesBrowserCodeLabel`(): String = PhoneWords.format("devicesBrowserCodeLabel", listOf())
     fun `devicesBrowserConnected`(): String = PhoneWords.format("devicesBrowserConnected", listOf())
+    fun `devicesBrowserConnectedTailscale`(`name`: String): String = PhoneWords.format("devicesBrowserConnectedTailscale", listOf(`name`))
     fun `devicesBrowserCopy`(): String = PhoneWords.format("devicesBrowserCopy", listOf())
     fun `devicesBrowserExpired`(): String = PhoneWords.format("devicesBrowserExpired", listOf())
     fun `devicesBrowserMakeFailed`(): String = PhoneWords.format("devicesBrowserMakeFailed", listOf())

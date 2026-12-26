@@ -2307,6 +2307,7 @@
     <string name="devicesBrowserAdd">Webブラウザから操作</string>
     <string name="devicesBrowserCodeLabel">このコンピューターの Tailscale 名で開くブラウザ用リンクのコード</string>
     <string name="devicesBrowserConnected">現在開いています</string>
+    <string name="devicesBrowserConnectedTailscale">現在 Tailscale 経由で %1$s として開いています</string>
     <string name="devicesBrowserCopy">リンクをコピー</string>
     <string name="devicesBrowserExpired">どのブラウザにも使われないまま、ブラウザ用リンクの期限が切れました。</string>
     <string name="devicesBrowserMakeFailed">Infinitary はブラウザ用リンクを作成できませんでした。もう一度お試しください。</string>
@@ -2333,7 +2334,7 @@
     <string name="devicesBrowserTailscaleFetching">%1$s の証明書を取得しています…</string>
     <string name="devicesBrowserTailscaleGet">証明書を取得</string>
     <string name="devicesBrowserTailscaleNoCertificates">このコンピューターでは Tailscale が動いていますが、Tailscale ネットワークに HTTPS 証明書がありません。別のデバイスから開くには、Tailscale の DNS 設定で MagicDNS と HTTPS をオンにしてください。</string>
-    <string name="devicesBrowserTailscaleNone">別のデバイスから開くには、このコンピューターで Tailscale アプリを実行し、Tailscale の DNS 設定で HTTPS 証明書をオンにしてください。</string>
+    <string name="devicesBrowserTailscaleNone">別のデバイスから開くには、このコンピューターで内蔵 Tailscale をオンにするか Tailscale アプリを実行し、Tailscale の DNS 設定で HTTPS 証明書をオンにしてください。</string>
     <string name="devicesBrowserTailscaleOpenConsole">Tailscale の DNS 設定を開く</string>
     <string name="devicesBrowserTailscalePublic">%1$s という名前は公開の証明書ログに記録され、誰でも閲覧できます。</string>
     <string name="devicesBrowserTryAgain">再試行</string>

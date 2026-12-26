@@ -2031,6 +2031,7 @@
 "devicesBrowserAdd" = "التحكم من متصفح ويب";
 "devicesBrowserCodeLabel" = "رمز رابط المتصفح على اسم هذا الحاسوب في Tailscale";
 "devicesBrowserConnected" = "مفتوح الآن";
+"devicesBrowserConnectedTailscale" = "مفتوح الآن عبر Tailscale باسم %1$@";
 "devicesBrowserCopy" = "نسخ الرابط";
 "devicesBrowserExpired" = "انتهت صلاحية رابط المتصفح قبل أن يستخدمه أي متصفح.";
 "devicesBrowserMakeFailed" = "تعذّر على Infinitary إنشاء رابط للمتصفح. حاول مرة أخرى.";
@@ -2057,7 +2058,7 @@
 "devicesBrowserTailscaleFetching" = "جارٍ الحصول على الشهادة للاسم %1$@…";
 "devicesBrowserTailscaleGet" = "الحصول على الشهادة";
 "devicesBrowserTailscaleNoCertificates" = "يعمل Tailscale على هذا الحاسوب، لكن شبكة Tailscale الخاصة بك ليس فيها شهادات HTTPS. فعّل MagicDNS وHTTPS في إعدادات DNS في Tailscale لفتحه من جهاز آخر.";
-"devicesBrowserTailscaleNone" = "لفتحه من جهاز آخر، شغّل تطبيق Tailscale على هذا الحاسوب وفعّل شهادات HTTPS في إعدادات DNS في Tailscale.";
+"devicesBrowserTailscaleNone" = "لفتحه من جهاز آخر، فعّل Tailscale المدمج أو شغّل تطبيق Tailscale على هذا الحاسوب، ثم فعّل شهادات HTTPS في إعدادات DNS في Tailscale.";
 "devicesBrowserTailscaleOpenConsole" = "فتح إعدادات DNS في Tailscale";
 "devicesBrowserTailscalePublic" = "سيظهر الاسم %1$@ في سجلات الشهادات العامة التي يستطيع أي شخص قراءتها.";
 "devicesBrowserTryAgain" = "المحاولة مجددًا";

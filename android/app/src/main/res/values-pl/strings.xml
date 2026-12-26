@@ -2580,6 +2580,7 @@
     <string name="devicesBrowserAdd">Steruj z przeglądarki</string>
     <string name="devicesBrowserCodeLabel">Kod linku dla przeglądarki pod nazwą Tailscale tego komputera</string>
     <string name="devicesBrowserConnected">Otwarta teraz</string>
+    <string name="devicesBrowserConnectedTailscale">Otwarta teraz przez Tailscale pod nazwą %1$s</string>
     <string name="devicesBrowserCopy">Skopiuj link</string>
     <string name="devicesBrowserExpired">Link dla przeglądarki wygasł, zanim użyła go jakakolwiek przeglądarka.</string>
     <string name="devicesBrowserMakeFailed">Aplikacji Infinitary nie udało się utworzyć linku dla przeglądarki. Spróbuj ponownie.</string>
@@ -2606,7 +2607,7 @@
     <string name="devicesBrowserTailscaleFetching">Pobieranie certyfikatu dla nazwy %1$s…</string>
     <string name="devicesBrowserTailscaleGet">Pobierz certyfikat</string>
     <string name="devicesBrowserTailscaleNoCertificates">Tailscale działa na tym komputerze, ale twoja sieć Tailscale nie ma certyfikatów HTTPS. Włącz MagicDNS i HTTPS w ustawieniach DNS w Tailscale, aby otwierać go z innego urządzenia.</string>
-    <string name="devicesBrowserTailscaleNone">Aby otwierać go z innego urządzenia, uruchom aplikację Tailscale na tym komputerze i włącz certyfikaty HTTPS w ustawieniach DNS w Tailscale.</string>
+    <string name="devicesBrowserTailscaleNone">Aby otwierać go z innego urządzenia, włącz Wbudowany Tailscale lub uruchom aplikację Tailscale na tym komputerze, a potem włącz certyfikaty HTTPS w ustawieniach DNS w Tailscale.</string>
     <string name="devicesBrowserTailscaleOpenConsole">Otwórz ustawienia DNS w Tailscale</string>
     <string name="devicesBrowserTailscalePublic">Nazwa %1$s pojawi się w publicznych dziennikach certyfikatów, które każdy może przeczytać.</string>
     <string name="devicesBrowserTryAgain">Spróbuj ponownie</string>

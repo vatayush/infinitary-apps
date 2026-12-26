@@ -122,9 +122,10 @@ Ele controla seu imediato como outro computador faz.
 Cada link funciona uma vez, por dez minutos.
 O navegador guarda uma chave que nunca sai dele, então não precisa de link de novo.
 
-Para abrir de outro dispositivo, rode o app do Tailscale no computador onde seu imediato mora e ative MagicDNS e HTTPS nos ajustes de DNS do Tailscale.
+Para abrir de outro dispositivo, ative o **Tailscale integrado** em Ajustes → **Dispositivos** no computador onde seu imediato mora, ou rode o app do Tailscale nele, e ative MagicDNS e HTTPS nos ajustes de DNS do Tailscale.
 Depois pressione **Obter o certificado**.
 O certificado do Tailscale coloca o nome desse computador em registros públicos de certificados, que qualquer pessoa pode ler.
+Enquanto o Tailscale integrado está ativado, o segundo link usa o nome próprio dele, que começa com `infinitary-`.
 
 Um navegador não tem ditado, tecla que mostra cartões sobre outros apps nem atualizações próprias.
 

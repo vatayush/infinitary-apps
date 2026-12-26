@@ -101,7 +101,11 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
   The browser door beside it,
   at its own fixed port,
   listens only while a browser is paired or a link to pair one is open,
-  on loopback over plain http and at the computer's Tailscale name over TLS 1.3 with the Tailscale app's certificate,
+  on loopback over plain http and at the computer's Tailscale names over TLS 1.3,
+  each with the certificate Tailscale gives that name:
+  on the Tailscale app's address,
+  and on port 443 of the built-in Tailscale device,
+  which passes it those connections over loopback,
   and admits only a browser that signs a fresh challenge of its own origin with a key the captain paired;
   the device door still refuses every browser (`docs/browser-door.md`).
   The local door listens on loopback alone for as long as the app runs, over TLS 1.3 with a key of its own, and admits only a client that read its key from a folder only this account can open (`docs/connection.md`, "The local door").

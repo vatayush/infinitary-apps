@@ -122,9 +122,10 @@ Nó điều khiển thuyền phó của bạn như một máy tính khác.
 Mỗi liên kết chỉ dùng được một lần, trong mười phút.
 Trình duyệt giữ một khóa không bao giờ rời khỏi nó, nên không cần liên kết nữa.
 
-Để mở nó từ một thiết bị khác, chạy ứng dụng Tailscale trên máy tính nơi thuyền phó của bạn sống và bật MagicDNS và HTTPS trong cài đặt DNS của Tailscale.
+Để mở nó từ một thiết bị khác, bật **Tailscale tích hợp** trong Cài đặt → **Thiết bị** trên máy tính nơi thuyền phó của bạn sống, hoặc chạy ứng dụng Tailscale trên đó, và bật MagicDNS và HTTPS trong cài đặt DNS của Tailscale.
 Sau đó nhấn **Lấy chứng chỉ**.
 Chứng chỉ của Tailscale đưa tên máy tính đó vào nhật ký chứng chỉ công khai, mà ai cũng đọc được.
+Khi Tailscale tích hợp đang bật, liên kết thứ hai dùng tên riêng của nó, bắt đầu bằng `infinitary-`.
 
 Trình duyệt không có đọc chính tả, phím hiện thẻ phía trên ứng dụng khác hay bản cập nhật riêng.
 

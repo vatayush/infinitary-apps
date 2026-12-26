@@ -71,18 +71,22 @@ export function BrowsersSection({ fromAView }: { fromAView: boolean }) {
     }
   }, [invite, linked, now]);
 
-  // A certificate that came after the link was made: the link at the Tailscale name replaces it.
+  // A certificate, or built-in Tailscale, that came after the link was made: the link at the name
+  // Settings now says replaces it.
   // The new link opens before the old one stops: with no browser paired and no link open the home
   // drops its Tailscale reading, and the next link would again be for this computer alone.
-  const tailscaleReady = view?.tailscale.state === "ready";
-  const stale = invite !== null && !invite.tailscale && tailscaleReady;
-  // Once each time Tailscale turns ready: where another program holds the door's port at the
+  const readyName = view?.tailscale.state === "ready" ? view.tailscale.name : null;
+  const stale =
+    invite !== null &&
+    readyName !== null &&
+    (!invite.tailscale || new URL(invite.tailscale).hostname !== readyName);
+  // Once for each name that turns ready: where another program holds the door's port at the
   // Tailscale address, no new link has one there either.
-  const renewed = useRef(false);
+  const renewedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!tailscaleReady) renewed.current = false;
-    if (!stale || !invite || renewed.current) return;
-    renewed.current = true;
+    if (!readyName) renewedFor.current = null;
+    if (!stale || !invite || renewedFor.current === readyName) return;
+    renewedFor.current = readyName;
     const stop = (handle: string) =>
       void browsersApi()
         .stop(handle)
@@ -103,7 +107,7 @@ export function BrowsersSection({ fromAView }: { fromAView: boolean }) {
     return () => {
       replaces = false;
     };
-  }, [stale, tailscaleReady, invite]);
+  }, [stale, readyName, invite]);
 
   const ids = view?.browsers.map((browser) => browser.id) ?? [];
   const stop = stopAt !== null && ids.includes(stopAt) ? stopAt : (ids[0] ?? null);
@@ -252,7 +256,9 @@ export function BrowsersSection({ fromAView }: { fromAView: boolean }) {
                   <span className="fm-devices-name">{browser.name}</span>
                   <span className="fm-devices-detail">
                     {browser.connected
-                      ? m.devicesBrowserConnected()
+                      ? browser.tailscaleCaller
+                        ? m.devicesBrowserConnectedTailscale({ name: browser.tailscaleCaller })
+                        : m.devicesBrowserConnected()
                       : m.devicesBrowserPaired({
                           date: formatDate(browser.pairedAt, { dateStyle: "medium" }),
                         })}
@@ -330,7 +336,7 @@ function BrowserLink({ link, say, open }: { link: string; say?: string; open?: b
 }
 
 /**
- * Where a browser on another device stands with the Tailscale app here:
+ * Where a browser on another device stands with Tailscale here, built in or its own app:
  * what to turn on, the public-logs notice before the first certificate, or
  * the certificate being fetched or refused.
  */

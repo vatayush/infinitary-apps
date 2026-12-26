@@ -2307,6 +2307,7 @@
     <string name="devicesBrowserAdd">Điều khiển từ trình duyệt web</string>
     <string name="devicesBrowserCodeLabel">Mã cho liên kết trình duyệt tại tên Tailscale của máy tính này</string>
     <string name="devicesBrowserConnected">Đang mở</string>
+    <string name="devicesBrowserConnectedTailscale">Đang mở qua Tailscale với tên %1$s</string>
     <string name="devicesBrowserCopy">Sao chép liên kết</string>
     <string name="devicesBrowserExpired">Liên kết trình duyệt đã hết hạn trước khi trình duyệt nào kịp dùng.</string>
     <string name="devicesBrowserMakeFailed">Infinitary không thể tạo liên kết trình duyệt. Hãy thử lại.</string>
@@ -2333,7 +2334,7 @@
     <string name="devicesBrowserTailscaleFetching">Đang lấy chứng chỉ cho %1$s…</string>
     <string name="devicesBrowserTailscaleGet">Lấy chứng chỉ</string>
     <string name="devicesBrowserTailscaleNoCertificates">Tailscale đang chạy trên máy tính này, nhưng mạng Tailscale của bạn không có chứng chỉ HTTPS. Hãy bật MagicDNS và HTTPS trong cài đặt DNS của Tailscale để mở từ thiết bị khác.</string>
-    <string name="devicesBrowserTailscaleNone">Để mở từ thiết bị khác, hãy chạy ứng dụng Tailscale trên máy tính này và bật chứng chỉ HTTPS trong cài đặt DNS của Tailscale.</string>
+    <string name="devicesBrowserTailscaleNone">Để mở từ thiết bị khác, hãy bật Tailscale tích hợp hoặc chạy ứng dụng Tailscale trên máy tính này, rồi bật chứng chỉ HTTPS trong cài đặt DNS của Tailscale.</string>
     <string name="devicesBrowserTailscaleOpenConsole">Mở cài đặt DNS của Tailscale</string>
     <string name="devicesBrowserTailscalePublic">Tên %1$s sẽ xuất hiện trong nhật ký chứng chỉ công khai mà ai cũng đọc được.</string>
     <string name="devicesBrowserTryAgain">Thử lại</string>

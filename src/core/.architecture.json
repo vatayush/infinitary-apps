@@ -219,7 +219,13 @@
     {
       "name": "browsers",
       "path": "src/core/browsers",
-      "about": "The browsers paired at the browser door, and the Tailscale app's name and certificate for it",
+      "about": "The browsers paired at the browser door, and the Tailscale names and certificates it serves",
+      "group": "Other computers"
+    },
+    {
+      "name": "tailscale",
+      "path": "src/core/tailscale",
+      "about": "This computer's built-in Tailscale device: its helper program, sign-in, certificate and connections",
       "group": "Other computers"
     },
     {
@@ -3336,6 +3342,61 @@
       "from": "environments",
       "to": "worker environments",
       "why": "speaks its protocol and starts its driver"
+    },
+    {
+      "from": "browsers",
+      "to": "tailscale",
+      "why": "takes the built-in device's name, certificate and port 443 for the browser door"
+    },
+    {
+      "from": "connection",
+      "to": "tailscale",
+      "why": "reads that a connection came over it, and from which Tailscale device"
+    },
+    {
+      "from": "devices",
+      "to": "tailscale",
+      "why": "shows the Tailscale device another device last came from"
+    },
+    {
+      "from": "helper",
+      "to": "tailscale",
+      "why": "dials the first mate's computer over it and says whether this computer is on a private network"
+    },
+    {
+      "from": "main",
+      "to": "tailscale",
+      "why": "dials over it from a controlling window and shows which Tailscale device a browser is on"
+    },
+    {
+      "from": "tailscale",
+      "to": "connection",
+      "why": "asks which changes the other computer lists and which addresses this one offers"
+    },
+    {
+      "from": "tailscale",
+      "to": "devices",
+      "why": "adds its address to links and reads how a device dials"
+    },
+    {
+      "from": "tailscale",
+      "to": "placed",
+      "why": "sends each computer that runs work its Tailscale switch"
+    },
+    {
+      "from": "tailscale",
+      "to": "policy",
+      "why": "turns off when the organization allows no phone and no computer that runs work"
+    },
+    {
+      "from": "tailscale",
+      "to": "shared",
+      "why": "reads its status shape and names"
+    },
+    {
+      "from": "tailscale",
+      "to": "the system",
+      "why": "runs the bundled helper program"
     }
   ],
   "machines": [

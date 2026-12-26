@@ -2031,6 +2031,7 @@
 "devicesBrowserAdd" = "Steruj z przeglądarki";
 "devicesBrowserCodeLabel" = "Kod linku dla przeglądarki pod nazwą Tailscale tego komputera";
 "devicesBrowserConnected" = "Otwarta teraz";
+"devicesBrowserConnectedTailscale" = "Otwarta teraz przez Tailscale pod nazwą %1$@";
 "devicesBrowserCopy" = "Skopiuj link";
 "devicesBrowserExpired" = "Link dla przeglądarki wygasł, zanim użyła go jakakolwiek przeglądarka.";
 "devicesBrowserMakeFailed" = "Aplikacji Infinitary nie udało się utworzyć linku dla przeglądarki. Spróbuj ponownie.";
@@ -2057,7 +2058,7 @@
 "devicesBrowserTailscaleFetching" = "Pobieranie certyfikatu dla nazwy %1$@…";
 "devicesBrowserTailscaleGet" = "Pobierz certyfikat";
 "devicesBrowserTailscaleNoCertificates" = "Tailscale działa na tym komputerze, ale twoja sieć Tailscale nie ma certyfikatów HTTPS. Włącz MagicDNS i HTTPS w ustawieniach DNS w Tailscale, aby otwierać go z innego urządzenia.";
-"devicesBrowserTailscaleNone" = "Aby otwierać go z innego urządzenia, uruchom aplikację Tailscale na tym komputerze i włącz certyfikaty HTTPS w ustawieniach DNS w Tailscale.";
+"devicesBrowserTailscaleNone" = "Aby otwierać go z innego urządzenia, włącz Wbudowany Tailscale lub uruchom aplikację Tailscale na tym komputerze, a potem włącz certyfikaty HTTPS w ustawieniach DNS w Tailscale.";
 "devicesBrowserTailscaleOpenConsole" = "Otwórz ustawienia DNS w Tailscale";
 "devicesBrowserTailscalePublic" = "Nazwa %1$@ pojawi się w publicznych dziennikach certyfikatów, które każdy może przeczytać.";
 "devicesBrowserTryAgain" = "Spróbuj ponownie";

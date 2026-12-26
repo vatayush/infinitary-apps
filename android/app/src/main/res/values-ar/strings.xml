@@ -2762,6 +2762,7 @@
     <string name="devicesBrowserAdd">التحكم من متصفح ويب</string>
     <string name="devicesBrowserCodeLabel">رمز رابط المتصفح على اسم هذا الحاسوب في Tailscale</string>
     <string name="devicesBrowserConnected">مفتوح الآن</string>
+    <string name="devicesBrowserConnectedTailscale">مفتوح الآن عبر Tailscale باسم %1$s</string>
     <string name="devicesBrowserCopy">نسخ الرابط</string>
     <string name="devicesBrowserExpired">انتهت صلاحية رابط المتصفح قبل أن يستخدمه أي متصفح.</string>
     <string name="devicesBrowserMakeFailed">تعذّر على Infinitary إنشاء رابط للمتصفح. حاول مرة أخرى.</string>
@@ -2788,7 +2789,7 @@
     <string name="devicesBrowserTailscaleFetching">جارٍ الحصول على الشهادة للاسم %1$s…</string>
     <string name="devicesBrowserTailscaleGet">الحصول على الشهادة</string>
     <string name="devicesBrowserTailscaleNoCertificates">يعمل Tailscale على هذا الحاسوب، لكن شبكة Tailscale الخاصة بك ليس فيها شهادات HTTPS. فعّل MagicDNS وHTTPS في إعدادات DNS في Tailscale لفتحه من جهاز آخر.</string>
-    <string name="devicesBrowserTailscaleNone">لفتحه من جهاز آخر، شغّل تطبيق Tailscale على هذا الحاسوب وفعّل شهادات HTTPS في إعدادات DNS في Tailscale.</string>
+    <string name="devicesBrowserTailscaleNone">لفتحه من جهاز آخر، فعّل Tailscale المدمج أو شغّل تطبيق Tailscale على هذا الحاسوب، ثم فعّل شهادات HTTPS في إعدادات DNS في Tailscale.</string>
     <string name="devicesBrowserTailscaleOpenConsole">فتح إعدادات DNS في Tailscale</string>
     <string name="devicesBrowserTailscalePublic">سيظهر الاسم %1$s في سجلات الشهادات العامة التي يستطيع أي شخص قراءتها.</string>
     <string name="devicesBrowserTryAgain">المحاولة مجددًا</string>

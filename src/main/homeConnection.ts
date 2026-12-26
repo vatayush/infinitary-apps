@@ -9,8 +9,10 @@ import { CONTRACT_CHANGES, changeLists } from "@core/connection/contractChanges"
 import type { Core } from "@core/index";
 import { loopbackCaller } from "@core/placed/loopbackCaller";
 import { LOCAL_YES_CALLER_UNREAD, LOCAL_YES_CREW_REFUSED } from "@core/policy/localYesDoor";
+import { tailscaleCallerOf } from "@core/tailscale/callerTag";
 import { deviceLabel } from "@shared/devices";
 import { PROTOCOL_VERSION } from "@shared/protocolVersion";
+import { tailscaleCallerLabel } from "@shared/tailscale";
 
 export function openHomeConnection(
   core: Core,
@@ -88,11 +90,15 @@ export function openHomeConnection(
         files: () => browserFiles,
         accept: (request, socket, head, browser) => {
           if (!connection.acceptBrowser?.(request, socket, head, browser.id)) return;
-          browsers.noteConnection(browser.id, 1);
+          // Shown on the browser's row; who gets in was decided by its key and Origin alone.
+          const caller = tailscaleCallerLabel(tailscaleCallerOf(request.socket));
+          browsers.noteConnection(browser.id, 1, caller);
           socket.once("close", () => browsers.noteConnection(browser.id, -1));
         },
         allows: () => browsers.allows(),
         tailscale: () => browsers.doorTailscale(),
+        tailnet: () => browsers.doorTailnet(),
+        onServed: () => browsers.noteServed(),
         port: browsers.port,
         ...(browserFrames ? { frames: browserFrames } : {}),
         facts: () => ({

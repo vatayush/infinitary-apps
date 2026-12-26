@@ -122,9 +122,10 @@ Infinitary 會問一次是否要從那裡控制大副；按 **從這裡控制它
 每個連結只能用一次，效期十分鐘。
 瀏覽器保有一把從不離開它的金鑰，所以不再需要連結。
 
-想從另一台裝置開啟，就在大副所在的電腦上執行 Tailscale App，並在 Tailscale 的 DNS 設定中開啟 MagicDNS 和 HTTPS。
+想從另一台裝置開啟，就在大副所在電腦的設定 → **裝置** 中開啟 **內建 Tailscale**，或在那台電腦上執行 Tailscale App，並在 Tailscale 的 DNS 設定中開啟 MagicDNS 和 HTTPS。
 然後按 **取得憑證**。
 Tailscale 的憑證會把那台電腦的名稱寫進公開的憑證紀錄，任何人都能讀取。
+內建 Tailscale 開啟時，第二個連結使用它自己的名稱，以 `infinitary-` 開頭。
 
 瀏覽器沒有聽寫、在其他 App 上方顯示卡片的按鍵，也沒有自己的更新。
 

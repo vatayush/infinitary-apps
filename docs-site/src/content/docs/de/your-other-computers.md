@@ -122,9 +122,10 @@ Er steuert deinen ersten Offizier wie ein anderer Computer.
 Jeder Link funktioniert einmal, zehn Minuten lang.
 Der Browser behält einen Schlüssel, der ihn nie verlässt, und braucht deshalb keinen Link mehr.
 
-Um ihn von einem anderen Gerät aus zu öffnen, starte die Tailscale-App auf dem Computer, auf dem dein erster Offizier lebt, und schalte MagicDNS und HTTPS in den DNS-Einstellungen von Tailscale ein.
+Um ihn von einem anderen Gerät aus zu öffnen, schalte **Integriertes Tailscale** unter Einstellungen → **Geräte** auf dem Computer ein, auf dem dein erster Offizier lebt, oder starte dort die Tailscale-App, und schalte MagicDNS und HTTPS in den DNS-Einstellungen von Tailscale ein.
 Drück dann **Zertifikat abrufen**.
 Das Zertifikat von Tailscale schreibt den Namen dieses Computers in öffentliche Zertifikatsprotokolle, die jeder lesen kann.
+Solange integriertes Tailscale eingeschaltet ist, verwendet der zweite Link dessen eigenen Namen, der mit `infinitary-` beginnt.
 
 Ein Browser hat kein Diktat, keine Taste, die Karten über anderen Apps zeigt, und keine eigenen Updates.
 

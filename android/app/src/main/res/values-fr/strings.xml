@@ -2489,6 +2489,7 @@
     <string name="devicesBrowserAdd">Contrôler depuis un navigateur web</string>
     <string name="devicesBrowserCodeLabel">Code du lien pour navigateur au nom Tailscale de cet ordinateur</string>
     <string name="devicesBrowserConnected">Ouvert en ce moment</string>
+    <string name="devicesBrowserConnectedTailscale">Ouvert en ce moment via Tailscale en tant que %1$s</string>
     <string name="devicesBrowserCopy">Copier le lien</string>
     <string name="devicesBrowserExpired">Le lien pour navigateur a expiré avant qu’un navigateur l’utilise.</string>
     <string name="devicesBrowserMakeFailed">Infinitary n’a pas pu créer de lien pour navigateur. Réessayez.</string>
@@ -2515,7 +2516,7 @@
     <string name="devicesBrowserTailscaleFetching">Obtention du certificat pour %1$s…</string>
     <string name="devicesBrowserTailscaleGet">Obtenir le certificat</string>
     <string name="devicesBrowserTailscaleNoCertificates">Tailscale fonctionne sur cet ordinateur, mais votre réseau Tailscale n’a pas de certificats HTTPS. Activez MagicDNS et HTTPS dans les réglages DNS de Tailscale pour l’ouvrir depuis un autre appareil.</string>
-    <string name="devicesBrowserTailscaleNone">Pour l’ouvrir depuis un autre appareil, lancez l’app Tailscale sur cet ordinateur et activez les certificats HTTPS dans les réglages DNS de Tailscale.</string>
+    <string name="devicesBrowserTailscaleNone">Pour l’ouvrir depuis un autre appareil, activez Tailscale intégré ou lancez l’app Tailscale sur cet ordinateur, puis activez les certificats HTTPS dans les réglages DNS de Tailscale.</string>
     <string name="devicesBrowserTailscaleOpenConsole">Ouvrir les réglages DNS de Tailscale</string>
     <string name="devicesBrowserTailscalePublic">Le nom %1$s apparaîtra dans les journaux publics de certificats, que tout le monde peut lire.</string>
     <string name="devicesBrowserTryAgain">Réessayer</string>

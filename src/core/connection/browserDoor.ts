@@ -20,10 +20,12 @@ import {
   type BrowserPageFacts,
   browserPairRequestSchema,
   loopbackOrigin,
+  tailnetOrigin,
   tailscaleOrigin,
 } from "@shared/browsers";
 import { CONNECTION_PATH, PAIR_BODY_MAX_BYTES } from "@shared/connection";
 import type { BrowserPairing } from "../browsers/browserPairing";
+import type { TailnetDoor } from "../browsers/builtInTailscale";
 import type { DoorCertificate } from "../browsers/tailscaleApp";
 import {
   admitBrowser,
@@ -33,6 +35,7 @@ import {
   ownOriginOf,
 } from "./browserAdmission";
 import { browserPage, type PageEntry, pageEntryOf } from "./browserPage";
+import { TailnetListener } from "./tailnetListener";
 
 /**
  * The browser door (docs/browser-door.md): a listener beside the device door
@@ -42,9 +45,11 @@ import { browserPage, type PageEntry, pageEntryOf } from "./browserPage";
  * It listens only while a browser is paired or a link is open, on one fixed
  * port: plain http on this computer's loopback, which browsers treat as a
  * secure origin at `localhost`, and https at the computer's Tailscale name on
- * the Tailscale app's address, with that app's certificate. Never on a
- * wildcard, a public or another private address, where no browser could
- * reach a secure origin.
+ * the Tailscale app's address, with that app's certificate. The built-in
+ * Tailscale device passes it that device's own port 443 (`TailnetListener`),
+ * answered by the same handlers under the same rules. Never on a wildcard, a
+ * public or another private address, where no browser could reach a secure
+ * origin.
  *
  * Every request must name the door's own Host, so a name that resolves to
  * this computer opens nothing (DNS rebinding); every change it answers - a
@@ -73,6 +78,10 @@ export type BrowserDoorOptions = {
   allows: () => boolean;
   /** The Tailscale address and certificate to serve, while both are ready. */
   tailscale: () => { addresses: readonly string[]; certificate: DoorCertificate } | null;
+  /** The built-in Tailscale device's port and certificate, while both are ready; absent, no such device. */
+  tailnet?: () => TailnetDoor | null;
+  /** Said each time the door has followed and what it serves is not what it served before. */
+  onServed?: () => void;
   /** What the page says this home's build speaks, for the bridge's hello. */
   facts: () => Pick<
     BrowserPageFacts,
@@ -89,6 +98,8 @@ export type BrowserDoorOptions = {
     details: { method: string; range: string | null },
   ) => Promise<Response | null>;
   port?: number;
+  /** How long the door waits before it asks a built-in device that dropped it again. */
+  tailnetRetryMs?: number;
   onProblem?: (text: string) => void;
   now?: () => number;
 };
@@ -137,6 +148,8 @@ export type BrowserDoor = {
    * other program can listen there either.
    */
   serves(address: string): boolean;
+  /** Whether the built-in Tailscale device passes `name`'s connections to the door now. */
+  servesName(name: string): boolean;
   /** Follows the pairing, the policy and Tailscale again: opens, moves or closes listeners. */
   reconcile(): Promise<void>;
   close(): Promise<void>;
@@ -158,6 +171,8 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
     const own: DoorOrigin[] = [{ origin: here, host: `localhost:${port}` }];
     if (tailscaleName && listeners.some((each) => each.secure))
       own.push({ origin: tailscaleOrigin(tailscaleName, port), host: `${tailscaleName}:${port}` });
+    const tailnetName = tailnet.name();
+    if (tailnetName) own.push({ origin: tailnetOrigin(tailnetName), host: tailnetName });
     return own;
   };
 
@@ -368,29 +383,34 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
 
   /** Addresses this computer does not have, which the last follow could not listen at. */
   const absent = new Set<string>();
+  /** One server for every way in, so a browser meets the same answers whichever it takes. */
+  const serverFor = (certificate: DoorCertificate | null) => {
+    const limits = { headersTimeout: 10_000, requestTimeout: 10_000 };
+    const server = certificate
+      ? createHttpsServer(
+          {
+            key: certificate.key,
+            cert: certificate.cert,
+            minVersion: "TLSv1.3",
+            secureOptions: cryptoConstants.SSL_OP_NO_TICKET,
+            handshakeTimeout: 10_000,
+            ...limits,
+          },
+          request,
+        )
+      : createHttpServer(limits, request);
+    const sockets = new Set<Socket>();
+    server.on("upgrade", upgrade);
+    // On the https listener these are the raw sockets under each TLS one; ending one ends both.
+    server.on("connection", (socket: Socket) => {
+      sockets.add(socket);
+      socket.once("close", () => sockets.delete(socket));
+    });
+    return { server, sockets };
+  };
   const bind = (address: string, certificate: DoorCertificate | null): Promise<Listening> =>
     new Promise((done, fail) => {
-      const limits = { headersTimeout: 10_000, requestTimeout: 10_000 };
-      const server = certificate
-        ? createHttpsServer(
-            {
-              key: certificate.key,
-              cert: certificate.cert,
-              minVersion: "TLSv1.3",
-              secureOptions: cryptoConstants.SSL_OP_NO_TICKET,
-              handshakeTimeout: 10_000,
-              ...limits,
-            },
-            request,
-          )
-        : createHttpServer(limits, request);
-      const sockets = new Set<Socket>();
-      server.on("upgrade", upgrade);
-      // On the https listener these are the raw sockets under each TLS one; ending one ends both.
-      server.on("connection", (socket: Socket) => {
-        sockets.add(socket);
-        socket.once("close", () => sockets.delete(socket));
-      });
+      const { server, sockets } = serverFor(certificate);
       server.once("error", fail);
       server.listen({ host: address, port, exclusive: true }, () => {
         server.off("error", fail);
@@ -412,7 +432,17 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
     );
   };
 
+  const tailnet = new TailnetListener({
+    serverFor,
+    again: () => void reconcile(),
+    onProblem,
+    ...(options.tailnetRetryMs !== undefined ? { retryMs: options.tailnetRetryMs } : {}),
+  });
+  const served = () =>
+    JSON.stringify([listeners.map((each) => each.address), servedCert, tailnet.name()]);
+
   const follow = async () => {
+    const was = served();
     const open = !closed && options.allows() && options.browsers.any();
     const tailscale = open ? options.tailscale() : null;
     const want = open
@@ -459,6 +489,8 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
       await closeAll(listeners.filter(loopback));
       listeners = listeners.filter((each) => !loopback(each));
     }
+    await tailnet.follow(open ? (options.tailnet?.() ?? null) : null);
+    if (served() !== was) options.onServed?.();
   };
 
   const reconcile = () => {
@@ -476,6 +508,7 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
     listening: () =>
       listeners.map(({ address }) => `${address.includes(":") ? `[${address}]` : address}:${port}`),
     serves: (address) => absent.has(address) || listeners.some((each) => each.address === address),
+    servesName: (name) => tailnet.name() === name,
     reconcile,
     close: async () => {
       closed = true;

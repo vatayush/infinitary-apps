@@ -123,18 +123,29 @@ const RENEW_BEFORE_MS = 30 * 24 * 60 * 60_000;
 
 export type DoorCertificate = { name: string; key: string; cert: string; validTo: number };
 
-const CERT_FILE = "tailscale-cert.pem";
-const KEY_FILE = "tailscale-key.pem";
+/** Where a certificate and its key are kept in `userData/browsers`. */
+export type CertificateFiles = { cert: string; key: string };
+/** The Tailscale app's certificate. */
+export const APP_CERTIFICATE: CertificateFiles = {
+  cert: "tailscale-cert.pem",
+  key: "tailscale-key.pem",
+};
+/** Built-in Tailscale's, for its own name: apart, so turning it on never loses the app's. */
+export const BUILT_IN_CERTIFICATE: CertificateFiles = {
+  cert: "built-in-cert.pem",
+  key: "built-in-key.pem",
+};
 
 /** The certificate kept in `dir` for `name`, or null when there is none for it or it has run out. */
 export async function keptCertificate(
   dir: string,
   name: string,
   now = Date.now(),
+  files = APP_CERTIFICATE,
 ): Promise<DoorCertificate | null> {
   try {
-    const cert = await readFile(join(dir, CERT_FILE), "utf8");
-    const key = await readFile(join(dir, KEY_FILE), "utf8");
+    const cert = await readFile(join(dir, files.cert), "utf8");
+    const key = await readFile(join(dir, files.key), "utf8");
     const read = new X509Certificate(cert);
     const validTo = Date.parse(read.validTo);
     if (!read.checkHost(name) || !(validTo > now)) return null;
@@ -171,11 +182,22 @@ export async function fetchCertificate(
   const key = blocks.filter((block) => /PRIVATE KEY-----/.test(block)).join("");
   const cert = blocks.filter((block) => block.startsWith("-----BEGIN CERTIFICATE-----")).join("");
   if (!key || !cert) throw new Error("Tailscale answered no certificate.");
+  return keepCertificate(dir, name, { cert, key }, APP_CERTIFICATE);
+}
+
+/** Keeps a certificate Tailscale gave for `name` in `dir`, only its owner may read, and answers it as kept. */
+export async function keepCertificate(
+  dir: string,
+  name: string,
+  given: { cert: string; key: string },
+  files: CertificateFiles,
+  now = Date.now(),
+): Promise<DoorCertificate> {
   await mkdir(dir, { recursive: true, mode: 0o700 });
-  await writePrivateFile(join(dir, CERT_FILE), cert);
+  await writePrivateFile(join(dir, files.cert), given.cert);
   // The key lands last, as the device door's own does: a key always has its certificate.
-  await writePrivateFile(join(dir, KEY_FILE), key);
-  const kept = await keptCertificate(dir, name);
+  await writePrivateFile(join(dir, files.key), given.key);
+  const kept = await keptCertificate(dir, name, now, files);
   if (!kept) throw new Error(`Tailscale's certificate does not name ${name}.`);
   return kept;
 }

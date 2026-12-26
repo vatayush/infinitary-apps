@@ -2307,6 +2307,7 @@
     <string name="devicesBrowserAdd">從網頁瀏覽器控制</string>
     <string name="devicesBrowserCodeLabel">這台電腦 Tailscale 名稱下的瀏覽器連結條碼</string>
     <string name="devicesBrowserConnected">目前已開啟</string>
+    <string name="devicesBrowserConnectedTailscale">目前已透過 Tailscale 以 %1$s 開啟</string>
     <string name="devicesBrowserCopy">複製連結</string>
     <string name="devicesBrowserExpired">瀏覽器連結在任何瀏覽器使用前就過期了。</string>
     <string name="devicesBrowserMakeFailed">Infinitary 無法產生瀏覽器連結。請再試一次。</string>
@@ -2333,7 +2334,7 @@
     <string name="devicesBrowserTailscaleFetching">正在取得 %1$s 的憑證…</string>
     <string name="devicesBrowserTailscaleGet">取得憑證</string>
     <string name="devicesBrowserTailscaleNoCertificates">這台電腦上正在執行 Tailscale，但你的 Tailscale 網路沒有 HTTPS 憑證。若要從另一台裝置開啟，請在 Tailscale 的 DNS 設定中開啟 MagicDNS 與 HTTPS。</string>
-    <string name="devicesBrowserTailscaleNone">若要從另一台裝置開啟，請在這台電腦上執行 Tailscale App，並在 Tailscale 的 DNS 設定中開啟 HTTPS 憑證。</string>
+    <string name="devicesBrowserTailscaleNone">若要從另一台裝置開啟，請在這台電腦上開啟內建 Tailscale 或執行 Tailscale App，然後在 Tailscale 的 DNS 設定中開啟 HTTPS 憑證。</string>
     <string name="devicesBrowserTailscaleOpenConsole">開啟 Tailscale 的 DNS 設定</string>
     <string name="devicesBrowserTailscalePublic">%1$s 這個名稱會出現在公開的憑證紀錄中，任何人都能讀取。</string>
     <string name="devicesBrowserTryAgain">再試一次</string>

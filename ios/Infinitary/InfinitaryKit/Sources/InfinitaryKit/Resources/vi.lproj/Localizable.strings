@@ -2031,6 +2031,7 @@
 "devicesBrowserAdd" = "Điều khiển từ trình duyệt web";
 "devicesBrowserCodeLabel" = "Mã cho liên kết trình duyệt tại tên Tailscale của máy tính này";
 "devicesBrowserConnected" = "Đang mở";
+"devicesBrowserConnectedTailscale" = "Đang mở qua Tailscale với tên %1$@";
 "devicesBrowserCopy" = "Sao chép liên kết";
 "devicesBrowserExpired" = "Liên kết trình duyệt đã hết hạn trước khi trình duyệt nào kịp dùng.";
 "devicesBrowserMakeFailed" = "Infinitary không thể tạo liên kết trình duyệt. Hãy thử lại.";
@@ -2057,7 +2058,7 @@
 "devicesBrowserTailscaleFetching" = "Đang lấy chứng chỉ cho %1$@…";
 "devicesBrowserTailscaleGet" = "Lấy chứng chỉ";
 "devicesBrowserTailscaleNoCertificates" = "Tailscale đang chạy trên máy tính này, nhưng mạng Tailscale của bạn không có chứng chỉ HTTPS. Hãy bật MagicDNS và HTTPS trong cài đặt DNS của Tailscale để mở từ thiết bị khác.";
-"devicesBrowserTailscaleNone" = "Để mở từ thiết bị khác, hãy chạy ứng dụng Tailscale trên máy tính này và bật chứng chỉ HTTPS trong cài đặt DNS của Tailscale.";
+"devicesBrowserTailscaleNone" = "Để mở từ thiết bị khác, hãy bật Tailscale tích hợp hoặc chạy ứng dụng Tailscale trên máy tính này, rồi bật chứng chỉ HTTPS trong cài đặt DNS của Tailscale.";
 "devicesBrowserTailscaleOpenConsole" = "Mở cài đặt DNS của Tailscale";
 "devicesBrowserTailscalePublic" = "Tên %1$@ sẽ xuất hiện trong nhật ký chứng chỉ công khai mà ai cũng đọc được.";
 "devicesBrowserTryAgain" = "Thử lại";

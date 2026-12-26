@@ -2031,6 +2031,7 @@
 "devicesBrowserAdd" = "Управлять из веб-браузера";
 "devicesBrowserCodeLabel" = "Код ссылки для браузера по имени этого компьютера в Tailscale";
 "devicesBrowserConnected" = "Открыт сейчас";
+"devicesBrowserConnectedTailscale" = "Открыт сейчас через Tailscale как %1$@";
 "devicesBrowserCopy" = "Скопировать ссылку";
 "devicesBrowserExpired" = "Срок ссылки для браузера истёк раньше, чем ею воспользовался какой-либо браузер.";
 "devicesBrowserMakeFailed" = "Приложению Infinitary не удалось создать ссылку для браузера. Попробуйте снова.";
@@ -2057,7 +2058,7 @@
 "devicesBrowserTailscaleFetching" = "Получение сертификата для имени %1$@…";
 "devicesBrowserTailscaleGet" = "Получить сертификат";
 "devicesBrowserTailscaleNoCertificates" = "Tailscale работает на этом компьютере, но в вашей сети Tailscale нет сертификатов HTTPS. Включите MagicDNS и HTTPS в настройках DNS в Tailscale, чтобы открывать его с другого устройства.";
-"devicesBrowserTailscaleNone" = "Чтобы открывать его с другого устройства, запустите приложение Tailscale на этом компьютере и включите сертификаты HTTPS в настройках DNS в Tailscale.";
+"devicesBrowserTailscaleNone" = "Чтобы открывать его с другого устройства, включите «Встроенный Tailscale» или запустите приложение Tailscale на этом компьютере, а затем включите сертификаты HTTPS в настройках DNS в Tailscale.";
 "devicesBrowserTailscaleOpenConsole" = "Открыть настройки DNS в Tailscale";
 "devicesBrowserTailscalePublic" = "Имя %1$@ появится в публичных журналах сертификатов, которые может прочитать кто угодно.";
 "devicesBrowserTryAgain" = "Повторить";

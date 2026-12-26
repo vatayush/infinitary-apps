@@ -122,9 +122,10 @@ It controls your first mate as another computer does.
 Each link works once, for ten minutes.
 The browser keeps a key that never leaves it, so it needs no link again.
 
-To open it from another device, run the Tailscale app on the computer where your first mate lives and turn on MagicDNS and HTTPS in Tailscale's DNS settings.
+To open it from another device, turn on **Built-in Tailscale** in Settings → **Devices** on the computer where your first mate lives, or run the Tailscale app there, and turn on MagicDNS and HTTPS in Tailscale's DNS settings.
 Then press **Get the certificate**.
 Tailscale's certificate puts that computer's name in public certificate logs, which anyone can read.
+While built-in Tailscale is on, the second link uses its own name, which starts with `infinitary-`.
 
 A browser has no dictation, card overlay key or updates of its own.
 

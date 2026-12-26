@@ -103,6 +103,10 @@ export const WORK_JOINS_HOME = contractChange("work-joins-home");
 export const DEVICE_SAVED_NAMES = contractChange("device-saved-names");
 /** Built-in Tailscale device support (`computer-tailnet.md`). */
 export const COMPUTER_TAILNET = contractChange("computer-tailnet");
+/** The Tailscale device a browser's newest tab is open from, on the browsers list (`browser-door-tailnet.md`). */
+export const BROWSER_DOOR_TAILNET = contractChange("browser-door-tailnet");
+/** What `unreadLook` names for a view without `browser-door-tailnet`, apart from a device's own caller. */
+export const BROWSER_CALLER_UNREAD = "browserTailscaleCaller";
 /** Addresses a window gave its home, and Remove on one (`home-added-addresses.md`). */
 export const HOME_ADDED_ADDRESSES = contractChange("home-added-addresses");
 /** A phone's own Tailscale on its device entry (`phone-tailscale.md`). */
@@ -464,7 +468,8 @@ function withoutLinkSaid(links: unknown): unknown {
  * (`phone-tailscale`), `packageOrder`, `packageLine`
  * and `packageLineUbuntu` (`package-install-order`) on the device list, and an update question's
  * `line` (`package-install-order`) and a password question's `continues` (`update-save-limit`),
- * whose answer then saves as Update does.
+ * whose answer then saves as Update does. A browser's `tailscaleCaller`
+ * (`browser-door-tailnet`) is left out of the browsers list.
  */
 export function lookFor(channel: string, value: unknown, unread: readonly string[]): unknown {
   if (unread.length === 0 || !value || typeof value !== "object") return value;
@@ -499,6 +504,13 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
   )
     return (value as { grouping?: unknown }).grouping === "none" ? { grouping: "computer" } : value;
   if (ADDRESS_CHANNELS.has(channel)) return without(value, unread);
+  if (channel.startsWith("inf:browsers") && "browsers" in value && Array.isArray(value.browsers))
+    return unread.includes(BROWSER_CALLER_UNREAD)
+      ? {
+          ...value,
+          browsers: value.browsers.map((browser) => without(browser, ["tailscaleCaller"])),
+        }
+      : value;
   if (devicesRead(channel, unread)) {
     const fields = DEVICE_FIELDS.filter((field) => unread.includes(field));
     // An update's question for the address carries the line by hand, and a

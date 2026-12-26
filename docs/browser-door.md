@@ -14,9 +14,14 @@ A browser keeps its key for one origin, so the port never moves.
 
 - **On the first mate's computer**: plain http on 127.0.0.1 and ::1, answered as `http://localhost:47624`, which browsers treat as a secure origin.
 - **At the computer's Tailscale name**: https with TLS 1.3 on the Tailscale app's own addresses, with the certificate that app gives for the computer's name (`Self.DNSName`, offered in `CertDomains`).
+- **At the built-in Tailscale device's name**:
+  https with TLS 1.3 at `https://infinitary-<computer>.<network>.ts.net`,
+  with no port,
+  on connections that device passes the door ("At the built-in Tailscale device").
 
 It never listens on a wildcard, a public or another private address.
-A paired browser counts as another computer's window, so an administrator's policy that allows no `computer-windows` (`docs/managed-policy.md`) keeps both listeners closed.
+A paired browser counts as another computer's window, so an administrator's policy that allows no `computer-windows` (`docs/managed-policy.md`) keeps all of them closed.
+Built-in Tailscale itself follows the policy for phones and computers that run work (`docs/devices.md`, "Built-in Tailscale"), so it can be on while the door stays closed there.
 
 A link is handed out only at an origin the door holds the port at once it follows the open link (`HomeBrowserDoor.invite`,
 `BrowserDoor.serves`):
@@ -35,22 +40,46 @@ a page it serves at `http://localhost:47624` is the door's own origin to the bro
 and can use the key kept there,
 though it reaches no first mate with it.
 
-### The Tailscale app's certificate
+### At the built-in Tailscale device
+
+While built-in Tailscale is on (`docs/devices.md`,
+"Built-in Tailscale"),
+its device listens on its own port 443 for the door and passes each connection over the helper's private local channel,
+as it does the connection port (`TailscaleService.listen`,
+`TailnetListener` in `src/core/connection/tailnetListener.ts`).
+The port is the device's, on the Tailscale network alone: nothing on this computer listens at 443, and no administrator is asked.
+The door answers such a connection with the same server, handlers and rules as one it accepted itself, so its name is one more of the door's own origins.
+It listens there only while the door is open and the device's certificate is kept, and again within ten seconds of the helper ending.
+
+Beside each connection Tailscale says whose device it comes from.
+Settings -> Devices shows that name on the browser's row while the browser is open, and nothing reads it to let a browser in.
+A view without `browser-door-tailnet` in its contract changes gets the list without it.
+
+Links and Settings use one name: the built-in device's while it is on with HTTPS certificates, and else the Tailscale app's (`HomeBrowserDoor`).
+The door still serves the app's name while both run, so a browser paired there opens as before.
+A browser keeps its key for one origin, so one paired at the app's name pairs again to open the built-in device's.
+
+### The certificate
 
 `HomeBrowserDoor` (`src/core/browsers/homeBrowserDoor.ts`) reads the Tailscale app on this computer every minute while a browser is paired or a link is open,
 and never otherwise (`tailscale status --json`,
 `src/core/browsers/tailscaleApp.ts`).
+It hears where the built-in device stands from its own status (`builtInReading`, `src/core/browsers/builtInTailscale.ts`).
 Settings -> Devices says where that leaves a browser on another device:
 
-| The Tailscale app | Settings says |
+| Tailscale here, built in or its app | Settings says |
 | --- | --- |
-| Not running here | To run it and turn on HTTPS certificates |
+| Neither running | To turn on Built-in Tailscale or run the app, and turn on HTTPS certificates |
 | Running, with no certificate domain | To turn on MagicDNS and HTTPS in Tailscale's DNS settings, with a button that opens them |
 | Offering a certificate, none fetched yet | That the computer's name will appear in public certificate logs, with Get the certificate |
 | Fetching, or refused | So, with Try again after a refusal |
 
-Only the captain's press on Get the certificate asks the Tailscale app for one (`tailscale cert`), since Let's Encrypt writes every name it certifies into public certificate logs.
-The certificate and its key are kept 0600 in `userData/browsers/`, and renewed by the same command once they are within 30 days of expiring.
+Only the captain's press on Get the certificate asks for one,
+of the Tailscale app (`tailscale cert`) or the built-in device (`TailscaleService.getCertificate`),
+since Let's Encrypt writes every name it certifies into public certificate logs.
+The certificate and its key are kept 0600 in `userData/browsers/`, and renewed the same way once they are within 30 days of expiring.
+Each name has files of its own there, so turning built-in Tailscale on or off loses neither certificate.
+A first certificate can take longer than the 30 seconds the helper gives one answer, so an ask that ran out of time is made again, up to four times, and one Tailscale refused is not.
 An unpackaged run reads `INFINITARY_TAILSCALE_APP_BIN` in place of the installed app,
 and every test run sets it to `none` unless a test names its own stand-in (`CLOSED_OWNER_READS`,
 `tests/helpers/closedRun.ts`).
@@ -63,6 +92,7 @@ open ten minutes:
 and the same at the Tailscale name,
 with its code to scan,
 while the door serves that name.
+A link open while built-in Tailscale turns on, or its certificate comes, is made again at the name Settings now says.
 The code rides the fragment, which no browser sends to a server.
 A view on another computer offers only the Tailscale link, since localhost there names that computer.
 When the Tailscale name turns ready while a link is open, the panel asks for a new link and then stops the old one, whose code opens nothing from then on.
@@ -112,6 +142,7 @@ then opens `/connection` with its id,
 the nonce and the signature.
 A nonce opens one upgrade at most, whatever its signature.
 `src/core/connection/browserDoor.bounded.test.ts` runs the rule over every combination of Host, Origin, path, challenge, browser and signer up to its bound.
+`src/core/connection/browserDoorTailnet.bounded.test.ts` asks each case directly and through the built-in device, for each kind of Tailscale caller, and both must answer alike.
 
 The door hands the socket to the connection as a view (`acceptBrowser`, `src/core/connection/connection.ts`), which checks once more that the browser is paired now.
 A browser asks as a phone does: it is the captain, reaches only `reach: "views"` channels, and never opens the secrets page.

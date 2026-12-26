@@ -5,15 +5,25 @@ import {
   type BrowserTailscale,
   browserLink,
   loopbackOrigin,
+  TAILNET_DOOR_PORT,
+  tailnetOrigin,
   tailscaleOrigin,
 } from "@shared/browsers";
 import type { FrameMountAnswer, FrameMountRequest } from "@shared/plugins/frameDocument";
 import { BrowserPairing } from "./browserPairing";
 import {
-  certificateDue,
+  type BuiltInTailscale,
+  builtInCertificate,
+  builtInReading,
+  type TailnetDoor,
+} from "./builtInTailscale";
+import { DoorName, type NameReading } from "./doorName";
+import {
+  APP_CERTIFICATE,
+  BUILT_IN_CERTIFICATE,
   type DoorCertificate,
   fetchCertificate,
-  keptCertificate,
+  keepCertificate,
   readTailscaleApp,
   type TailscaleAppReading,
 } from "./tailscaleApp";
@@ -35,7 +45,12 @@ export type BrowserFrameServer = {
 };
 
 /** What `invite` reads of the browser door: that it followed the open link, and where it holds the port. */
-export type ServingDoor = { reconcile(): Promise<void>; serves(address: string): boolean };
+export type ServingDoor = {
+  reconcile(): Promise<void>;
+  serves(address: string): boolean;
+  /** Whether the built-in Tailscale device passes `name`'s connections to the door now. */
+  servesName(name: string): boolean;
+};
 
 export type HomeBrowserDoorOptions = {
   /** `userData/browsers`: the list, and the Tailscale certificate the door serves. */
@@ -56,17 +71,24 @@ export type HomeBrowserDoorOptions = {
  * door serves at the computer's Tailscale name. The door and the connection
  * read it; Settings -> Devices hears it whole on `inf:browsers`.
  *
- * The Tailscale certificate is fetched only after the captain's press in
+ * It serves at two Tailscale names while both have a certificate, so a
+ * browser paired at one still opens there; links and Settings name one of
+ * them, the built-in device's while it is on.
+ *
+ * A Tailscale certificate is fetched only after the captain's press in
  * Control from a web browser, which says first that the name will appear in
  * public certificate logs; once one is kept for the name, it is renewed without asking.
  */
 export class HomeBrowserDoor {
   readonly pairing: BrowserPairing;
   private reading: TailscaleAppReading = { state: "none" };
-  private certificate: DoorCertificate | null = null;
-  private fetching = false;
-  private failed = false;
+  private readonly appName: DoorName;
+  private builtIn: BuiltInTailscale | null = null;
+  private builtInRead: NameReading = { state: "none" };
+  private readonly builtInName: DoorName;
+  private stopBuiltIn: (() => void) | undefined;
   private readonly connected = new Map<string, number>();
+  private readonly callers = new Map<string, string>();
   private readonly listeners = new Set<() => void>();
   private timer: ReturnType<typeof setInterval> | undefined;
   private door: ServingDoor | null = null;
@@ -79,6 +101,31 @@ export class HomeBrowserDoor {
   constructor(private readonly options: HomeBrowserDoorOptions) {
     this.port = options.port ?? BROWSER_DOOR_PORT;
     this.now = options.now ?? Date.now;
+    const { dir, onProblem } = options;
+    const each = {
+      dir,
+      now: this.now,
+      changed: () => this.changed(),
+      ...(onProblem ? { onProblem } : {}),
+    };
+    this.appName = new DoorName({
+      ...each,
+      files: APP_CERTIFICATE,
+      ask: async (name) => {
+        const command = await options.tailscaleCommand;
+        if (!command) throw new Error("the Tailscale app is not installed");
+        return fetchCertificate(command, name, dir);
+      },
+    });
+    this.builtInName = new DoorName({
+      ...each,
+      files: BUILT_IN_CERTIFICATE,
+      ask: async (name) => {
+        if (!this.builtIn) throw new Error("built-in Tailscale is not here");
+        const given = await builtInCertificate(this.builtIn, name);
+        return keepCertificate(dir, name, given, BUILT_IN_CERTIFICATE, this.now());
+      },
+    });
     this.pairing = new BrowserPairing({
       dir: options.dir,
       now: this.now,
@@ -103,32 +150,84 @@ export class HomeBrowserDoor {
 
   view(): BrowsersView {
     return {
-      browsers: this.pairing.list().map((browser) => ({
-        id: browser.id,
-        name: browser.name,
-        pairedAt: browser.pairedAt,
-        connected: (this.connected.get(browser.id) ?? 0) > 0,
-      })),
+      browsers: this.pairing.list().map((browser) => {
+        const tailscaleCaller = this.callers.get(browser.id);
+        return {
+          id: browser.id,
+          name: browser.name,
+          pairedAt: browser.pairedAt,
+          connected: (this.connected.get(browser.id) ?? 0) > 0,
+          ...(tailscaleCaller ? { tailscaleCaller } : {}),
+        };
+      }),
       tailscale: this.tailscale(),
       allowed: this.options.allows(),
     };
   }
 
-  /** What Settings says of the computer's Tailscale name. */
+  /** What Settings says of the computer's Tailscale name, the one links name. */
   tailscale(): BrowserTailscale {
-    const reading = this.reading;
-    if (reading.state !== "ready") return reading;
-    if (this.fetching) return { state: "fetching", name: reading.name };
-    if (this.certificate?.name === reading.name) return { state: "ready", name: reading.name };
-    if (this.failed) return { state: "failed", name: reading.name };
-    return { state: "ask", name: reading.name };
+    const { door, reading } = this.linked();
+    const state = door.state(reading);
+    // Ready is said once the door holds the name, so a link made on it always names it.
+    if (state.state === "ready" && this.door && this.mayListen() && !this.servedOrigin())
+      return { state: "fetching", name: state.name };
+    return state;
   }
 
-  /** The Tailscale address and certificate the door serves, while both are ready. */
+  /** The Tailscale app's address and certificate the door serves, while both are ready. */
   doorTailscale(): { addresses: readonly string[]; certificate: DoorCertificate } | null {
-    const reading = this.reading;
-    if (reading.state !== "ready" || this.certificate?.name !== reading.name) return null;
-    return { addresses: reading.addresses, certificate: this.certificate };
+    const certificate = this.appName.served(this.reading);
+    return this.reading.state === "ready" && certificate
+      ? { addresses: this.reading.addresses, certificate }
+      : null;
+  }
+
+  /** The built-in Tailscale device's port 443 and the certificate the door serves there, while both are ready. */
+  doorTailnet(): TailnetDoor | null {
+    const device = this.builtIn;
+    const certificate = this.builtInName.served(this.builtInRead);
+    if (!device || !certificate) return null;
+    return {
+      certificate,
+      listen: async (accept) => {
+        // Its first status can come before the helper takes a listen.
+        await device.ensureStarted();
+        return device.listen(TAILNET_DOOR_PORT, accept);
+      },
+    };
+  }
+
+  /** The built-in Tailscale device, which the home starts after this (`startHomeTailscale`). */
+  attachBuiltIn(device: BuiltInTailscale): void {
+    this.builtIn = device;
+    this.stopBuiltIn?.();
+    this.stopBuiltIn = device.subscribe(() => void this.readBuiltIn());
+    void this.readBuiltIn();
+  }
+
+  /** The name links and Settings use: the built-in device's while it is on with one, else the app's. */
+  private linked(): { door: DoorName; reading: TailscaleAppReading | NameReading } {
+    const app = { door: this.appName, reading: this.reading };
+    const builtIn = { door: this.builtInName, reading: this.builtInRead };
+    if (this.builtInRead.state === "ready") return builtIn;
+    if (this.reading.state === "ready" || this.builtInRead.state === "none") return app;
+    return builtIn;
+  }
+
+  /** The origin of the name links use, while the door holds it. */
+  private servedOrigin(): string | null {
+    const { reading } = this.linked();
+    if (reading.state !== "ready") return null;
+    if ("addresses" in reading) {
+      const held = reading.addresses.every((address) => this.door?.serves(address));
+      return held && this.doorTailscale() ? tailscaleOrigin(reading.name, this.port) : null;
+    }
+    return this.door?.servesName(reading.name) ? tailnetOrigin(reading.name) : null;
+  }
+
+  private mayListen(): boolean {
+    return this.options.allows() && this.pairing.any();
   }
 
   /** The frames the door serves, from the home's own program; a run with no window serves none. */
@@ -156,47 +255,41 @@ export class HomeBrowserDoor {
     await this.door?.reconcile();
     const serves = (address: string) => this.door?.serves(address) ?? false;
     const here = serves("127.0.0.1") && serves("::1");
-    const served = this.doorTailscale();
-    const tailscale = served?.addresses.every(serves) === true;
+    const tailscale = this.servedOrigin();
     if (!here && !tailscale) this.pairing.stop(handle);
     return {
       handle,
       expiresAt,
       ...(here ? { here: browserLink(loopbackOrigin(this.port), code) } : {}),
-      ...(served && tailscale
-        ? { tailscale: browserLink(tailscaleOrigin(served.certificate.name, this.port), code) }
-        : {}),
+      ...(tailscale ? { tailscale: browserLink(tailscale, code) } : {}),
     };
   }
 
   /** The captain's press after the public-logs notice: asks Tailscale for this computer's certificate. */
   async fetchTailscaleCertificate(): Promise<BrowsersView> {
-    const reading = this.reading;
-    if (reading.state !== "ready" || this.fetching) return this.view();
-    this.fetching = true;
-    this.failed = false;
-    this.changed();
-    try {
-      const command = await this.options.tailscaleCommand;
-      if (!command) throw new Error("the Tailscale app is not installed");
-      this.certificate = await fetchCertificate(command, reading.name, this.options.dir);
-    } catch (error) {
-      this.failed = true;
-      // i18n-exempt: the home's log line, which only a developer reads
-      this.options.onProblem?.(`Tailscale gave no certificate: ${(error as Error).message}`);
-    } finally {
-      this.fetching = false;
-      this.changed();
-    }
+    const { door, reading } = this.linked();
+    await door.fetch(reading);
+    await this.door?.reconcile();
     return this.view();
   }
 
-  /** A connection of a browser opened (+1) or closed (-1), for its row's Connected. */
-  noteConnection(id: string, change: 1 | -1): void {
+  /**
+   * A connection of a browser opened (+1) or closed (-1), for its row's Open
+   * now; `caller` is the Tailscale device it came from, as built-in Tailscale
+   * names it, which the row shows and nothing decides by.
+   */
+  noteConnection(id: string, change: 1 | -1, caller?: string): void {
     const count = Math.max(0, (this.connected.get(id) ?? 0) + change);
     if (count === 0) this.connected.delete(id);
     else this.connected.set(id, count);
+    if (count === 0 || (change === 1 && !caller)) this.callers.delete(id);
+    else if (change === 1 && caller) this.callers.set(id, caller);
     this.changed();
+  }
+
+  /** The door opened or closed a listener: Settings hears it, and the door, which said it, does not. */
+  noteServed(): void {
+    this.options.emit(this.view());
   }
 
   subscribe(listener: () => void): () => void {
@@ -206,26 +299,39 @@ export class HomeBrowserDoor {
 
   close(): void {
     clearInterval(this.timer);
+    this.stopBuiltIn?.();
     this.pairing.close();
     this.listeners.clear();
   }
 
   /** Asks the Tailscale app again while the door may listen, and renews a kept certificate that is due. */
   async read(): Promise<void> {
-    const was = JSON.stringify(this.tailscale());
+    const was = this.names();
     // Only while the door may listen: a computer with no browser paired and no
     // link open never runs the Tailscale app's command line.
     this.reading = this.pairing.any()
       ? await readTailscaleApp(await this.options.tailscaleCommand)
       : { state: "none" };
-    const reading = this.reading;
-    if (reading.state === "ready") {
-      if (this.certificate?.name !== reading.name)
-        this.certificate = await keptCertificate(this.options.dir, reading.name, this.now());
-      if (this.certificate && certificateDue(this.certificate, this.now()) && !this.fetching)
-        void this.fetchTailscaleCertificate();
-    }
-    if (JSON.stringify(this.tailscale()) !== was) this.changed();
+    await this.appName.load(this.reading);
+    this.appName.renew(this.reading);
+    if (this.pairing.any()) this.builtInName.renew(this.builtInRead);
+    if (this.names() !== was) this.changed();
+  }
+
+  private async readBuiltIn(): Promise<void> {
+    if (!this.builtIn) return;
+    const was = this.names();
+    this.builtInRead = builtInReading(this.builtIn.status());
+    await this.builtInName.load(this.builtInRead);
+    if (this.names() !== was) this.changed();
+  }
+
+  /** Where both names stand, which the door follows as well as Settings. */
+  private names(): string {
+    return JSON.stringify([
+      this.appName.state(this.reading),
+      this.builtInName.state(this.builtInRead),
+    ]);
   }
 
   private changed(): void {

@@ -2031,6 +2031,7 @@
 "devicesBrowserAdd" = "Controlar por um navegador web";
 "devicesBrowserCodeLabel" = "Código do link para navegador no nome Tailscale deste computador";
 "devicesBrowserConnected" = "Aberto agora";
+"devicesBrowserConnectedTailscale" = "Aberto agora via Tailscale como %1$@";
 "devicesBrowserCopy" = "Copiar link";
 "devicesBrowserExpired" = "O link para navegador expirou antes de algum navegador usá-lo.";
 "devicesBrowserMakeFailed" = "O Infinitary não conseguiu criar um link para navegador. Tente de novo.";
@@ -2057,7 +2058,7 @@
 "devicesBrowserTailscaleFetching" = "Obtendo o certificado para %1$@…";
 "devicesBrowserTailscaleGet" = "Obter o certificado";
 "devicesBrowserTailscaleNoCertificates" = "O Tailscale está rodando neste computador, mas sua rede Tailscale não tem certificados HTTPS. Ative MagicDNS e HTTPS nas configurações de DNS do Tailscale para abri-lo de outro dispositivo.";
-"devicesBrowserTailscaleNone" = "Para abri-lo de outro dispositivo, rode o app do Tailscale neste computador e ative os certificados HTTPS nas configurações de DNS do Tailscale.";
+"devicesBrowserTailscaleNone" = "Para abri-lo de outro dispositivo, ative o Tailscale integrado ou rode o app do Tailscale neste computador e depois ative os certificados HTTPS nas configurações de DNS do Tailscale.";
 "devicesBrowserTailscaleOpenConsole" = "Abrir configurações de DNS do Tailscale";
 "devicesBrowserTailscalePublic" = "O nome %1$@ vai aparecer em registros públicos de certificados, que qualquer pessoa pode ler.";
 "devicesBrowserTryAgain" = "Tentar de novo";

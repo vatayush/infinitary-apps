@@ -14,6 +14,13 @@ import { z } from "zod";
  */
 export const BROWSER_DOOR_PORT = 47_624;
 
+/**
+ * The browser door's port on this computer's built-in Tailscale device: https's
+ * own, so the address names none. The device holds it on the Tailscale network
+ * alone, never on this computer, so it needs no administrator there.
+ */
+export const TAILNET_DOOR_PORT = 443;
+
 /** Where the page in the browser asks for a fresh challenge to sign, by POST. */
 export const BROWSER_CHALLENGE_PATH = "/browser/challenge";
 /** Where the page uses a link once, by POST, with its public key. */
@@ -84,21 +91,27 @@ export const browserViewSchema = z.strictObject({
   pairedAt: z.number().int().nonnegative(),
   /** Whether a tab of it is connected now. */
   connected: z.boolean(),
+  /**
+   * The Tailscale device its newest tab is open from, as built-in Tailscale
+   * names it: shown beside the browser, and never read to let one in.
+   */
+  tailscaleCaller: z.string().min(1).max(255).optional(),
 });
 export type BrowserView = z.infer<typeof browserViewSchema>;
 
 /**
  * Whether a browser on another device can reach this computer at its
  * Tailscale name (docs/browser-door.md, "At the computer's Tailscale name"),
- * as the Tailscale app on this computer answers:
- * - `none`: no Tailscale app runs here;
+ * as built-in Tailscale answers while it is on, and else the Tailscale app on
+ * this computer:
+ * - `none`: neither runs here;
  * - `no-certificates`: it runs, but its network has no HTTPS certificates
  *   (MagicDNS and HTTPS off in Tailscale's admin console);
  * - `ask`: it offers a certificate for `name`, and none was fetched yet, so
  *   the panel says the name will appear in public certificate logs first;
  * - `fetching`: the certificate is being fetched;
  * - `ready`: the door serves that certificate at `name`;
- * - `failed`: Tailscale did not give the certificate;
+ * - `failed`: Tailscale did not give the certificate.
  */
 export const browserTailscaleSchema = z.discriminatedUnion("state", [
   z.strictObject({ state: z.literal("none") }),
@@ -141,6 +154,11 @@ export function loopbackOrigin(port: number = BROWSER_DOOR_PORT): string {
 /** The origin the door answers at a Tailscale name, over https with the Tailscale app's certificate. */
 export function tailscaleOrigin(name: string, port: number = BROWSER_DOOR_PORT): string {
   return `https://${name}:${port}`;
+}
+
+/** The origin the door answers at the built-in Tailscale device's name, whose port https leaves out. */
+export function tailnetOrigin(name: string): string {
+  return `https://${name}`;
 }
 
 /** A link to pair a browser at `origin`: the page opens at `BROWSER_LINK_PATH`, its code in the fragment. */

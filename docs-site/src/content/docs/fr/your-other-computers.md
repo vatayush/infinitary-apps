@@ -122,9 +122,10 @@ Il pilote votre second comme le fait un autre ordinateur.
 Chaque lien fonctionne une fois, pendant dix minutes.
 Le navigateur garde une clé qui ne le quitte jamais, il n’a donc plus besoin de lien.
 
-Pour l’ouvrir depuis un autre appareil, lancez l’app Tailscale sur l’ordinateur où vit votre second et activez MagicDNS et HTTPS dans les réglages DNS de Tailscale.
+Pour l’ouvrir depuis un autre appareil, activez **Tailscale intégré** dans Réglages → **Appareils** sur l’ordinateur où vit votre second, ou lancez-y l’app Tailscale, et activez MagicDNS et HTTPS dans les réglages DNS de Tailscale.
 Appuyez ensuite sur **Obtenir le certificat**.
 Le certificat de Tailscale inscrit le nom de cet ordinateur dans des journaux publics de certificats, que tout le monde peut lire.
+Tant que Tailscale intégré est activé, le second lien utilise son propre nom, qui commence par `infinitary-`.
 
 Un navigateur n’a ni dictée, ni raccourci qui affiche les cartes par-dessus les autres apps, ni mises à jour propres.
 

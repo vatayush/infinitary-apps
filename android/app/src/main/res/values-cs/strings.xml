@@ -2580,6 +2580,7 @@
     <string name="devicesBrowserAdd">Ovládat z webového prohlížeče</string>
     <string name="devicesBrowserCodeLabel">Kód odkazu pro prohlížeč na tailscalovém jméně tohoto počítače</string>
     <string name="devicesBrowserConnected">Otevřeno teď</string>
+    <string name="devicesBrowserConnectedTailscale">Otevřeno teď přes Tailscale jako %1$s</string>
     <string name="devicesBrowserCopy">Kopírovat odkaz</string>
     <string name="devicesBrowserExpired">Platnost odkazu pro prohlížeč vypršela dřív, než ho nějaký prohlížeč použil.</string>
     <string name="devicesBrowserMakeFailed">Aplikace Infinitary nedokázala vytvořit odkaz pro prohlížeč. Zkuste to znovu.</string>
@@ -2606,7 +2607,7 @@
     <string name="devicesBrowserTailscaleFetching">Získávání certifikátu pro jméno %1$s…</string>
     <string name="devicesBrowserTailscaleGet">Získat certifikát</string>
     <string name="devicesBrowserTailscaleNoCertificates">Na tomto počítači běží Tailscale, ale vaše síť Tailscale nemá certifikáty HTTPS. Aby šel otevřít z jiného zařízení, zapněte MagicDNS a HTTPS v nastavení DNS služby Tailscale.</string>
-    <string name="devicesBrowserTailscaleNone">Aby šel otevřít z jiného zařízení, spusťte na tomto počítači aplikaci Tailscale a zapněte certifikáty HTTPS v nastavení DNS služby Tailscale.</string>
+    <string name="devicesBrowserTailscaleNone">Aby šel otevřít z jiného zařízení, zapněte Vestavěný Tailscale nebo spusťte na tomto počítači aplikaci Tailscale a pak zapněte certifikáty HTTPS v nastavení DNS služby Tailscale.</string>
     <string name="devicesBrowserTailscaleOpenConsole">Otevřít nastavení DNS služby Tailscale</string>
     <string name="devicesBrowserTailscalePublic">Jméno %1$s se objeví ve veřejných protokolech certifikátů, které si může přečíst kdokoli.</string>
     <string name="devicesBrowserTryAgain">Zkusit znovu</string>

@@ -2031,6 +2031,7 @@
 "devicesBrowserAdd" = "Ovládat z webového prohlížeče";
 "devicesBrowserCodeLabel" = "Kód odkazu pro prohlížeč na tailscalovém jméně tohoto počítače";
 "devicesBrowserConnected" = "Otevřeno teď";
+"devicesBrowserConnectedTailscale" = "Otevřeno teď přes Tailscale jako %1$@";
 "devicesBrowserCopy" = "Kopírovat odkaz";
 "devicesBrowserExpired" = "Platnost odkazu pro prohlížeč vypršela dřív, než ho nějaký prohlížeč použil.";
 "devicesBrowserMakeFailed" = "Aplikace Infinitary nedokázala vytvořit odkaz pro prohlížeč. Zkuste to znovu.";
@@ -2057,7 +2058,7 @@
 "devicesBrowserTailscaleFetching" = "Získávání certifikátu pro jméno %1$@…";
 "devicesBrowserTailscaleGet" = "Získat certifikát";
 "devicesBrowserTailscaleNoCertificates" = "Na tomto počítači běží Tailscale, ale vaše síť Tailscale nemá certifikáty HTTPS. Aby šel otevřít z jiného zařízení, zapněte MagicDNS a HTTPS v nastavení DNS služby Tailscale.";
-"devicesBrowserTailscaleNone" = "Aby šel otevřít z jiného zařízení, spusťte na tomto počítači aplikaci Tailscale a zapněte certifikáty HTTPS v nastavení DNS služby Tailscale.";
+"devicesBrowserTailscaleNone" = "Aby šel otevřít z jiného zařízení, zapněte Vestavěný Tailscale nebo spusťte na tomto počítači aplikaci Tailscale a pak zapněte certifikáty HTTPS v nastavení DNS služby Tailscale.";
 "devicesBrowserTailscaleOpenConsole" = "Otevřít nastavení DNS služby Tailscale";
 "devicesBrowserTailscalePublic" = "Jméno %1$@ se objeví ve veřejných protokolech certifikátů, které si může přečíst kdokoli.";
 "devicesBrowserTryAgain" = "Zkusit znovu";

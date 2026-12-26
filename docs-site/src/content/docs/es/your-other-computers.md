@@ -122,9 +122,10 @@ Controla a tu primer oficial como lo hace otra computadora.
 Cada enlace funciona una vez, durante diez minutos.
 El navegador guarda una clave que nunca sale de él, así que no vuelve a necesitar un enlace.
 
-Para abrirlo desde otro dispositivo, ejecuta la app de Tailscale en la computadora donde vive tu primer oficial y activa MagicDNS y HTTPS en los ajustes de DNS de Tailscale.
+Para abrirlo desde otro dispositivo, activa **Tailscale integrado** en Configuración → **Dispositivos** en la computadora donde vive tu primer oficial, o ejecuta allí la app de Tailscale, y activa MagicDNS y HTTPS en los ajustes de DNS de Tailscale.
 Luego presiona **Obtener el certificado**.
 El certificado de Tailscale pone el nombre de esa computadora en registros públicos de certificados, que cualquiera puede leer.
+Mientras Tailscale integrado está activado, el segundo enlace usa su propio nombre, que empieza por `infinitary-`.
 
 Un navegador no tiene dictado, tecla que muestre tarjetas sobre otras apps ni actualizaciones propias.
 

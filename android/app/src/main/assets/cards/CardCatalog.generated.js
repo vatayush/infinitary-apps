@@ -75112,6 +75112,42 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Open now`;
   }
+  function devicesBrowserConnectedTailscale(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفتوح الآن عبر Tailscale باسم ${name}`;
+      case "cs":
+        return `Otevřeno teď přes Tailscale jako ${name}`;
+      case "de":
+        return `Gerade über Tailscale geöffnet als ${name}`;
+      case "es":
+        return `Abierto ahora por Tailscale como ${name}`;
+      case "fr":
+        return `Ouvert en ce moment via Tailscale en tant que ${name}`;
+      case "ja":
+        return `現在 Tailscale 経由で ${name} として開いています`;
+      case "ko":
+        return `지금 Tailscale에서 ${name}(으)로 열려 있음`;
+      case "pl":
+        return `Otwarta teraz przez Tailscale pod nazwą ${name}`;
+      case "pt-BR":
+        return `Aberto agora via Tailscale como ${name}`;
+      case "ru":
+        return `Открыт сейчас через Tailscale как ${name}`;
+      case "vi":
+        return `Đang mở qua Tailscale với tên ${name}`;
+      case "zh-Hans":
+        return `当前已通过 Tailscale 以 ${name} 打开`;
+      case "zh-Hant":
+        return `目前已透過 Tailscale 以 ${name} 開啟`;
+      case "en-XA":
+        return `[Öþéñ ñöŵ öṽéŕ Ţáîļšçáļé áš ${name} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open now over Tailscale as ‬${name}`;
+    }
+    return `Open now over Tailscale as ${name}`;
+  }
   function devicesBrowserCopy() {
     switch (currentLanguage()) {
       case "ar":
@@ -76032,37 +76068,37 @@ var PhoneCardCatalog = (function(exports) {
   function devicesBrowserTailscaleNone() {
     switch (currentLanguage()) {
       case "ar":
-        return `لفتحه من جهاز آخر، شغّل تطبيق Tailscale على هذا الحاسوب وفعّل شهادات HTTPS في إعدادات DNS في Tailscale.`;
+        return `لفتحه من جهاز آخر، فعّل Tailscale المدمج أو شغّل تطبيق Tailscale على هذا الحاسوب، ثم فعّل شهادات HTTPS في إعدادات DNS في Tailscale.`;
       case "cs":
-        return `Aby šel otevřít z jiného zařízení, spusťte na tomto počítači aplikaci Tailscale a zapněte certifikáty HTTPS v nastavení DNS služby Tailscale.`;
+        return `Aby šel otevřít z jiného zařízení, zapněte Vestavěný Tailscale nebo spusťte na tomto počítači aplikaci Tailscale a pak zapněte certifikáty HTTPS v nastavení DNS služby Tailscale.`;
       case "de":
-        return `Um ihn von einem anderen Gerät aus zu öffnen, starte die Tailscale-App auf diesem Computer und schalte HTTPS-Zertifikate in den DNS-Einstellungen von Tailscale ein.`;
+        return `Um ihn von einem anderen Gerät aus zu öffnen, schalte Integriertes Tailscale ein oder starte die Tailscale-App auf diesem Computer und schalte dann HTTPS-Zertifikate in den DNS-Einstellungen von Tailscale ein.`;
       case "es":
-        return `Para abrirlo desde otro dispositivo, ejecuta la app de Tailscale en esta computadora y activa los certificados HTTPS en los ajustes DNS de Tailscale.`;
+        return `Para abrirlo desde otro dispositivo, activa Tailscale integrado o ejecuta la app de Tailscale en esta computadora y luego activa los certificados HTTPS en los ajustes DNS de Tailscale.`;
       case "fr":
-        return `Pour l’ouvrir depuis un autre appareil, lancez l’app Tailscale sur cet ordinateur et activez les certificats HTTPS dans les réglages DNS de Tailscale.`;
+        return `Pour l’ouvrir depuis un autre appareil, activez Tailscale intégré ou lancez l’app Tailscale sur cet ordinateur, puis activez les certificats HTTPS dans les réglages DNS de Tailscale.`;
       case "ja":
-        return `別のデバイスから開くには、このコンピューターで Tailscale アプリを実行し、Tailscale の DNS 設定で HTTPS 証明書をオンにしてください。`;
+        return `別のデバイスから開くには、このコンピューターで内蔵 Tailscale をオンにするか Tailscale アプリを実行し、Tailscale の DNS 設定で HTTPS 証明書をオンにしてください。`;
       case "ko":
-        return `다른 기기에서 열려면 이 컴퓨터에서 Tailscale 앱을 실행하고 Tailscale의 DNS 설정에서 HTTPS 인증서를 켜세요.`;
+        return `다른 기기에서 열려면 이 컴퓨터에서 내장 Tailscale을 켜거나 Tailscale 앱을 실행한 다음 Tailscale의 DNS 설정에서 HTTPS 인증서를 켜세요.`;
       case "pl":
-        return `Aby otwierać go z innego urządzenia, uruchom aplikację Tailscale na tym komputerze i włącz certyfikaty HTTPS w ustawieniach DNS w Tailscale.`;
+        return `Aby otwierać go z innego urządzenia, włącz Wbudowany Tailscale lub uruchom aplikację Tailscale na tym komputerze, a potem włącz certyfikaty HTTPS w ustawieniach DNS w Tailscale.`;
       case "pt-BR":
-        return `Para abri-lo de outro dispositivo, rode o app do Tailscale neste computador e ative os certificados HTTPS nas configurações de DNS do Tailscale.`;
+        return `Para abri-lo de outro dispositivo, ative o Tailscale integrado ou rode o app do Tailscale neste computador e depois ative os certificados HTTPS nas configurações de DNS do Tailscale.`;
       case "ru":
-        return `Чтобы открывать его с другого устройства, запустите приложение Tailscale на этом компьютере и включите сертификаты HTTPS в настройках DNS в Tailscale.`;
+        return `Чтобы открывать его с другого устройства, включите «Встроенный Tailscale» или запустите приложение Tailscale на этом компьютере, а затем включите сертификаты HTTPS в настройках DNS в Tailscale.`;
       case "vi":
-        return `Để mở từ thiết bị khác, hãy chạy ứng dụng Tailscale trên máy tính này và bật chứng chỉ HTTPS trong cài đặt DNS của Tailscale.`;
+        return `Để mở từ thiết bị khác, hãy bật Tailscale tích hợp hoặc chạy ứng dụng Tailscale trên máy tính này, rồi bật chứng chỉ HTTPS trong cài đặt DNS của Tailscale.`;
       case "zh-Hans":
-        return `要从另一台设备打开，请在这台电脑上运行 Tailscale 应用，并在 Tailscale 的 DNS 设置中开启 HTTPS 证书。`;
+        return `要从另一台设备打开，请在这台电脑上开启内置 Tailscale 或运行 Tailscale 应用，然后在 Tailscale 的 DNS 设置中开启 HTTPS 证书。`;
       case "zh-Hant":
-        return `若要從另一台裝置開啟，請在這台電腦上執行 Tailscale App，並在 Tailscale 的 DNS 設定中開啟 HTTPS 憑證。`;
+        return `若要從另一台裝置開啟，請在這台電腦上開啟內建 Tailscale 或執行 Tailscale App，然後在 Tailscale 的 DNS 設定中開啟 HTTPS 憑證。`;
       case "en-XA":
-        return `[Ţö öþéñ îţ ƒŕöɱ áñöţĥéŕ ðéṽîçé, ŕûñ ţĥé Ţáîļšçáļé áþþ öñ ţĥîš çöɱþûţéŕ áñð ţûŕñ öñ ĤŢŢÞŠ çéŕţîƒîçáţéš îñ Ţáîļšçáļé'š ÐÑŠ šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţö öþéñ îţ ƒŕöɱ áñöţĥéŕ ðéṽîçé, ţûŕñ öñ Ɓûîļţ-îñ Ţáîļšçáļé öŕ ŕûñ ţĥé Ţáîļšçáļé áþþ öñ ţĥîš çöɱþûţéŕ, ţĥéñ ţûŕñ öñ ĤŢŢÞŠ çéŕţîƒîçáţéš îñ Ţáîļšçáļé'š ÐÑŠ šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮To open it from another device, run the Tailscale app on this computer and turn on HTTPS certificates in Tailscale's DNS settings.‬`;
+        return `‮To open it from another device, turn on Built-in Tailscale or run the Tailscale app on this computer, then turn on HTTPS certificates in Tailscale's DNS settings.‬`;
     }
-    return `To open it from another device, run the Tailscale app on this computer and turn on HTTPS certificates in Tailscale's DNS settings.`;
+    return `To open it from another device, turn on Built-in Tailscale or run the Tailscale app on this computer, then turn on HTTPS certificates in Tailscale's DNS settings.`;
   }
   function devicesBrowserTailscaleOpenConsole() {
     switch (currentLanguage()) {
@@ -360235,6 +360271,7 @@ var PhoneCardCatalog = (function(exports) {
     devicesBrowserAdd,
     devicesBrowserCodeLabel,
     devicesBrowserConnected,
+    devicesBrowserConnectedTailscale,
     devicesBrowserCopy,
     devicesBrowserExpired,
     devicesBrowserMakeFailed,
@@ -369561,6 +369598,7 @@ var PhoneCardCatalog = (function(exports) {
     "devicesBrowserAdd": [],
     "devicesBrowserCodeLabel": [],
     "devicesBrowserConnected": [],
+    "devicesBrowserConnectedTailscale": ["name"],
     "devicesBrowserCopy": [],
     "devicesBrowserExpired": [],
     "devicesBrowserMakeFailed": [],
@@ -378892,6 +378930,7 @@ var PhoneCardCatalog = (function(exports) {
     devicesBrowserAdd,
     devicesBrowserCodeLabel,
     devicesBrowserConnected,
+    devicesBrowserConnectedTailscale,
     devicesBrowserCopy,
     devicesBrowserExpired,
     devicesBrowserMakeFailed,

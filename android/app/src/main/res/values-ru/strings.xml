@@ -2580,6 +2580,7 @@
     <string name="devicesBrowserAdd">Управлять из веб-браузера</string>
     <string name="devicesBrowserCodeLabel">Код ссылки для браузера по имени этого компьютера в Tailscale</string>
     <string name="devicesBrowserConnected">Открыт сейчас</string>
+    <string name="devicesBrowserConnectedTailscale">Открыт сейчас через Tailscale как %1$s</string>
     <string name="devicesBrowserCopy">Скопировать ссылку</string>
     <string name="devicesBrowserExpired">Срок ссылки для браузера истёк раньше, чем ею воспользовался какой-либо браузер.</string>
     <string name="devicesBrowserMakeFailed">Приложению Infinitary не удалось создать ссылку для браузера. Попробуйте снова.</string>
@@ -2606,7 +2607,7 @@
     <string name="devicesBrowserTailscaleFetching">Получение сертификата для имени %1$s…</string>
     <string name="devicesBrowserTailscaleGet">Получить сертификат</string>
     <string name="devicesBrowserTailscaleNoCertificates">Tailscale работает на этом компьютере, но в вашей сети Tailscale нет сертификатов HTTPS. Включите MagicDNS и HTTPS в настройках DNS в Tailscale, чтобы открывать его с другого устройства.</string>
-    <string name="devicesBrowserTailscaleNone">Чтобы открывать его с другого устройства, запустите приложение Tailscale на этом компьютере и включите сертификаты HTTPS в настройках DNS в Tailscale.</string>
+    <string name="devicesBrowserTailscaleNone">Чтобы открывать его с другого устройства, включите «Встроенный Tailscale» или запустите приложение Tailscale на этом компьютере, а затем включите сертификаты HTTPS в настройках DNS в Tailscale.</string>
     <string name="devicesBrowserTailscaleOpenConsole">Открыть настройки DNS в Tailscale</string>
     <string name="devicesBrowserTailscalePublic">Имя %1$s появится в публичных журналах сертификатов, которые может прочитать кто угодно.</string>
     <string name="devicesBrowserTryAgain">Повторить</string>
