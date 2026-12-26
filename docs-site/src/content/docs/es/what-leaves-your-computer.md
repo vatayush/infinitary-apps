@@ -47,6 +47,9 @@ Las computadoras y los teléfonos que agregas hablan con la computadora donde vi
 Configuración → **Dispositivos** dice cómo la encuentran.
 **Por internet** dice «Nunca. Infinitary no abre esta computadora a internet».
 
+Cuando activas las notificaciones en un navegador que vinculaste, tu computadora envía el título y las primeras palabras de cada tarjeta nueva al servicio de notificaciones de ese navegador, operado por Google, Mozilla, Microsoft o Apple.
+Van cifradas de extremo a extremo, así que solo ese navegador puede leerlas: el servicio sabe que llegó una, pero nunca lo que dice.
+
 Un inicio de sesión que escribes para otra computadora va a esa computadora una vez.
 La computadora donde vive tu primer oficial no guarda ninguna copia.
 Consulta [Tus otras computadoras](/es/your-other-computers/).

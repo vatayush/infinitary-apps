@@ -1,3 +1,9 @@
+import {
+  BROWSER_PUSH_SHOWN_PATH,
+  type BrowserPushShown,
+  browserPushShownSchema,
+} from "@shared/browserPush";
+
 /**
  * This browser's key for the first mate's computer (docs/browser-door.md,
  * "Pairing"): a P-256 key WebCrypto made non-extractable, kept in this
@@ -76,4 +82,34 @@ export async function signed(keys: CryptoKeyPair, text: string): Promise<string>
       new TextEncoder().encode(text),
     ),
   );
+}
+
+const SHOWN = "shown";
+
+/** The newest shown notification the computer was not reached with, kept beside the key for the page to say. */
+export async function keepShown(said: BrowserPushShown): Promise<void> {
+  await inStore("readwrite", (store) => store.put(said, SHOWN));
+}
+
+export async function keptShown(): Promise<BrowserPushShown | null> {
+  const kept = browserPushShownSchema.safeParse(
+    await inStore("readonly", (store) => store.get(SHOWN) as IDBRequest<unknown>),
+  );
+  return kept.success ? kept.data : null;
+}
+
+export async function forgetShown(): Promise<void> {
+  await inStore("readwrite", (store) => store.delete(SHOWN));
+}
+
+/** Tells the computer a notification was shown; whether it answered at all, taken or not. */
+export async function sayShown(said: BrowserPushShown): Promise<boolean> {
+  const answer = await fetch(BROWSER_PUSH_SHOWN_PATH, {
+    method: "POST",
+    cache: "no-store",
+    credentials: "omit",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(said),
+  }).catch(() => null);
+  return answer !== null && answer.status < 500;
 }

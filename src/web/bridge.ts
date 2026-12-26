@@ -22,6 +22,9 @@ import { forgetKey, keepKey, keptKey, newKeys, publicKeyText } from "./browserKe
 import { type DoorContact, DoorLink, type DoorWelcome } from "./doorLink";
 import { answerDoorAsk, FilePicks } from "./filePicks";
 import { HomePages, PAGE_PUSHES } from "./homePages";
+import { askForLink, onHomeScreen } from "./homeScreen";
+import { cardInAddress, onPressedCard, PageNotifications } from "./pageNotifications";
+import { PagePresence } from "./pagePresence";
 import { answerHere, installedKeymap, type StandInContext } from "./standIns";
 import { browserThisMac } from "./thisMac";
 
@@ -85,14 +88,14 @@ function endWith(words: string): void {
   document.body.replaceChildren(lineOf(words));
 }
 
-async function pair(code: string, platform: string): Promise<boolean> {
+/** Pairs this browser with a link's code; answers why it could not, or null once it is paired. */
+async function pair(code: string, platform: string): Promise<string | null> {
   say(m.devicesBrowserPagePairing());
   let keys: CryptoKeyPair;
   try {
     keys = await newKeys();
   } catch {
-    say(m.devicesBrowserPageNoKeys());
-    return false;
+    return m.devicesBrowserPageNoKeys();
   }
   const answer = await fetch(BROWSER_PAIR_PATH, {
     method: "POST",
@@ -110,22 +113,18 @@ async function pair(code: string, platform: string): Promise<boolean> {
   if (!answer?.ok || !grant.success) {
     const refusal = browserPairRefusalSchema.safeParse(body);
     const refused = refusal.success ? refusal.data.refused : "unknown";
-    say(
-      refused === "used" || refused === "paired"
-        ? m.devicesBrowserPageUsed()
-        : refused === "expired"
-          ? m.devicesBrowserPageExpired()
-          : m.devicesBrowserPageUnknown(),
-    );
-    return false;
+    return refused === "used" || refused === "paired"
+      ? m.devicesBrowserPageUsed()
+      : refused === "expired"
+        ? m.devicesBrowserPageExpired()
+        : m.devicesBrowserPageUnknown();
   }
   try {
     await keepKey({ browserId: grant.data.browserId, keys });
   } catch {
-    say(m.devicesBrowserPageNoKeys());
-    return false;
+    return m.devicesBrowserPageNoKeys();
   }
-  return true;
+  return null;
 }
 
 /** A key as the desktop's program reads it before the page does (src/main/keyboard.ts, `pressOfInput`). */
@@ -159,13 +158,18 @@ async function start(): Promise<void> {
   if (code) {
     // The code leaves the address bar and history before anything else runs.
     history.replaceState(null, "", "/");
-    if (!(await pair(code, platform))) return;
+    const problem = await pair(code, platform);
+    if (problem !== null) return say(problem);
   }
-  const key = await keptKey().catch(() => null);
-  if (!key) {
-    say(m.devicesBrowserPageNotPaired());
-    return;
+  let notified = cardInAddress();
+  let key = await keptKey().catch(() => null);
+  // No link opens a page on a Home Screen, so it takes one pasted, until one pairs it.
+  for (let problem: string | null = null; !key && onHomeScreen(); ) {
+    problem = await pair(await askForLink(problem ?? undefined), platform);
+    if (problem === null) key = await keptKey().catch(() => null);
   }
+  if (!key) return say(m.devicesBrowserPageNotPaired());
+  const { browserId } = key;
 
   const handlers = new Map<string, Set<Handler>>();
   const push = (channel: string, payload: unknown) => {
@@ -180,7 +184,7 @@ async function start(): Promise<void> {
   let controlOff = false;
   const thisMac = () =>
     browserThisMac({
-      browserId: key.browserId,
+      browserId,
       host: location.host,
       hostname: location.hostname,
       contact,
@@ -218,7 +222,7 @@ async function start(): Promise<void> {
         if (!replayedPointing(channel, payload, replayed)) push(channel, payload);
         return;
       }
-      void answerDoorAsk(payload, key.browserId, picks, (id, answer) =>
+      void answerDoorAsk(payload, browserId, picks, (id, answer) =>
         link.invoke("inf:view:answer", [id, answer]),
       );
     },
@@ -240,12 +244,15 @@ async function start(): Promise<void> {
         if (welcomes > 1) linkBack++;
       }
       push("inf:devices:this-mac", thisMac());
+      if (!said) return;
       // A new connection: the first mate forgot every watch with the last one.
-      if (said) watches.again();
+      watches.again();
+      presence.connected();
+      notifications.connected();
     },
     onDropped: () => calls.dropped(),
     onEnding: (ending) => {
-      void forgetKey().finally(() =>
+      void Promise.allSettled([forgetKey(), notifications.end()]).then(() =>
         endWith(
           ending === "removed" ? m.devicesBrowserPageRemoved() : m.devicesBrowserPageNotPaired(),
         ),
@@ -258,6 +265,12 @@ async function start(): Promise<void> {
       push("inf:devices:this-mac", thisMac());
     },
   });
+  const notifications = new PageNotifications((channel, args) => link.invoke(channel, args));
+  const presence = new PagePresence((here) => link.invoke("inf:window:someone-here", [here]));
+  onPressedCard((cardId) => {
+    notified = cardId;
+    push("inf:cards:notified", {});
+  });
   const context: StandInContext = {
     system,
     push,
@@ -265,10 +278,16 @@ async function start(): Promise<void> {
     appVersion: page.appVersion,
     leave: () => {
       link.leave();
-      void forgetKey().finally(() => location.reload());
+      void Promise.allSettled([forgetKey(), notifications.end()]).then(() => location.reload());
     },
     ask: (channel, args) => link.invoke(channel, args),
     blocked,
+    takeNotified: () => {
+      const cardId = notified;
+      notified = null;
+      return cardId;
+    },
+    notifications,
   };
   const api = createApi(
     {

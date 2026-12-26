@@ -554,11 +554,12 @@ async function buildServices(
     ...(starter ? { homeBuild: starterBuild(starter) } : {}),
   });
   startTimings.mark("devices");
-  const { pairedBrowsers, stopPairedBrowsers } = startPairedBrowsers({
+  const { pairedBrowsers, browserPushes, stopPairedBrowsers } = startPairedBrowsers({
     userData: paths.userData,
     packaged: host.app.packaged,
     standIns,
     policy,
+    localYes: yesAtHome.localYes,
     emit,
   });
   const {
@@ -646,6 +647,7 @@ async function buildServices(
     devices,
     relayUrl: standIns.pushRelayUrl,
     remoteAccessSignal: () => policy.remoteAccessSignal(["phones"]),
+    browsers: browserPushes,
     tasks,
     repos,
     cardStore,

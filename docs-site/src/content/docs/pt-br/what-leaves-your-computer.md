@@ -47,6 +47,9 @@ Os computadores e celulares que você adiciona conversam com o computador onde s
 Ajustes → **Dispositivos** diz como eles o encontram.
 **Pela internet** diz “Nunca. O Infinitary não abre este computador para a internet.”
 
+Quando você ativa as notificações em um navegador pareado, seu computador envia o título e as primeiras palavras de cada cartão novo ao serviço de notificações desse navegador, operado pelo Google, pela Mozilla, pela Microsoft ou pela Apple.
+Elas são criptografadas de ponta a ponta, então só esse navegador consegue lê-las: o serviço sabe que uma chegou, mas nunca o que ela diz.
+
 Um login que você digita para outro computador vai para esse computador uma vez.
 O computador onde seu imediato mora não guarda nenhuma cópia.
 Veja [Seus outros computadores](/pt-br/your-other-computers/).

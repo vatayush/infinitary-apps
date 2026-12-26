@@ -47,6 +47,9 @@ Die Computer und Telefone, die du hinzufügst, sprechen mit dem Computer, auf de
 Einstellungen → **Geräte** sagt, wie sie ihn finden.
 **Über das Internet** steht auf „Nie. Infinitary öffnet diesen Computer nicht für das Internet.“
 
+Wenn du in einem gekoppelten Browser Benachrichtigungen einschaltest, sendet dein Computer den Titel und die ersten Worte jeder neuen Karte an den Push-Dienst dieses Browsers, den Google, Mozilla, Microsoft oder Apple betreibt.
+Sie sind Ende-zu-Ende-verschlüsselt, sodass nur dieser Browser sie lesen kann: Der Dienst sieht, dass eine angekommen ist, aber nie, was darin steht.
+
 Eine Anmeldung, die du für einen anderen Computer eintippst, geht einmal an diesen Computer.
 Der Computer, auf dem dein erster Offizier lebt, behält keine Kopie.
 Siehe [Deine anderen Computer](/de/your-other-computers/).

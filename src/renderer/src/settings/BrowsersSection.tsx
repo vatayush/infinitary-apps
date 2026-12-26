@@ -1,9 +1,11 @@
-import type { BrowserInvite, BrowsersView, BrowserTailscale } from "@shared/browsers";
+import type { NotificationsHere } from "@shared/browserPush";
+import type { BrowserInvite, BrowsersView, BrowserTailscale, BrowserView } from "@shared/browsers";
 import { formatDate } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { TAILSCALE_CONSOLE_DNS_URL } from "@shared/tailscale";
 import { useEffect, useRef, useState } from "react";
 import { Button, focusWithRing } from "../design";
+import { thisDesktop } from "../design/core/desktop";
 import { useCopied } from "./DevicesLinks";
 import { linkTimeLeft } from "./devicesWords";
 import { PhoneCode } from "./PhoneCode";
@@ -257,6 +259,7 @@ export function BrowsersSection({ fromAView }: { fromAView: boolean }) {
                           date: formatDate(browser.pairedAt, { dateStyle: "medium" }),
                         })}
                   </span>
+                  <NotificationsLine browser={browser} />
                 </span>
                 <Button
                   variant="ghost"
@@ -280,6 +283,15 @@ export function BrowsersSection({ fromAView }: { fromAView: boolean }) {
             {!invite && view.tailscale.state !== "ready" && view.browsers.length > 0 && (
               <TailscaleLine tailscale={view.tailscale} onCertificate={certificate} />
             )}
+            {thisDesktop().inBrowser && <NotificationsHereLine view={view} />}
+            {view.browsers.length > 0 && (
+              <div
+                className="fm-browser-tailscale fm-devices-panel-say"
+                data-browser-home-screen=""
+              >
+                {m.devicesBrowserNotifyHomeScreen()}
+              </div>
+            )}
             <div className="fm-devices-foot">
               <button
                 type="button"
@@ -297,6 +309,81 @@ export function BrowsersSection({ fromAView }: { fromAView: boolean }) {
         </>
       )}
       {problem && <SettingError error={problem} surface="devices" />}
+    </div>
+  );
+}
+
+/** Whether cards notify a browser, and when one last showed there: an iPhone can stop showing them and say nothing. */
+function NotificationsLine({ browser }: { browser: BrowserView }) {
+  const { notifications } = browser;
+  if (!notifications) return null;
+  const { on, shownAt } = notifications;
+  return (
+    <span className="fm-devices-detail" data-browser-notifications={on ? "on" : "off"}>
+      {!on
+        ? m.devicesBrowserNotifyOff()
+        : shownAt === undefined
+          ? m.devicesBrowserNotifyOn()
+          : m.devicesBrowserNotifyShown({
+              when: formatDate(shownAt, { dateStyle: "medium", timeStyle: "short" }),
+            })}
+    </span>
+  );
+}
+
+/**
+ * What the browser this window runs in still needs before cards notify it:
+ * the press that has it ask the person, or, once they refused it there, the
+ * browser's own settings. Nothing once they are on, which its row says.
+ */
+function NotificationsHereLine({ view }: { view: BrowsersView }) {
+  const [here, setHere] = useState<NotificationsHere["state"] | null>(null);
+  const [busy, setBusy] = useState(false);
+  // The browser's own settings may have changed: read again as the list does and as focus comes back.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is the reason to read again.
+  useEffect(() => {
+    let live = true;
+    const read = () =>
+      void browsersApi()
+        .notificationsHere()
+        .then(
+          ({ state }) => live && setHere(state),
+          () => undefined,
+        );
+    read();
+    window.addEventListener("focus", read);
+    return () => {
+      live = false;
+      window.removeEventListener("focus", read);
+    };
+  }, [view]);
+  if (here === "blocked")
+    return (
+      <div className="fm-browser-tailscale fm-devices-panel-say" data-browser-notify="blocked">
+        {m.devicesBrowserNotifyBlocked()}
+      </div>
+    );
+  if (here !== "ask" && here !== "failed") return null;
+  const turnOn = () => {
+    setBusy(true);
+    void browsersApi()
+      .notifyHere()
+      .then(
+        ({ state }) => setHere(state),
+        () => setHere("failed"),
+      )
+      .finally(() => setBusy(false));
+  };
+  return (
+    <div className="fm-browser-tailscale" data-browser-notify={here}>
+      <div className="fm-devices-panel-say" data-tone={here === "failed" ? "warn" : undefined}>
+        {here === "failed" ? m.devicesBrowserNotifyFailed() : m.devicesBrowserNotifySay()}
+      </div>
+      <div className="fm-devices-panel-foot">
+        <Button variant="secondary" size="sm" disabled={busy} onClick={turnOn}>
+          {here === "failed" ? m.devicesBrowserTryAgain() : m.devicesBrowserNotifyTurnOn()}
+        </Button>
+      </div>
     </div>
   );
 }

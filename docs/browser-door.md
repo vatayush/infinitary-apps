@@ -102,7 +102,7 @@ Every refusal happens before any frame (`admitBrowser`, `src/core/connection/bro
 | --- | --- |
 | Names a Host that is not one of the door's own (a name that only resolves here, DNS rebinding) | 421, and 403 on an upgrade |
 | Carries an Origin that is not the origin of that Host | 403 |
-| Asks for a challenge, a pairing or the connection without that Origin | 403 |
+| Asks for a challenge, a pairing or the connection, or says a notification was shown, without that Origin | 403 |
 | Names a challenge the door did not give that origin, already spent or older than 30 seconds | 401 |
 | Names a browser not paired now, or a signature its key did not make | 401 |
 
@@ -119,7 +119,10 @@ A browser asks as a phone does: it is the captain, reaches only `reach: "views"`
 ## The page
 
 The door serves the window's own build, `out/renderer`, and `out/web/bridge.js`, the page's entry built on its own (`scripts/web-bridge.ts`).
-Its page (`browserPage`, `src/core/connection/browserPage.ts`) carries the window's content security policy with `connect-src` naming only the door's own origin, and `frame-ancestors 'none'`.
+Its page (`browserPage`,
+`src/core/connection/browserPage.ts`) carries the window's content security policy with `connect-src` naming only the door's own origin,
+`manifest-src 'self'` for the manifest a Home Screen reads,
+and `frame-ancestors 'none'`.
 Every answer says `nosniff`, `no-referrer`, and same-origin for its resources and its opener.
 
 The bridge (`src/web/bridge.ts`) runs before the window's scripts and gives them what the preload gives the desktop window:
@@ -247,6 +250,80 @@ so the frames' opaque origin reads it,
 and comes only to a request whose `Origin` is the frames' `null`,
 the door's own or absent.
 The file viewer is the desktop program's still: a card file a browser opens says it cannot be viewed here.
+
+## Notifications
+
+A paired browser can be notified of the first mate's cards while its page is closed.
+The computer sends them itself, straight to that browser's own push service by Web Push (RFC 8030), with no relay of ours.
+It sends the moments a phone hears, in the words a computer's notification shows, held by the same rule while someone is at a computer (`docs/phone-push.md`, "When the computer sends").
+An open page counts as a computer: it says someone is there while it is in front and was touched in the last five minutes (`PagePresence`,
+`src/web/pagePresence.ts`).
+
+There is no switch of ours for it.
+In the browser, Settings -> Devices offers Turn on notifications until the person has answered that browser's own question;
+after that the browser's setting for the page decides,
+and the line says so when it blocks them.
+
+### Where a card is posted
+
+A browser hands the computer an address to post to, so the computer posts only to the push services it knows, over https at the default port (`pushServiceOf`, `src/shared/browserPush.ts`):
+
+| Browser | Its push service |
+| --- | --- |
+| Chrome, and the browsers built on it that use Google's | `fcm.googleapis.com` |
+| Firefox | `updates.push.services.mozilla.com` |
+| Edge | a host under `notify.windows.com` |
+| Safari | a host under `push.apple.com` |
+
+It asks that of an address when the browser hands it and again at each post, and follows no redirect.
+`src/shared/browserPush.test.ts` tries every way of writing an address against known and other hosts.
+
+The computer makes one P-256 key pair of its own the first time a browser asks, and signs each post with it (VAPID, RFC 8292), naming the product's site as the contact and never the person.
+A card is sealed to one browser's own key (RFC 8291,
+`aes128gcm`;
+`src/core/browsers/webPush.ts`),
+so the service reads the computer's public key,
+when a push came and about how long it is,
+never a word of it.
+A push the service cannot deliver is kept for a day, and a newer one about the same card takes its place.
+When a service asks for a pause or does not answer, `BrowserPushes` (`src/core/browsers/browserPushes.ts`) tries once more after it, unless the card was seen meanwhile.
+
+`BrowserPushRecords` (`src/core/browsers/browserPushRecords.ts`) is the one writer of `userData/browsers/push.json`, kept 0600 and holding the computer's keys and each browser's address and keys.
+The file names the data folder and computer it was written for: a copy of the folder, or the folder on another computer, reads no browser from it and makes keys of its own.
+
+### When it ends
+
+- **Remove**, or Leave in the browser, drops the browser's address in the same call that takes its key off the list.
+  A card held or waiting for a later try is posted nowhere after that; `src/core/browsers/browserPushes.removal.bounded.test.ts` runs every order of those events.
+  The page, once it hears, ends its subscription at the push service and removes its worker.
+- **The service says the address is gone** (404 or 410): it is dropped, and the page makes a new one when it next opens.
+- **A policy that allows no `computer-windows`**, or that waits for a yes on this computer: nothing is posted, and a post under way ends.
+
+### What the browser shows
+
+The page's worker (`src/web/notificationsWorker.ts`, served at `/browser-notifications.js`) shows each card.
+One card has one notification, which an answer under it replaces.
+A press brings an open tab of the page forward at that card, or opens a new one there.
+The worker answers no request of the page's, so what the page loads never depends on it.
+
+Once it has shown one, the worker says so to `POST /browser/shown` with a receipt only that push carried, and Settings -> Devices gives that browser's row the time.
+A push service taking a post does not count as shown.
+A browser out of the computer's reach keeps its newest receipt, and the page says it when it next opens.
+
+What it does not do:
+
+- a notification stays until it is pressed or dismissed, even after its card is seen elsewhere, since a browser ends a subscription whose pushes show nothing;
+- an address a push service replaces while the page is closed reaches the computer only when the page next opens.
+
+`tests/e2e/browser-door-notifications.spec.ts` drives all of it with a push service of its own (`INFINITARY_BROWSER_PUSH_SERVICE`), which takes the place of every real one in a run that names it.
+
+### On an iPhone or iPad
+
+An iPhone or iPad notifies only for a page added to its Home Screen, and Settings -> Devices says so once a browser is paired.
+That page keeps its own storage, apart from Safari's, and no link opens it, so it holds no key until it pairs there:
+it asks for a link from + A browser, pasted (`src/web/homeScreen.ts`; `tests/e2e/browser-door-home-screen.spec.ts`).
+Safari can stop notifications without telling anyone, which is why the row says when one last showed.
+Safari also forgets the storage of a page not on the Home Screen after seven days unvisited, and the browser then pairs again.
 
 ## Focus in a browser
 

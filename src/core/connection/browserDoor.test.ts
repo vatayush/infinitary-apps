@@ -2,6 +2,7 @@ import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer, request } from "node:http";
 import { join } from "node:path";
+import type { BrowserPushShown } from "@shared/browserPush";
 import { BROWSER_CHALLENGE_PATH, BROWSER_PAIR_PATH, BROWSER_UPGRADE_QUERY } from "@shared/browsers";
 import { afterEach, describe, expect, it } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
@@ -71,6 +72,7 @@ afterEach(async () => {
 async function opened(
   allows: () => boolean = () => true,
   frames?: NonNullable<Parameters<typeof startBrowserDoor>[0]["frames"]>,
+  shown?: NonNullable<Parameters<typeof startBrowserDoor>[0]["shown"]>,
 ) {
   const port = await claimedPort();
   const root = scratchDir("browser-door-");
@@ -85,6 +87,7 @@ async function opened(
   writeFileSync(join(root, "outside.txt"), "not the build\n");
   mkdirSync(join(root, "web"));
   writeFileSync(join(root, "web", "bridge.js"), "export {};\n");
+  writeFileSync(join(root, "web", "notifications.js"), "/* the page's worker */\n");
   pairing = new BrowserPairing({ dir: join(root, "browsers") });
   door = startBrowserDoor({
     browsers: pairing,
@@ -96,6 +99,7 @@ async function opened(
     port,
     onProblem: () => {},
     ...(frames ? { frames } : {}),
+    ...(shown ? { shown } : {}),
   });
   await door.reconcile();
   return { port, door, pairing };
@@ -278,6 +282,47 @@ describe("the browser door", () => {
       `img-src 'self' data: http://localhost:${port}/frame/;`,
     );
     expect(String(page.headers["content-security-policy"])).not.toContain("app-frame:");
+  });
+
+  // From the approved plan for notifications in a paired browser: the worker sits at the door's
+  // root, whose files alone decide how much of the page it serves, and only the door's own page
+  // says a notification was shown.
+  it("serves the page's worker at its root and hears what it showed from its own origin alone", async () => {
+    const heard: BrowserPushShown[] = [];
+    const { port, pairing } = await opened(undefined, undefined, (said) => {
+      heard.push(said);
+      return said.sentAt === 1_797_811_200_000;
+    });
+    pairing.invite();
+    await door?.reconcile();
+    const worker = await ask(port, "/browser-notifications.js");
+    expect(worker.status).toBe(200);
+    expect(String(worker.headers["content-type"])).toContain("text/javascript");
+    expect(worker.body).toContain("the page's worker");
+
+    const said = {
+      browserId: "browser-00000000-0000-4000-8000-000000000000",
+      sentAt: 1_797_811_200_000,
+      receipt: "R".repeat(43),
+      shownAt: 1_797_811_201_000,
+    };
+    const says = async (body: unknown, headers: Record<string, string>, method = "POST") =>
+      (
+        await ask(port, "/browser/shown", {
+          method,
+          headers: { "content-type": "application/json", ...headers },
+          ...(method === "POST" ? { body: JSON.stringify(body) } : {}),
+        })
+      ).status;
+    expect(await says(said, { origin: "https://example.com" })).toBe(403);
+    expect(await says(said, {})).toBe(403);
+    expect(await says({ ...said, extra: true }, own(port))).toBe(400);
+    expect(await says(said, { ...own(port), "content-type": "text/plain" })).toBe(415);
+    expect(await says(said, own(port), "GET")).toBe(405);
+    expect(heard).toEqual([]);
+    expect(await says(said, own(port))).toBe(204);
+    expect(await says({ ...said, sentAt: 5 }, own(port))).toBe(404);
+    expect(heard).toHaveLength(2);
   });
 
   // The careful review of the browser door: another program, such as another account on this

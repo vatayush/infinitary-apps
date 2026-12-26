@@ -30,6 +30,7 @@ import { STAR_PAGE_URL } from "@shared/releaseTracking";
 import { opensFromCard } from "../core/openExternal";
 import { pickFiles } from "./filePicks";
 import { openPage } from "./homePages";
+import type { PageNotifications } from "./pageNotifications";
 
 /**
  * What a browser answers itself (docs/browser-door.md, "What stays with the
@@ -58,6 +59,10 @@ export type StandInContext = {
   ask: (channel: string, args: unknown[]) => Promise<unknown>;
   /** The browser refused to open this address, so the page shows it to press. */
   blocked: (url: string) => void;
+  /** The card a pressed notification asks for, once. */
+  takeNotified: () => string | null;
+  /** Whether cards notify this browser (docs/browser-door.md, "Notifications"). */
+  notifications: Pick<PageNotifications, "state" | "turnOn">;
 };
 
 type Answer = (args: unknown[], context: StandInContext) => unknown;
@@ -426,7 +431,7 @@ const ANSWERS: Record<string, Answer> = {
   "inf:voice:open-mic-settings": () => ok,
   "inf:voice:recognizer": () => ({ where: "none" }),
 
-  "inf:cards:take-notified": () => ({ cardId: null }),
+  "inf:cards:take-notified": (_args, context) => ({ cardId: context.takeNotified() }),
   "inf:cards:saved-files": () => ({ files: [], batch: null }),
   "inf:cards:saved-task-files": () => ({ files: [], batch: null }),
   "inf:cards:open-saved-file": () => "missing",
@@ -441,6 +446,9 @@ const ANSWERS: Record<string, Answer> = {
   "inf:frames:unmount": (args, context) => context.ask("inf:browsers:frame-unmount", args),
   "inf:frames:alive": () => ok,
   "inf:frames:focused": () => null,
+
+  "inf:browsers:notifications-here": (_args, context) => context.notifications.state(),
+  "inf:browsers:notify-here": (_args, context) => context.notifications.turnOn(),
 
   "inf:devices:this-mac": (_args, context) => context.thisMac(),
   "inf:devices:show-first-mate": () => ({ shown: false, refused: "not-kept" }),

@@ -28,7 +28,7 @@ export function pageEntryOf(html: string): PageEntry {
  * The page's policy: the window's own (docs/architecture.md section 4), with
  * the frame scheme's sources at the door's frame paths, since a browser
  * cannot load the scheme (docs/browser-door.md, "Frames"); the socket's address named, which
- * Safari does not read into 'self'; the voice model's scheme gone; and no
+ * Safari does not read into 'self'; the manifest a Home Screen reads; the voice model's scheme gone; and no
  * other page may frame it, give it a base or take a form from it.
  */
 export function browserPageCsp(origin: string): string {
@@ -44,7 +44,7 @@ export function browserPageCsp(origin: string): string {
     .replaceAll(
       ` ${APP_FRAME_SCHEME}:`,
       ` ${frames}`,
-    )}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`;
+    )}; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`;
 }
 
 /**
@@ -68,6 +68,8 @@ export function browserPage(
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="no-referrer" />
     <title>Infinitary</title>
+    <link rel="manifest" href="/web/app.webmanifest" />
+    <link rel="apple-touch-icon" href="/web/icon-apple.png" />
     <script type="application/json" id="inf-browser-page">${json}</script>
     <script type="module" src="/web/bridge.js"></script>
   </head>

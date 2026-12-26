@@ -47,6 +47,9 @@ Les ordinateurs et téléphones que vous ajoutez communiquent avec l’ordinateu
 Réglages → **Appareils** indique comment ils le trouvent.
 **Par Internet** indique « Jamais. Infinitary n’ouvre pas cet ordinateur à Internet. »
 
+Quand vous activez les notifications dans un navigateur associé, votre ordinateur envoie le titre et les premiers mots de chaque nouvelle carte au service de notifications de ce navigateur, exploité par Google, Mozilla, Microsoft ou Apple.
+Elles sont chiffrées de bout en bout, donc seul ce navigateur peut les lire : le service sait qu’une notification est arrivée, mais jamais ce qu’elle dit.
+
 Une connexion que vous saisissez pour un autre ordinateur va une fois à cet ordinateur.
 L’ordinateur où vit votre second n’en garde aucune copie.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/).

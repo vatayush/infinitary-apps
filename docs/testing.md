@@ -2585,6 +2585,8 @@ Compare `git status` in the real working copies before and after the run, not ju
 A lab copy of a real data folder leaves out `devices/push*.json` (`devices/pushes.json`, `devices/push-fcm.json`, `devices/push-withdrawals.json` and `devices/push-letters.json`), which hold a paired phone's push address, relay grant and sealing key (`docs/phone-push.md`).
 Without them, a lab start that raises a card cannot push it to the person's real phone as if it came from their live computer.
 `hermeticEnv` (`tests/e2e/launch.ts`) also sets `INFINITARY_PUSH_RELAY_URL` to `http://127.0.0.1:9/v1/push` (port 9, discard), so every hermetic launch blocks the real push relay unless a spec names its own stand-in in `env`; a lab script that launches the app outside `hermeticEnv` sets `INFINITARY_PUSH_RELAY_URL` to a dead local address as well.
+`browsers/push.json` needs no such care: it is read only in the folder and on the computer it was written for (`docs/browser-door.md`, "Where a card is posted").
+`hermeticEnv` still sets `INFINITARY_BROWSER_PUSH_SERVICE` to `http://127.0.0.1:9`, which takes the place of every browser's push service.
 
 ## Each test owns its prerequisites
 

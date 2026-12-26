@@ -11,6 +11,12 @@ import { extname, join, normalize, sep } from "node:path";
 import type { Duplex } from "node:stream";
 import { BROWSER_FRAME_PATH } from "@shared/browserFrames";
 import {
+  BROWSER_PUSH_SHOWN_PATH,
+  BROWSER_PUSH_WORKER_PATH,
+  type BrowserPushShown,
+  browserPushShownSchema,
+} from "@shared/browserPush";
+import {
   BROWSER_CHALLENGE_PATH,
   BROWSER_DOOR_PORT,
   BROWSER_LINK_PATH,
@@ -88,6 +94,8 @@ export type BrowserDoorOptions = {
     origin: string,
     details: { method: string; range: string | null },
   ) => Promise<Response | null>;
+  /** A paired browser says it showed a card's notification; false for one the computer did not send it. */
+  shown?: (shown: BrowserPushShown) => boolean;
   port?: number;
   onProblem?: (text: string) => void;
   now?: () => number;
@@ -102,6 +110,7 @@ const TYPES: Record<string, string> = {
   ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json",
+  ".webmanifest": "application/manifest+json",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -325,6 +334,22 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
       );
       return;
     }
+    if (path === BROWSER_PUSH_SHOWN_PATH) {
+      // Said by the worker or the page alone, and taken only with the push's own receipt.
+      if (!originIsOwn(seen, own)) return send(response, 403, "");
+      if (asked.method !== "POST") return send(response, 405, "");
+      if (!String(asked.headers["content-type"] ?? "").startsWith("application/json"))
+        return send(response, 415, "");
+      void readJson(asked).then(
+        (body) => {
+          const said = browserPushShownSchema.safeParse(body);
+          if (!said.success) return send(response, 400, "");
+          return send(response, options.shown?.(said.data) ? 204 : 404, "");
+        },
+        () => send(response, 400, ""),
+      );
+      return;
+    }
     if (path === CONNECTION_PATH) return send(response, 426, "");
     if (asked.method !== "GET" && asked.method !== "HEAD") return send(response, 405, "");
     if (path === "/" || path === "/index.html" || path === BROWSER_LINK_PATH)
@@ -336,9 +361,11 @@ export function startBrowserDoor(options: BrowserDoorOptions): BrowserDoor {
     const files = options.files();
     const reading = !files
       ? Promise.resolve(null)
-      : path.startsWith("/web/")
-        ? fileIn(files.web, path.slice("/web/".length))
-        : fileIn(files.renderer, path.slice(1));
+      : path === BROWSER_PUSH_WORKER_PATH
+        ? fileIn(files.web, "notifications.js")
+        : path.startsWith("/web/")
+          ? fileIn(files.web, path.slice("/web/".length))
+          : fileIn(files.renderer, path.slice(1));
     void reading.then((bytes) => {
       if (!bytes) return send(response, 404, "");
       send(response, 200, asked.method === "HEAD" ? "" : bytes, {

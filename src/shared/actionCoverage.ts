@@ -412,6 +412,22 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "window",
     "A paired browser's own window closing a card or panel it drew; nothing is set",
   ],
+  "inf:browsers:push-key": [
+    "window",
+    "The public key a paired browser's own page subscribes with; nothing is set",
+  ],
+  "inf:browsers:push": [
+    "consent",
+    "The browser's own answer after the captain allowed or stopped its notifications there",
+  ],
+  "inf:browsers:notifications-here": [
+    "window",
+    "Whether the browser a window runs in shows notifications; nothing is set",
+  ],
+  "inf:browsers:notify-here": [
+    "consent",
+    "The captain's press that has their browser ask to show notifications",
+  ],
   "inf:update:install": [
     "consent",
     "The captain's own update-and-restart consent in the update panel; a model cannot grant it",

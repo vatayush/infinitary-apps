@@ -219,7 +219,7 @@
     {
       "name": "browsers",
       "path": "src/core/browsers",
-      "about": "The browsers paired at the browser door, and the Tailscale app's name and certificate for it",
+      "about": "The browsers paired at the browser door, the cards sealed and posted to them, and the Tailscale app's name and certificate for the door",
       "group": "Other computers"
     },
     {
@@ -465,6 +465,10 @@
     {
       "name": "policy addresses",
       "about": "The HTTPS address an organization's administrator serves its signed policy from"
+    },
+    {
+      "name": "browser push services",
+      "about": "Google's, Mozilla's, Microsoft's and Apple's services that wake a paired browser"
     },
     {
       "name": "share service",
@@ -3278,9 +3282,19 @@
       "why": "asks the Tailscale app for its name and the door's certificate"
     },
     {
+      "from": "browsers",
+      "to": "browser push services",
+      "why": "posts each new card sealed for a paired browser"
+    },
+    {
+      "from": "browsers",
+      "to": "devices",
+      "why": "compares data folders by their real path"
+    },
+    {
       "from": "dispatcher",
       "to": "browsers",
-      "why": "lists, links, removes and gets the certificate"
+      "why": "lists, links, removes, keeps push addresses and gets the certificate"
     },
     {
       "from": "main",

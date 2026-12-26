@@ -132,6 +132,8 @@ export type StandIns = {
   releaseNotesDir?: string;
   /** Where card pushes to a phone are posted instead of Infinitary's relay (docs/phone-push.md). */
   pushRelayUrl?: string;
+  /** The one origin a run posts a paired browser's cards to, in place of every browser's push service (docs/browser-door.md). */
+  browserPushService?: string;
   /** The share service and page a test serves, for cards shared as links (docs/card-links.md). */
   shareServiceUrl?: string;
   /**
@@ -237,6 +239,7 @@ export function readStandIns(
     openCodeGoDecisionsBaseUrl: text(env, "OPENCODE_GO_DECISIONS_BASE_URL"),
     releaseNotesDir: text(env, "RELEASE_NOTES_DIR"),
     pushRelayUrl: text(env, "PUSH_RELAY_URL"),
+    browserPushService: text(env, "BROWSER_PUSH_SERVICE"),
     shareServiceUrl: text(env, "SHARE_SERVICE_URL"),
   };
 }

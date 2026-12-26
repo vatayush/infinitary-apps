@@ -40,6 +40,14 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
   which passes it on to xAI.
   It carries the person's speech, the card in front's title, words and choices, and the first mate's replies; nothing reaches any of them on a default install.
   Card pushes reach `push.getinfinitary.com` with a phone's push address, its relay grant and the card sealed under that phone's own key, only while a paired phone has asked for them, which it does only while its own notification setting is on (`docs/phone-push.md`).
+  A card also reaches a paired browser's own push service,
+  straight from the computer and sealed so only that browser can read it,
+  only while that browser allows notifications:
+  `fcm.googleapis.com` for Chrome and browsers built on it,
+  `updates.push.services.mozilla.com` for Firefox,
+  a host under `notify.windows.com` for Edge and one under `push.apple.com` for Safari,
+  with redirects refused and no other address ever posted to (`docs/browser-door.md`,
+  "Notifications").
   While built-in Tailscale is turned on (off by default, INF-9620), each computer (Settings -> Devices, `infinitary-<computer>`) and phone (`docs/ios.md`) reaches Tailscale's coordination server, its relays (DERP), and its certificate authority for its own embedded Tailscale device, with Tailscale log upload compiled out (`ts_omit_logtail`).
   No other program's GitHub sign-in is ever read.
   A project kept on this Mac reaches no host.

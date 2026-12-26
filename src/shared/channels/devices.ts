@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { appFollowReportSchema } from "../appFollow";
 import { browserFileAnswer, browserFileRequest } from "../browserFiles";
+import {
+  browserPushAnswerSchema,
+  browserPushKeySchema,
+  browserPushSubscriptionSchema,
+  notificationsHereSchema,
+} from "../browserPush";
 import { browserIdSchema, browserInviteSchema, browsersViewSchema } from "../browsers";
 import {
   customApiAddressSchema,
@@ -1176,5 +1182,36 @@ export const deviceChannels = {
     reach: "views",
     request: z.tuple([z.string().min(1).max(64)]),
     response: okSchema,
+  },
+  // A paired browser's notifications, each asked on that browser's own connection
+  // (docs/browser-door.md, "Notifications"): the computer's public push key, then
+  // the browser's subscription, or null once it has none.
+  "inf:browsers:push-key": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: browserPushKeySchema,
+  },
+  "inf:browsers:push": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([browserPushSubscriptionSchema.nullable()]),
+    response: browserPushAnswerSchema,
+  },
+  // Whether cards can notify the browser this window runs in, and Turn on
+  // notifications, which asks it; the desktop app answers neither way.
+  "inf:browsers:notifications-here": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: notificationsHereSchema,
+  },
+  "inf:browsers:notify-here": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: notificationsHereSchema,
   },
 } as const satisfies Record<string, ChannelDeclaration>;

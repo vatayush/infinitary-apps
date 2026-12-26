@@ -2132,11 +2132,22 @@ public enum PhoneMessages {
     public static func `devicesBrowserMakeFailed`() -> String { PhoneWords.format("devicesBrowserMakeFailed", []) }
     public static func `devicesBrowserNameOn`(`browser`: String, `system`: String) -> String { PhoneWords.format("devicesBrowserNameOn", [`browser`, `system`]) }
     public static func `devicesBrowserNotAllowed`() -> String { PhoneWords.format("devicesBrowserNotAllowed", []) }
+    public static func `devicesBrowserNotifyBlocked`() -> String { PhoneWords.format("devicesBrowserNotifyBlocked", []) }
+    public static func `devicesBrowserNotifyFailed`() -> String { PhoneWords.format("devicesBrowserNotifyFailed", []) }
+    public static func `devicesBrowserNotifyHomeScreen`() -> String { PhoneWords.format("devicesBrowserNotifyHomeScreen", []) }
+    public static func `devicesBrowserNotifyOff`() -> String { PhoneWords.format("devicesBrowserNotifyOff", []) }
+    public static func `devicesBrowserNotifyOn`() -> String { PhoneWords.format("devicesBrowserNotifyOn", []) }
+    public static func `devicesBrowserNotifySay`() -> String { PhoneWords.format("devicesBrowserNotifySay", []) }
+    public static func `devicesBrowserNotifyShown`(`when`: String) -> String { PhoneWords.format("devicesBrowserNotifyShown", [`when`]) }
+    public static func `devicesBrowserNotifyTurnOn`() -> String { PhoneWords.format("devicesBrowserNotifyTurnOn", []) }
     public static func `devicesBrowserOpen`() -> String { PhoneWords.format("devicesBrowserOpen", []) }
     public static func `devicesBrowserPageBlocked`() -> String { PhoneWords.format("devicesBrowserPageBlocked", []) }
     public static func `devicesBrowserPageExpired`() -> String { PhoneWords.format("devicesBrowserPageExpired", []) }
+    public static func `devicesBrowserPageHomeScreen`() -> String { PhoneWords.format("devicesBrowserPageHomeScreen", []) }
+    public static func `devicesBrowserPageLinkUnread`() -> String { PhoneWords.format("devicesBrowserPageLinkUnread", []) }
     public static func `devicesBrowserPageNoKeys`() -> String { PhoneWords.format("devicesBrowserPageNoKeys", []) }
     public static func `devicesBrowserPageNotPaired`() -> String { PhoneWords.format("devicesBrowserPageNotPaired", []) }
+    public static func `devicesBrowserPagePair`() -> String { PhoneWords.format("devicesBrowserPagePair", []) }
     public static func `devicesBrowserPagePairing`() -> String { PhoneWords.format("devicesBrowserPagePairing", []) }
     public static func `devicesBrowserPageRemoved`() -> String { PhoneWords.format("devicesBrowserPageRemoved", []) }
     public static func `devicesBrowserPageUnknown`() -> String { PhoneWords.format("devicesBrowserPageUnknown", []) }
@@ -12858,11 +12869,22 @@ extension PhoneWords {
         "devicesBrowserMakeFailed": [],
         "devicesBrowserNameOn": ["browser", "system"],
         "devicesBrowserNotAllowed": [],
+        "devicesBrowserNotifyBlocked": [],
+        "devicesBrowserNotifyFailed": [],
+        "devicesBrowserNotifyHomeScreen": [],
+        "devicesBrowserNotifyOff": [],
+        "devicesBrowserNotifyOn": [],
+        "devicesBrowserNotifySay": [],
+        "devicesBrowserNotifyShown": ["when"],
+        "devicesBrowserNotifyTurnOn": [],
         "devicesBrowserOpen": [],
         "devicesBrowserPageBlocked": [],
         "devicesBrowserPageExpired": [],
+        "devicesBrowserPageHomeScreen": [],
+        "devicesBrowserPageLinkUnread": [],
         "devicesBrowserPageNoKeys": [],
         "devicesBrowserPageNotPaired": [],
+        "devicesBrowserPagePair": [],
         "devicesBrowserPagePairing": [],
         "devicesBrowserPageRemoved": [],
         "devicesBrowserPageUnknown": [],

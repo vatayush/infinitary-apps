@@ -128,6 +128,12 @@ O certificado do Tailscale coloca o nome desse computador em registros públicos
 
 Um navegador não tem ditado, tecla que mostra cartões sobre outros apps nem atualizações próprias.
 
+Um navegador pode avisar você de cartões novos e de respostas às suas mensagens, mesmo com a página dele fechada.
+Nesse navegador, abra Ajustes → **Dispositivos**, pressione **Ativar notificações** e permita quando o navegador perguntar.
+A linha de cada navegador diz se as notificações dele estão ativadas e quando a última foi exibida.
+Nada é enviado enquanto você está em um computador ou página que mostra seu imediato.
+Em um iPhone ou iPad, primeiro adicione a página à Tela de Início pelo menu **Compartilhar** do Safari e depois pareie-a ali com um link novo de **+ Um navegador**.
+
 Para desligar um navegador, pressione **Remover** na linha dele; qualquer aba que ele tenha aberta para na hora.
 
 ## Manter vários imediatos {#keep-several-first-mates}

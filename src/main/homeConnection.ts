@@ -93,6 +93,7 @@ export function openHomeConnection(
         },
         allows: () => browsers.allows(),
         tailscale: () => browsers.doorTailscale(),
+        shown: (said) => browsers.pushes.noteShown(said),
         port: browsers.port,
         ...(browserFrames ? { frames: browserFrames } : {}),
         facts: () => ({

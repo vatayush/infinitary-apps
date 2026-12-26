@@ -62,7 +62,11 @@ import { dictationHandlers } from "./dispatcher/dictationHandlers";
 import { integrationHandlers } from "./dispatcher/integrationHandlers";
 import { knowledgeHandlers } from "./dispatcher/knowledgeHandlers";
 import { localYesHandlers } from "./dispatcher/localYesHandlers";
-import { answerBrowserFrames, pairedBrowserHandlers } from "./dispatcher/pairedBrowserHandlers";
+import {
+  answerBrowserFrames,
+  answerBrowserPush,
+  pairedBrowserHandlers,
+} from "./dispatcher/pairedBrowserHandlers";
 import { pluginHandlers } from "./dispatcher/pluginHandlers";
 import { saveFollowingFolder } from "./dispatcher/projectFolder";
 import { projectHandlers } from "./dispatcher/projectHandlers";
@@ -190,6 +194,9 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
   // A paired browser's frames are its own: its key, and the mounts it made (docs/browser-door.md, "Frames").
   "inf:browsers:frame-mount",
   "inf:browsers:frame-unmount",
+  // Its notifications too: the subscription is the asking browser's (docs/browser-door.md, "Notifications").
+  "inf:browsers:push-key",
+  "inf:browsers:push",
 ]);
 
 /** A request that names the window asking it, asked by something that is not a window. */
@@ -1512,6 +1519,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   ): Promise<unknown> => {
     if (channel === "inf:browsers:frame-mount" || channel === "inf:browsers:frame-unmount")
       return answerBrowserFrames(services, channel, rawArgs, viewer);
+    if (channel === "inf:browsers:push-key" || channel === "inf:browsers:push")
+      return answerBrowserPush(services, channel, rawArgs, viewer);
     const watched = browserViews.answer(channel, rawArgs, viewer);
     if (watched) return watched;
     if (channel === "inf:own-window:here") {

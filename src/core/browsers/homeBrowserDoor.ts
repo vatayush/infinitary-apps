@@ -9,6 +9,7 @@ import {
 } from "@shared/browsers";
 import type { FrameMountAnswer, FrameMountRequest } from "@shared/plugins/frameDocument";
 import { BrowserPairing } from "./browserPairing";
+import { BrowserPushRecords } from "./browserPushRecords";
 import {
   certificateDue,
   type DoorCertificate,
@@ -48,6 +49,8 @@ export type HomeBrowserDoorOptions = {
   port?: number;
   now?: () => number;
   readMs?: number;
+  /** A development run's own push service (`StandIns.browserPushService`). */
+  pushService?: string;
   onProblem?: (text: string) => void;
 };
 
@@ -62,6 +65,8 @@ export type HomeBrowserDoorOptions = {
  */
 export class HomeBrowserDoor {
   readonly pairing: BrowserPairing;
+  /** Where each paired browser's cards are pushed (docs/browser-door.md, "Notifications"). */
+  readonly pushes: BrowserPushRecords;
   private reading: TailscaleAppReading = { state: "none" };
   private certificate: DoorCertificate | null = null;
   private fetching = false;
@@ -83,6 +88,14 @@ export class HomeBrowserDoor {
       dir: options.dir,
       now: this.now,
       ...(options.onProblem ? { onProblem: options.onProblem } : {}),
+    });
+    this.pushes = new BrowserPushRecords({
+      dir: options.dir,
+      pairing: this.pairing,
+      now: this.now,
+      changed: () => this.changed(),
+      onProblem: (text) => options.onProblem?.(text),
+      ...(options.pushService !== undefined ? { standIn: options.pushService } : {}),
     });
     this.framed = new Set(this.pairing.list().map((browser) => browser.id));
     this.pairing.subscribe(() => {
@@ -108,6 +121,7 @@ export class HomeBrowserDoor {
         name: browser.name,
         pairedAt: browser.pairedAt,
         connected: (this.connected.get(browser.id) ?? 0) > 0,
+        notifications: this.pushes.notificationsOf(browser.id),
       })),
       tailscale: this.tailscale(),
       allowed: this.options.allows(),
@@ -204,8 +218,14 @@ export class HomeBrowserDoor {
     return () => this.listeners.delete(listener);
   }
 
+  /** Once every change to the lists asked so far is on disk. */
+  async saved(): Promise<void> {
+    await Promise.all([this.pairing.saved(), this.pushes.written()]);
+  }
+
   close(): void {
     clearInterval(this.timer);
+    this.pushes.close();
     this.pairing.close();
     this.listeners.clear();
   }

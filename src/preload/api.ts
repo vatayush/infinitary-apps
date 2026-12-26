@@ -417,6 +417,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         remove: (browserId) => invoke("inf:browsers:remove", browserId),
         tailscaleCertificate: () => invoke("inf:browsers:tailscale-certificate"),
         onBrowsers: (listener) => subscribe("inf:browsers", listener),
+        notificationsHere: () => invoke("inf:browsers:notifications-here"),
+        notifyHere: () => invoke("inf:browsers:notify-here"),
       },
       onDevices: (listener) => subscribe("inf:devices", listener),
       onResources: (listener) => subscribe("inf:computers:resources", listener),

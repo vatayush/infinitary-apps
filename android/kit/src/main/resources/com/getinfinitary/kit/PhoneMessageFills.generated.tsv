@@ -2126,11 +2126,22 @@ devicesBrowserExpired
 devicesBrowserMakeFailed		
 devicesBrowserNameOn	browser,system	
 devicesBrowserNotAllowed		
+devicesBrowserNotifyBlocked		
+devicesBrowserNotifyFailed		
+devicesBrowserNotifyHomeScreen		
+devicesBrowserNotifyOff		
+devicesBrowserNotifyOn		
+devicesBrowserNotifySay		
+devicesBrowserNotifyShown	when	
+devicesBrowserNotifyTurnOn		
 devicesBrowserOpen		
 devicesBrowserPageBlocked		
 devicesBrowserPageExpired		
+devicesBrowserPageHomeScreen		
+devicesBrowserPageLinkUnread		
 devicesBrowserPageNoKeys		
 devicesBrowserPageNotPaired		
+devicesBrowserPagePair		
 devicesBrowserPagePairing		
 devicesBrowserPageRemoved		
 devicesBrowserPageUnknown		

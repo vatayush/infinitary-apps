@@ -47,6 +47,9 @@ The computers and phones you add talk to the computer where your first mate live
 Settings → **Devices** says how they find it.
 **Over the internet** reads "Never. Infinitary does not open this computer to the internet."
 
+When you turn on notifications in a browser you paired, your computer sends each new card's title and first words to that browser's own push service, run by Google, Mozilla, Microsoft or Apple.
+They are end-to-end encrypted, so only that browser can read them: the service can tell one arrived, but never what it says.
+
 A sign-in you type for another computer goes to that computer once.
 The computer where your first mate lives keeps no copy.
 See [Your other computers](/your-other-computers/).
