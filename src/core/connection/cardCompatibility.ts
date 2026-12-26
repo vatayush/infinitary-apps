@@ -504,13 +504,11 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
   )
     return (value as { grouping?: unknown }).grouping === "none" ? { grouping: "computer" } : value;
   if (ADDRESS_CHANNELS.has(channel)) return without(value, unread);
-  if (channel.startsWith("inf:browsers") && "browsers" in value && Array.isArray(value.browsers))
-    return unread.includes(BROWSER_CALLER_UNREAD)
-      ? {
-          ...value,
-          browsers: value.browsers.map((browser) => without(browser, ["tailscaleCaller"])),
-        }
-      : value;
+  if (browsersRead(channel, unread) && "browsers" in value && Array.isArray(value.browsers))
+    return {
+      ...value,
+      browsers: value.browsers.map((browser) => without(browser, ["tailscaleCaller"])),
+    };
   if (devicesRead(channel, unread)) {
     const fields = DEVICE_FIELDS.filter((field) => unread.includes(field));
     // An update's question for the address carries the line by hand, and a
@@ -624,6 +622,11 @@ function withNarrowedKind(device: unknown): unknown {
     ...device,
     kind: narrowedKind(kind, { control: abilities.control.on, work: abilities.work.on }),
   };
+}
+
+/** The browsers list's answer or push, for a view that cannot read the device a browser is open from. */
+function browsersRead(channel: string, unread: readonly string[]): boolean {
+  return channel.startsWith("inf:browsers") && unread.includes(BROWSER_CALLER_UNREAD);
 }
 
 /** A device list's answer or push, or a device's, holding a field or a system word the view cannot read. */
@@ -1002,6 +1005,7 @@ function lookPushFor(entry: JournalEntry, spelling: Spelling, unread: readonly s
     entry.channel === "inf:plugins:personal" ||
     ADDRESS_CHANNELS.has(entry.channel) ||
     integrationRowsRead(entry.channel, unread) ||
+    browsersRead(entry.channel, unread) ||
     devicesRead(entry.channel, unread);
   if (unread.length === 0 || !looks) return spelled;
   const frame = JSON.parse(spelled);
