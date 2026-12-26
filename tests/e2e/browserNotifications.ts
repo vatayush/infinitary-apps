@@ -89,12 +89,12 @@ export function shownNotifications(worker: Worker): Promise<Shown[]> {
 }
 
 /**
- * Presses the notification titled `title`. A browser lets a worker open or
+ * Presses the notification whose first line names `card`. A browser lets a worker open or
  * raise a tab only inside a real press, which no headless browser has, so the
  * tab the worker asks for is answered back: the address of a new one, or null
  * when it raised an open one.
  */
-export function pressNotification(worker: Worker, title: string): Promise<string | null> {
+export function pressNotification(worker: Worker, card: string): Promise<string | null> {
   return worker.evaluate(async (wanted) => {
     const scope = globalThis as unknown as {
       registration: ServiceWorkerRegistration;
@@ -104,9 +104,9 @@ export function pressNotification(worker: Worker, title: string): Promise<string
       dispatchEvent(event: Event): boolean;
     };
     const pressed = (await scope.registration.getNotifications()).find(
-      (each) => each.title === wanted,
+      (each) => each.body.split("\n")[0] === wanted,
     );
-    if (!pressed) throw new Error(`no notification is titled ${wanted}`);
+    if (!pressed) throw new Error(`no notification names ${wanted}`);
     return await new Promise<string | null>((asked) => {
       scope.clients.openWindow = async (url) => {
         asked(url);
@@ -120,5 +120,5 @@ export function pressNotification(worker: Worker, title: string): Promise<string
         new scope.NotificationEvent("notificationclick", { notification: pressed }),
       );
     });
-  }, title);
+  }, card);
 }

@@ -15,15 +15,22 @@ import { openDevices } from "./deviceFixtures";
 import { launchApp } from "./launch";
 import { pairTab } from "./pairedBrowser";
 import { promptInput } from "./prompt";
-import { PUSHED_CARD_LINE, pushedCardPrompt, pushedCards } from "./scenarios/pushedCards";
+import {
+  PUSHED_ANSWER,
+  PUSHED_CARD_LINE,
+  PUSHED_QUESTION,
+  pushedCardPrompt,
+  pushedCards,
+} from "./scenarios/pushedCards";
 import { expectUpdateSeen, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
 /**
  * Card notifications in a paired browser (docs/browser-door.md,
  * "Notifications"), from the approved plan for them: a browser that turned
- * them on gets each new card while its page is closed, sealed to it at its own
- * push service and by nobody else's way; nothing goes while someone is at the
+ * them on gets each new card and each answered reply while its page is closed,
+ * in the words the computer's own notification shows (docs/phone-push.md),
+ * sealed to it at its own push service and by nobody else's way; nothing goes while someone is at the
  * page; a press opens the card; Settings -> Devices says when one last showed;
  * and Remove ends them. Settings is driven by keys (docs/keyboard.md).
  */
@@ -93,18 +100,26 @@ test("a paired browser is notified of a card while its page is closed, opens it 
     await expect.poll(() => service.posts.length, { timeout: 30_000 }).toBe(1);
     await ask(page, SECOND_AWAY);
     await expect.poll(() => service.posts.length, { timeout: 30_000 }).toBe(2);
+    const opened = () => service.posts.map((post) => stood.opened(post.body));
+    const asked = opened()[0]?.cardId ?? "";
+    await page.evaluate(([id, text]) => window.infinitary.cards.reply(id, { text }), [
+      asked,
+      PUSHED_QUESTION,
+    ] as const);
+    await expect.poll(() => service.posts.length, { timeout: 30_000 }).toBe(3);
     expect(service.refusals).toEqual([]);
-    const cards = service.posts.map((post) => stood.opened(post.body));
-    expect(cards.map(({ kind, title, body }) => ({ kind, title, body }))).toEqual(
-      [FIRST_AWAY, SECOND_AWAY].map((title) => ({
-        kind: "card",
-        title,
-        body: expect.stringContaining(PUSHED_CARD_LINE),
-      })),
-    );
+    const cards = opened();
+    const note = { kind: "card", title: m.uiCardKindNote() };
+    const shown = [
+      { ...note, body: expect.stringContaining(`${FIRST_AWAY}\n${PUSHED_CARD_LINE}`) },
+      { ...note, body: expect.stringContaining(`${SECOND_AWAY}\n${PUSHED_CARD_LINE}`) },
+      { kind: "reply", title: m.noticeReply(), body: `${FIRST_AWAY}\n${PUSHED_ANSWER}` },
+    ];
+    expect(cards.map(({ kind, title, body }) => ({ kind, title, body }))).toEqual(shown);
+    expect(cards[2]?.cardId).toBe(asked);
     for (const post of service.posts)
       expect(JSON.stringify([post.path, post.headers, post.body.toString("latin1")])).not.toMatch(
-        /harbour|tide/i,
+        /harbour|tide|crane|morning/i,
       );
 
     // The page's own worker shows them, and tells the computer, which Settings then says.
@@ -114,8 +129,9 @@ test("a paired browser is notified of a card while its page is closed, opens it 
     const [worker] = context.serviceWorkers();
     if (!worker) throw new Error("the page's worker is not running");
     await expect
-      .poll(async () => (await shownNotifications(worker)).map((each) => each.title).sort())
-      .toEqual([FIRST_AWAY, SECOND_AWAY]);
+      .poll(async () => (await shownNotifications(worker)).map((each) => each.body).sort())
+      // The answer took the place of its own card's notification.
+      .toEqual([`${FIRST_AWAY}\n${PUSHED_ANSWER}`, cards[1]?.body]);
     await expect(row.locator("[data-browser-notifications=on]")).toContainText(
       m.devicesBrowserNotifyShown({ when: "" }).trim(),
     );
@@ -123,13 +139,13 @@ test("a paired browser is notified of a card while its page is closed, opens it 
     // Pressed with no tab open: a new one opens on that card, whose name leaves the address.
     const address = await pressNotification(worker, FIRST_AWAY);
     expect(address).toMatch(/^\/\?card=/);
-    const opened = await context.newPage();
-    await opened.goto(`${origin}${address}`);
-    await expect(shownCard(opened, FIRST_AWAY)).toBeVisible({ timeout: 30_000 });
-    expect(new URL(opened.url()).search).toBe("");
+    const again = await context.newPage();
+    await again.goto(`${origin}${address}`);
+    await expect(shownCard(again, FIRST_AWAY)).toBeVisible({ timeout: 30_000 });
+    expect(new URL(again.url()).search).toBe("");
     // Pressed with that tab open: the same tab goes to the other card.
     expect(await pressNotification(worker, SECOND_AWAY)).toBeNull();
-    await expect(shownCard(opened, SECOND_AWAY)).toBeVisible();
+    await expect(shownCard(again, SECOND_AWAY)).toBeVisible();
 
     // Remove: the subscription leaves the computer, the browser forgets its worker, and no card follows.
     await openDevices(page);
@@ -142,13 +158,13 @@ test("a paired browser is notified of a card while its page is closed, opens it 
     await remove.scrollIntoViewIfNeeded();
     await pressKey(remove, "Enter");
     await expect(row).toHaveCount(0);
-    await expect(opened.getByText(m.devicesBrowserPageRemoved())).toBeVisible();
+    await expect(again.getByText(m.devicesBrowserPageRemoved())).toBeVisible();
     await expect.poll(saved).toEqual([]);
     await expect.poll(() => pushes.registrations()).toEqual([]);
     await pressKey(page.locator("body"), "Escape");
     await ask(page, AFTER_REMOVE);
     await expect(shownCard(page, AFTER_REMOVE)).toBeAttached({ timeout: 30_000 });
-    expect(service.posts).toHaveLength(2);
+    expect(service.posts).toHaveLength(3);
   } finally {
     await browser?.close();
     await launched.close();
