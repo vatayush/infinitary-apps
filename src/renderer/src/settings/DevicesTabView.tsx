@@ -117,7 +117,7 @@ export function DevicesTabView(
   const devices = props.devices;
   const firewall = homeFirewallOf(addresses);
   const browserFirewall = addresses?.browserFirewall;
-  // The open + A browser link to other devices, whose panel then holds what may keep a browser out.
+  // The open browser link to other devices, whose panel then holds what may keep a browser out.
   const [browserLinkElsewhere, setBrowserLinkElsewhere] = useState(false);
   const homeMove = useHomeMove(devices, canMove);
   const reveal = usePanelReveal(props);

@@ -5,11 +5,11 @@
       "kind": "fix",
       "area": "devices",
       "title": "Linux says when its firewall may keep a paired browser out",
-      "body": "Your first mate opens in a browser on another device through a port of its own. When the firewall on a Linux computer may keep that port closed, Settings -> Devices now says so, with the one command that opens it, so the link no longer times out with nothing said. If your other computers may be kept out too, one command opens both.",
+      "body": "Control from a web browser reaches your first mate from another device through a port of its own. When the firewall on a Linux computer may keep that port closed, Settings -> Devices now says so, with the one command that opens it, so the link no longer times out with nothing said. If your other computers may be kept out too, one command opens both.",
       "picture": {
         "dark": "browser-door-linux-firewall-dark.webp",
         "light": "browser-door-linux-firewall-light.webp",
-        "alt": "Settings, Devices with + A browser open: under the code for another device, a line says the firewall on this computer may keep browsers out, over the one command that lets them in"
+        "alt": "Settings, Devices with Control from a web browser open: under the code for another device, a line says the firewall on this computer may keep browsers out, over the one command that lets them in"
       },
       "noDocsSite": "The page on your other computers says how to pair a browser, which stays true; the app shows the one command itself, as it does for other computers.",
       "provenance": {

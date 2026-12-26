@@ -157,7 +157,7 @@ export class PairingAddresses {
   /**
    * The browser door this home serves, whose port the look at the firewall
    * reads while browsers on other devices dial it. Pairing follows it, so a
-   * link + A browser makes says what may keep a browser out as it opens.
+   * browser's new link says what may keep a browser out as it opens.
    */
   offerBrowserDoor(door: BrowserDoorPort): void {
     this.browserDoor = door;

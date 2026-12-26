@@ -608,7 +608,7 @@ A Linux home says the same of the browser door's port while the door serves its 
   To let them in, run this once in a terminal:" over one command that opens both, such as `sudo ufw allow 47623,47624/tcp` or `sudo firewall-cmd --permanent --add-port=47623/tcp --add-port=47624/tcp && sudo firewall-cmd --reload`; NixOS's line lists both ports, `[ 47623 47624 ]`.
 
 It stands in the open link or command panel while one for another computer is open, under the panel's line, since that is when the person adds one; otherwise under the Address row.
-While + A browser's link at the Tailscale name is open, what it says of browsers stands in that panel, between the code and the link, and the line under the Address row keeps to the connection's port, so each port is named once.
+While the link Control from a web browser makes at the Tailscale name is open, what it says of browsers stands in that panel, between the code and the link, and the line under the Address row keeps to the connection's port, so each port is named once.
 A command for another user on this computer never takes it: that user dials this computer itself, which no firewall stops.
 Once the firewall lets devices in, or is turned off, the line goes the next time the tab reads where devices find this computer.
 A Mac never shows it: macOS asks its person before a firewall keeps Infinitary out.
