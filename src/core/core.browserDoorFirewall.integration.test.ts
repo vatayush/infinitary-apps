@@ -85,17 +85,17 @@ describe.skipIf(process.platform !== "linux")(
         if (channel === "inf:devices:addresses") pushed.push(payload as DeviceAddresses);
       });
 
-      const before = await core.dispatch("inf:devices:addresses");
+      const before = await core.dispatch("inf:devices:addresses", []);
       expect(before.firewall).toBeUndefined();
       expect(before.browserFirewall).toBeUndefined();
 
-      await core.dispatch("inf:browsers:invite");
+      await core.dispatch("inf:browsers:invite", []);
       await waitFor(() => pairedBrowsers.tailscale().state === "ask", 10_000);
-      await core.dispatch("inf:browsers:tailscale-certificate");
+      await core.dispatch("inf:browsers:tailscale-certificate", []);
       expect(pairedBrowsers.tailscale()).toEqual({ state: "ready", name: TAILSCALE_NAME });
 
       await waitFor(() => pushed.some((addresses) => addresses.browserFirewall), 10_000);
-      const after = await core.dispatch("inf:devices:addresses");
+      const after = await core.dispatch("inf:devices:addresses", []);
       expect(after.browserFirewall).toEqual({ name: "firewalld", port: BROWSER_DOOR_PORT });
       expect(after.firewall).toBeUndefined();
     }, 120_000);
