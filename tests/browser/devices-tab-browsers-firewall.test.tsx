@@ -46,7 +46,7 @@ test("names the browser door's port under the address, and beside a browser's li
     ["the browser's panel", DOOR],
   ]);
 
-  bridge.answer("inf:browsers:stop", undefined);
+  bridge.answer("inf:browsers:stop", { ok: true });
   button(panel, m.settingsDevicesStopIt()).click();
   await gone("[data-browser-panel]");
   expect(lines()).toEqual([["under the address", BOTH]]);
