@@ -46,6 +46,7 @@ export class TailnetListener {
     if (this.held && this.held.certificate.cert !== want?.certificate.cert) this.drop(this.held);
     if (!want || this.held) return;
     const { server, sockets } = this.options.serverFor(want.certificate);
+    // i18n-exempt: the home's log line, which only a developer reads
     server.on("error", (error) => this.say(`a listener failed: ${error.message}`));
     // The server takes its sockets from the device and never listens itself; a
     // server starts its header and request time limits only as it hears this.
