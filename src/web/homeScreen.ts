@@ -29,7 +29,8 @@ export function askForLink(problem?: string): Promise<string> {
   return new Promise((done) => {
     const form = document.createElement("form");
     form.className = "inf-browser-page-line";
-    form.style.cssText = "display:flex;flex-direction:column;gap:12px;max-width:420px";
+    form.style.cssText =
+      "display:flex;flex-direction:column;gap:12px;max-width:420px;font-family:system-ui";
     const label = document.createElement("label");
     label.style.cssText = "display:flex;flex-direction:column;gap:8px";
     label.append(m.devicesBrowserPageHomeScreen());
@@ -39,11 +40,16 @@ export function askForLink(problem?: string): Promise<string> {
     field.autocomplete = "off";
     field.dir = "ltr";
     // Under 16px, an iPhone zooms the page as the field takes focus.
-    field.style.cssText = "font:inherit;font-size:16px;padding:10px;min-height:44px";
+    field.style.cssText =
+      "font:inherit;font-size:16px;padding:10px;min-height:44px;box-sizing:border-box";
     label.append(field);
     const said = document.createElement("div");
     said.setAttribute("role", "alert");
-    said.textContent = problem ?? "";
+    const say = (words: string) => {
+      said.textContent = words;
+      said.hidden = words === "";
+    };
+    say(problem ?? "");
     const pair = document.createElement("button");
     pair.type = "submit";
     pair.textContent = m.devicesBrowserPagePair();
@@ -53,7 +59,7 @@ export function askForLink(problem?: string): Promise<string> {
       event.preventDefault();
       const code = codeOfLink(field.value);
       if (code) done(code);
-      else said.textContent = m.devicesBrowserPageLinkUnread();
+      else say(m.devicesBrowserPageLinkUnread());
     });
     document.getElementById("root")?.replaceChildren(form);
   });
