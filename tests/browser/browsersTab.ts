@@ -1,5 +1,5 @@
 import type { BrowserInvite, BrowsersView } from "@shared/browsers";
-import { fakeBridge } from "./bridge";
+import { type FakeBridge, fakeBridge } from "./bridge";
 import { openDevices, shown } from "./devicesTab";
 import { freshHome } from "./freshHome";
 import { openSize, openWindow } from "./window";
@@ -38,9 +38,14 @@ export function invite(withTailscale: boolean): BrowserInvite {
   };
 }
 
-export async function openedBrowsers(first: BrowsersView) {
+/** Opens the window on `first`; `answers` sets what else it asks as it opens. */
+export async function openedBrowsers(
+  first: BrowsersView,
+  answers: (bridge: FakeBridge) => void = () => {},
+) {
   const bridge = fakeBridge(freshHome());
   bridge.answer("inf:browsers:list", first);
+  answers(bridge);
   await openSize();
   await openWindow(bridge);
   const devices = await openDevices();

@@ -27,9 +27,9 @@ test("a browser's notifications are said in its row, and turned on from the brow
   document.documentElement.setAttribute(IN_BROWSER_ATTRIBUTE, "");
   const off = { ...CHROME, notifications: { on: false } };
   let here: NotificationsHere["state"] = "ask";
-  const { bridge } = await openedBrowsers(view({ browsers: [off, PHONE] }));
-  bridge.answer("inf:browsers:notifications-here", () => ({ state: here }));
-  bridge.push("inf:browsers", view({ browsers: [off, PHONE] }));
+  const { bridge } = await openedBrowsers(view({ browsers: [off, PHONE] }), (opening) =>
+    opening.answer("inf:browsers:notifications-here", () => ({ state: here })),
+  );
 
   const own = await shown(`[data-browser-row="${CHROME.id}"]`);
   expect(own.textContent).toContain(m.devicesBrowserNotifyOff());
