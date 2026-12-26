@@ -105,7 +105,7 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   await expect.element(sheet).toBeVisible();
   one("[data-phone-open=usage]").focus();
   await userEvent.keyboard("{Enter}");
-  await expect.element(page.getByRole("heading", { name: m.phoneSettingsUsage() })).toBeVisible();
+  await expect.element(page.getByRole("heading", { name: m.panelSettingsUsage() })).toBeVisible();
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => document.activeElement).toBe(one("[data-phone-open=usage]"));
 

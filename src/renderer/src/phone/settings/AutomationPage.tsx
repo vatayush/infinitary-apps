@@ -12,13 +12,16 @@ import { Note, PageName, Problem } from "./parts";
 import type { PhoneChanges } from "./usePhonePages";
 
 function act(changes: PhoneChanges, id: string, action: PhoneRuleAction, onReview: () => void) {
-  if (action.id === "review") onReview();
-  else
-    void changes.run(id, () =>
-      action.id === "apply"
-        ? window.infinitary.automation.apply(id, action.commit)
-        : window.infinitary.automation.setState(id, action.id),
-    );
+  if (action.id === "review") {
+    onReview();
+    return;
+  }
+  const { automation } = window.infinitary;
+  if (action.id === "apply") void changes.run(id, () => automation.apply(id, action.commit));
+  else {
+    const state = action.id;
+    void changes.run(id, () => automation.setState(id, state));
+  }
 }
 
 /** Each rule with its schedule, its next run and its one action; Pause all asks once. */

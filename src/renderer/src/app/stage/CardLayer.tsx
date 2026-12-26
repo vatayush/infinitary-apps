@@ -1526,7 +1526,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
         {...(cardPlace ? { [COLUMN_ATTRIBUTE]: "stack" } : {})}
         style={
           phone
-            ? {
+            ? ({
                 position: "absolute",
                 top: "calc(var(--phone-top, 0px) + var(--space-2))",
                 insetInline: 0,
@@ -1534,7 +1534,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                 width: layerView.width,
                 "--card-max-height":
                   "calc(var(--phone-height, 100dvh) - var(--phone-top, 0px) - var(--phone-foot, 0px) - var(--space-4))",
-              }
+              } as CSSProperties)
             : ({
                 position: "fixed",
                 left: cardPlace ? `calc(50% + ${cardPlace.left + cardPlace.width / 2}px)` : "50%",
