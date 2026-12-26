@@ -16,6 +16,10 @@ A browser keeps its key for one origin, so the port never moves.
 - **At the computer's Tailscale name**: https with TLS 1.3 on the Tailscale app's own addresses, with the certificate that app gives for the computer's name (`Self.DNSName`, offered in `CertDomains`).
 
 It never listens on a wildcard, a public or another private address.
+While it serves the Tailscale name,
+a Linux home looks whether its own firewall may keep the port closed,
+and Settings -> Devices then shows the one command that opens it (`docs/devices.md`,
+"A home's firewall").
 A paired browser counts as another computer's window, so an administrator's policy that allows no `computer-windows` (`docs/managed-policy.md`) keeps both listeners closed.
 
 A link is handed out only at an origin the door holds the port at once it follows the open link (`HomeBrowserDoor.invite`,
