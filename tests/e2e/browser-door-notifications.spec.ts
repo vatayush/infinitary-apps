@@ -9,6 +9,7 @@ import {
   pressNotification,
   shownNotifications,
   standInBrowserPush,
+  standInShown,
   workerPushes,
 } from "./browserNotifications";
 import { openDevices } from "./deviceFixtures";
@@ -65,7 +66,7 @@ test("a paired browser is notified of a card while its page is closed, opens it 
     browser = await chromium.launch();
     const context = await browser.newContext();
     const stood = service.browser();
-    await standInBrowserPush(context, origin, stood.subscription);
+    await standInBrowserPush(context, stood.subscription);
     const beside = await context.newPage();
     const pushes = await workerPushes(beside, origin);
 
@@ -124,9 +125,10 @@ test("a paired browser is notified of a card while its page is closed, opens it 
     // The page's own worker shows them, and tells the computer, which Settings then says.
     // Accepted by the push service is not shown: the row still says none was.
     await expect(row).toContainText(m.devicesBrowserNotifyOn());
-    for (const card of cards) await pushes.deliver(card);
     const [worker] = context.serviceWorkers();
     if (!worker) throw new Error("the page's worker is not running");
+    await standInShown(worker);
+    for (const card of cards) await pushes.deliver(card);
     await expect
       .poll(async () => (await shownNotifications(worker)).map((each) => each.body).sort())
       // The answer took the place of its own card's notification.
