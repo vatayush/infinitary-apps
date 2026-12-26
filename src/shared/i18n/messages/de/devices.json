@@ -73,7 +73,7 @@
   "devicesBrowserNotAllowed": "Die Richtlinie deiner Organisation erlaubt keinem Browser, deinen ersten Offizier zu öffnen.",
   "devicesBrowserNotifyBlocked": "Dieser Browser blockiert Benachrichtigungen dieser Seite. Erlaube sie in den Einstellungen des Browsers für diese Seite.",
   "devicesBrowserNotifyFailed": "Der Push-Dienst dieses Browsers hat nicht geantwortet, deshalb können Karten dich hier noch nicht benachrichtigen.",
-  "devicesBrowserNotifyHomeScreen": "Auf einem iPhone oder iPad muss diese Seite für Benachrichtigungen auf dem Home-Bildschirm liegen. Tippe in Safari auf „Teilen“, dann auf „Zum Home-Bildschirm“, und kopple die Seite dort mit einem neuen Link.",
+  "devicesBrowserNotifyHomeScreen": "Auf einem iPhone oder iPad muss die Seite deines ersten Offiziers für Benachrichtigungen auf dem Home-Bildschirm liegen. Tippe in Safari auf „Teilen“, dann auf „Zum Home-Bildschirm“, und kopple die Seite dort mit einem neuen Link.",
   "devicesBrowserNotifyOff": "Benachrichtigungen aus",
   "devicesBrowserNotifyOn": "Benachrichtigungen an, noch keine angezeigt",
   "devicesBrowserNotifySay": "Dieser Browser kann dich über neue Karten und Antworten benachrichtigen, auch wenn diese Seite geschlossen ist.",

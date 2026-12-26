@@ -73,7 +73,7 @@
   "devicesBrowserNotAllowed": "組織のポリシーにより、一等航海士を開けるブラウザはありません。",
   "devicesBrowserNotifyBlocked": "このブラウザはこのページの通知をブロックしています。ブラウザの設定で、このページの通知を許可してください。",
   "devicesBrowserNotifyFailed": "このブラウザのプッシュサービスが応答しなかったため、ここではまだカードの通知を受け取れません。",
-  "devicesBrowserNotifyHomeScreen": "iPhoneやiPadで通知を受け取るには、このページをホーム画面に追加する必要があります。Safariで「共有」、「ホーム画面に追加」の順にタップし、そこで新しいリンクを使ってペアリングしてください。",
+  "devicesBrowserNotifyHomeScreen": "iPhoneやiPadで通知を受け取るには、一等航海士のページをホーム画面に追加する必要があります。Safariで「共有」、「ホーム画面に追加」の順にタップし、そこで新しいリンクを使ってペアリングしてください。",
   "devicesBrowserNotifyOff": "通知オフ",
   "devicesBrowserNotifyOn": "通知オン、まだ表示なし",
   "devicesBrowserNotifySay": "このページを閉じていても、新しいカードと返信をこのブラウザで通知できます。",

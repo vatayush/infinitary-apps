@@ -17,12 +17,14 @@ export function startPairedBrowsers(input: {
   standIns: StandIns;
   policy: Pick<ManagedPolicyOwner, "current" | "subscribe" | "remoteAccessSignal">;
   localYes: { holds(id: string): boolean };
+  computer: string;
   emit: CoreEventSink;
 }) {
   const { standIns, policy, emit } = input;
   const windowsAllowed = () => remoteAllowed(policy.current().effective, "computer-windows");
   const pairedBrowsers = new HomeBrowserDoor({
     dir: join(input.userData, "browsers"),
+    computer: input.computer,
     tailscaleCommand: tailscaleAppCommand(input.packaged, process.env),
     ...(standIns.browserDoorPort !== undefined ? { port: standIns.browserDoorPort } : {}),
     ...(standIns.browserPushService ? { pushService: standIns.browserPushService } : {}),

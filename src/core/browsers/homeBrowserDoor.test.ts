@@ -1,6 +1,8 @@
-import { generateKeyPairSync } from "node:crypto";
+import { createECDH, generateKeyPairSync, randomBytes } from "node:crypto";
+import { syncBuiltinESMExports } from "node:module";
+import os from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type BrowserFrameServer, HomeBrowserDoor } from "./homeBrowserDoor";
 
@@ -17,6 +19,7 @@ describe("HomeBrowserDoor frames", () => {
   it("serves frames to a paired browser alone, and forgets them once it is removed", async () => {
     const home = new HomeBrowserDoor({
       dir: join(scratchDir("home-browser-frames-"), "browsers"),
+      computer: "harbour",
       tailscaleCommand: Promise.resolve(null),
       allows: () => true,
       emit: () => {},
@@ -43,6 +46,56 @@ describe("HomeBrowserDoor frames", () => {
     } finally {
       await home.pairing.saved();
       home.close();
+    }
+  });
+});
+
+// From the careful review of browser notifications: a browser hands its address only when its page
+// opens, so a computer that takes another name on a new network must still know its own record.
+describe("HomeBrowserDoor notifications", () => {
+  it("keeps each browser's notifications when the same computer goes by another hostname", async () => {
+    const dir = join(scratchDir("home-browser-hostname-"), "browsers");
+    const started = (computer: string) =>
+      new HomeBrowserDoor({
+        dir,
+        computer,
+        tailscaleCommand: Promise.resolve(null),
+        allows: () => true,
+        emit: () => {},
+        onProblem: () => {},
+      });
+    const named = vi.spyOn(os, "hostname").mockReturnValue("studio.local");
+    syncBuiltinESMExports();
+    const first = started("harbour");
+    const claim = first.pairing.claim({
+      code: first.pairing.invite().code,
+      publicKey: publicKey(),
+      name: "Chrome on Mac",
+    });
+    if (!claim.ok) throw new Error(`refused: ${claim.refused}`);
+    await first.pushes.publicKey();
+    const subscription = {
+      endpoint: "https://fcm.googleapis.com/fcm/send/harbour",
+      p256dh: createECDH("prime256v1").generateKeys().toString("base64url"),
+      auth: randomBytes(16).toString("base64url"),
+    };
+    expect(await first.pushes.set(claim.browserId, subscription)).toEqual({ kept: true });
+    await Promise.all([first.pushes.written(), first.pairing.saved()]);
+    first.close();
+
+    named.mockReturnValue("dhcp-10-0-0-7");
+    syncBuiltinESMExports();
+    const again = started("harbour");
+    const elsewhere = started("lighthouse");
+    try {
+      await Promise.all([again.pushes.loaded, elsewhere.pushes.loaded]);
+      expect(again.pushes.targets()).toEqual([{ browserId: claim.browserId, subscription }]);
+      expect(elsewhere.pushes.targets()).toEqual([]);
+    } finally {
+      again.close();
+      elsewhere.close();
+      named.mockRestore();
+      syncBuiltinESMExports();
     }
   });
 });

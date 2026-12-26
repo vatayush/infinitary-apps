@@ -73,7 +73,7 @@
   "devicesBrowserNotAllowed": "Your organization's policy allows no browser to open your first mate.",
   "devicesBrowserNotifyBlocked": "This browser blocks notifications from this page. Allow them in the browser's settings for this page.",
   "devicesBrowserNotifyFailed": "This browser's push service did not answer, so cards cannot notify you here yet.",
-  "devicesBrowserNotifyHomeScreen": "On an iPhone or iPad, notifications need this page on the Home Screen. In Safari, tap Share, then Add to Home Screen, and pair the page there with a new link.",
+  "devicesBrowserNotifyHomeScreen": "On an iPhone or iPad, notifications need your first mate's page on the Home Screen. In Safari, tap Share, then Add to Home Screen, and pair the page there with a new link.",
   "devicesBrowserNotifyOff": "Notifications off",
   "devicesBrowserNotifyOn": "Notifications on, none shown yet",
   "devicesBrowserNotifySay": "This browser can notify you of new cards and answers, even while this page is closed.",

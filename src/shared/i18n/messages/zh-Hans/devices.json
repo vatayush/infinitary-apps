@@ -73,7 +73,7 @@
   "devicesBrowserNotAllowed": "你的组织的策略不允许任何浏览器打开你的大副。",
   "devicesBrowserNotifyBlocked": "此浏览器拦截了本页面的通知。请在浏览器设置中允许本页面发送通知。",
   "devicesBrowserNotifyFailed": "此浏览器的推送服务没有响应，所以卡片暂时无法在这里通知你。",
-  "devicesBrowserNotifyHomeScreen": "在 iPhone 或 iPad 上，需要先把本页面添加到主屏幕才能收到通知。在 Safari 中轻点“共享”，再轻点“添加到主屏幕”，然后在那里用新链接配对。",
+  "devicesBrowserNotifyHomeScreen": "在 iPhone 或 iPad 上，需要先把大副的页面添加到主屏幕才能收到通知。在 Safari 中轻点“共享”，再轻点“添加到主屏幕”，然后在那里用新链接配对。",
   "devicesBrowserNotifyOff": "通知已关闭",
   "devicesBrowserNotifyOn": "通知已开启，尚未显示过通知",
   "devicesBrowserNotifySay": "即使关闭本页面，此浏览器也可以通知你有新的卡片和回复。",

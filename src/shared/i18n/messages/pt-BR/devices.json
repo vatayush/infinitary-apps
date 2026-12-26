@@ -73,7 +73,7 @@
   "devicesBrowserNotAllowed": "A política da sua organização não permite que nenhum navegador abra seu imediato.",
   "devicesBrowserNotifyBlocked": "Este navegador bloqueia as notificações desta página. Permita-as nos ajustes do navegador para esta página.",
   "devicesBrowserNotifyFailed": "O serviço de push deste navegador não respondeu, então os cartões ainda não podem avisar você aqui.",
-  "devicesBrowserNotifyHomeScreen": "Em um iPhone ou iPad, as notificações precisam desta página na Tela de Início. No Safari, toque em Compartilhar, depois em Adicionar à Tela de Início, e pareie a página ali com um link novo.",
+  "devicesBrowserNotifyHomeScreen": "Em um iPhone ou iPad, as notificações precisam da página do seu imediato na Tela de Início. No Safari, toque em Compartilhar, depois em Adicionar à Tela de Início, e pareie a página ali com um link novo.",
   "devicesBrowserNotifyOff": "Notificações desativadas",
   "devicesBrowserNotifyOn": "Notificações ativadas, nenhuma exibida ainda",
   "devicesBrowserNotifySay": "Este navegador pode avisar você de cartões e respostas novos, mesmo com esta página fechada.",

@@ -16,6 +16,7 @@ import { newVapidKeys, PUSH_PLAIN_LIMIT } from "./webPush";
 
 const NOW = 1_797_811_200_000;
 const BROWSER = "browser-00000000-0000-4000-8000-000000000001";
+const OTHER = "browser-00000000-0000-4000-8000-000000000002";
 const NOTICE: CardNotice = {
   kind: "card",
   cardId: "harbour-choice",
@@ -118,6 +119,63 @@ describe("a card sent to a paired browser", () => {
       for (const { run } of later.splice(0)) run();
       await pushes.settled();
       expect(service.posts).toHaveLength(3);
+    } finally {
+      await service.close();
+    }
+  });
+
+  // From the careful review of browser notifications: each answer moves the service's pause on, so
+  // a card told to wait comes due inside the pause a later answer asked for.
+  it("goes once more for every card and browser one service told to wait", async () => {
+    let now = NOW;
+    const service = await startedPushService(() => now);
+    const [one, two] = [service.browser(), service.browser()];
+    const subscriptions = new Map([
+      [BROWSER, one.subscription],
+      [OTHER, two.subscription],
+    ]);
+    const keys = newVapidKeys();
+    const later: { run: () => void; at: number }[] = [];
+    const pushes = new BrowserPushes({
+      records: {
+        targets: () =>
+          [...subscriptions].map(([browserId, subscription]) => ({ browserId, subscription })),
+        subscriptionOf: (browserId) => subscriptions.get(browserId) ?? null,
+        vapidKeys: () => keys,
+        forget: () => {},
+      },
+      allowed: () => true,
+      // A clock that moves on at each reading, as a real one does between two answers.
+      now: () => ++now,
+      later: (run, ms) => later.push({ run, at: now + ms }),
+      standIn: service.origin,
+      onProblem: () => {},
+    });
+    const tides = { ...NOTICE, cardId: "tide-table" };
+    pushes.observe([CARD, { ...CARD, id: tides.cardId }]);
+    const posted = () =>
+      service.posts
+        .map(({ path, body }) => {
+          const browser = one.subscription.endpoint.endsWith(path) ? one : two;
+          return `${browser === one ? "one" : "two"} ${browser.opened(body).cardId}`;
+        })
+        .sort();
+    const each = ["one harbour-choice", "one tide-table", "two harbour-choice", "two tide-table"];
+    try {
+      service.answer(429, { "retry-after": "60" });
+      pushes.send(NOTICE);
+      pushes.send(tides);
+      await pushes.settled();
+      expect(posted()).toEqual(each);
+      // Each wait ends in its turn, and the service still refuses: once more is all a card gets.
+      while (later.length > 0) {
+        later.sort((a, b) => a.at - b.at);
+        const next = later.shift();
+        now = Math.max(now, next?.at ?? 0);
+        next?.run();
+        await pushes.settled();
+      }
+      expect(posted()).toEqual([...each, ...each].sort());
     } finally {
       await service.close();
     }

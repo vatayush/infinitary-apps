@@ -99,8 +99,9 @@ export class BrowserPushes {
     const service = pushServiceOf(subscription.endpoint, this.options.standIn);
     if (!service) return;
     const wait = (this.pauses.get(service) ?? 0) - this.now();
+    // Another push's answer can move the pause on while this one waits, so waiting spends no try.
     if (wait > 0) {
-      if (again) this.tryLater(browserId, notice, wait);
+      this.tryLater(browserId, notice, wait, again);
       return;
     }
     const post = this.post({ browserId, subscription }, service, notice, again).catch((error) =>
@@ -147,7 +148,7 @@ export class BrowserPushes {
     } catch (error) {
       // i18n-exempt: the home's log line, which only a developer reads
       this.options.onProblem(`${new URL(service).host} was not reached: ${(error as Error).name}`);
-      if (again && !policy?.aborted) this.tryLater(browserId, notice, PAUSE_MS);
+      if (again && !policy?.aborted) this.tryLater(browserId, notice, PAUSE_MS, false);
       return;
     }
     if (status >= 200 && status < 300) return;
@@ -157,17 +158,18 @@ export class BrowserPushes {
     if (!LATER.has(status)) return;
     const pause = pauseOf(retryAfter, this.now());
     this.pauses.set(service, this.now() + pause);
-    if (again) this.tryLater(browserId, notice, pause);
+    if (again) this.tryLater(browserId, notice, pause, false);
   }
 
-  private tryLater(browserId: string, notice: CardNotice, ms: number): void {
+  /** `again` is whether the try that follows may be told to wait and still go once more. */
+  private tryLater(browserId: string, notice: CardNotice, ms: number, again: boolean): void {
     const later =
       this.options.later ??
       ((run, after) => {
         setTimeout(run, after).unref?.();
       });
     later(() => {
-      if (!withdrawable(this.cards.get(notice.cardId))) this.attempt(browserId, notice, false);
+      if (!withdrawable(this.cards.get(notice.cardId))) this.attempt(browserId, notice, again);
     }, ms);
   }
 

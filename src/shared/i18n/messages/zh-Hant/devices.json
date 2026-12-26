@@ -73,7 +73,7 @@
   "devicesBrowserNotAllowed": "你的組織原則不允許任何瀏覽器開啟你的大副。",
   "devicesBrowserNotifyBlocked": "這個瀏覽器封鎖了本頁面的通知。請在瀏覽器設定中允許本頁面傳送通知。",
   "devicesBrowserNotifyFailed": "這個瀏覽器的推播服務沒有回應，所以卡片暫時無法在這裡通知你。",
-  "devicesBrowserNotifyHomeScreen": "在 iPhone 或 iPad 上，需要先把本頁面加入主畫面才能收到通知。在 Safari 中點一下「分享」，再點一下「加入主畫面」，然後在那裡用新連結配對。",
+  "devicesBrowserNotifyHomeScreen": "在 iPhone 或 iPad 上，需要先把大副的頁面加入主畫面才能收到通知。在 Safari 中點一下「分享」，再點一下「加入主畫面」，然後在那裡用新連結配對。",
   "devicesBrowserNotifyOff": "通知已關閉",
   "devicesBrowserNotifyOn": "通知已開啟，尚未顯示過通知",
   "devicesBrowserNotifySay": "即使關閉本頁面，這個瀏覽器也能通知你有新的卡片和回覆。",

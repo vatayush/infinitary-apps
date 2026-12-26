@@ -73,7 +73,7 @@
   "devicesBrowserNotAllowed": "Chính sách của tổ chức bạn không cho trình duyệt nào mở thuyền phó của bạn.",
   "devicesBrowserNotifyBlocked": "Trình duyệt này chặn thông báo từ trang này. Hãy cho phép thông báo trong cài đặt của trình duyệt dành cho trang này.",
   "devicesBrowserNotifyFailed": "Dịch vụ đẩy của trình duyệt này không trả lời, nên thẻ chưa thể thông báo cho bạn ở đây.",
-  "devicesBrowserNotifyHomeScreen": "Trên iPhone hoặc iPad, cần có trang này trên Màn hình chính để nhận thông báo. Trong Safari, chạm Chia sẻ, rồi Thêm vào MH chính, và ghép nối trang ở đó bằng một liên kết mới.",
+  "devicesBrowserNotifyHomeScreen": "Trên iPhone hoặc iPad, cần có trang của thuyền phó trên Màn hình chính để nhận thông báo. Trong Safari, chạm Chia sẻ, rồi Thêm vào MH chính, và ghép nối trang ở đó bằng một liên kết mới.",
   "devicesBrowserNotifyOff": "Thông báo đang tắt",
   "devicesBrowserNotifyOn": "Thông báo đang bật, chưa hiển thị thông báo nào",
   "devicesBrowserNotifySay": "Trình duyệt này có thể thông báo cho bạn về thẻ và câu trả lời mới, ngay cả khi trang này đã đóng.",

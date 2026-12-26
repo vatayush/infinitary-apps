@@ -73,7 +73,7 @@
   "devicesBrowserNotAllowed": "La directiva de tu organización no permite que ningún navegador abra a tu primer oficial.",
   "devicesBrowserNotifyBlocked": "Este navegador bloquea las notificaciones de esta página. Permítelas en la configuración del navegador para esta página.",
   "devicesBrowserNotifyFailed": "El servicio push de este navegador no respondió, así que las tarjetas todavía no pueden avisarte aquí.",
-  "devicesBrowserNotifyHomeScreen": "En un iPhone o iPad, las notificaciones necesitan esta página en la pantalla de inicio. En Safari, toca Compartir, luego Agregar a inicio, y vincula la página ahí con un enlace nuevo.",
+  "devicesBrowserNotifyHomeScreen": "En un iPhone o iPad, las notificaciones necesitan la página de tu primer oficial en la pantalla de inicio. En Safari, toca Compartir, luego Agregar a inicio, y vincula la página ahí con un enlace nuevo.",
   "devicesBrowserNotifyOff": "Notificaciones desactivadas",
   "devicesBrowserNotifyOn": "Notificaciones activadas, ninguna mostrada todavía",
   "devicesBrowserNotifySay": "Este navegador puede avisarte de tarjetas y respuestas nuevas, incluso con esta página cerrada.",

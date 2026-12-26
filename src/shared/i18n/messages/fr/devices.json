@@ -73,7 +73,7 @@
   "devicesBrowserNotAllowed": "La stratégie de votre organisation n’autorise aucun navigateur à ouvrir votre second.",
   "devicesBrowserNotifyBlocked": "Ce navigateur bloque les notifications de cette page. Autorisez-les dans les réglages du navigateur pour cette page.",
   "devicesBrowserNotifyFailed": "Le service push de ce navigateur n’a pas répondu, les cartes ne peuvent donc pas encore vous avertir ici.",
-  "devicesBrowserNotifyHomeScreen": "Sur un iPhone ou un iPad, les notifications exigent cette page sur l’écran d’accueil. Dans Safari, touchez Partager, puis Sur l’écran d’accueil, et associez-y la page avec un nouveau lien.",
+  "devicesBrowserNotifyHomeScreen": "Sur un iPhone ou un iPad, les notifications exigent la page de votre second sur l’écran d’accueil. Dans Safari, touchez Partager, puis Sur l’écran d’accueil, et associez-y la page avec un nouveau lien.",
   "devicesBrowserNotifyOff": "Notifications désactivées",
   "devicesBrowserNotifyOn": "Notifications activées, aucune affichée pour l’instant",
   "devicesBrowserNotifySay": "Ce navigateur peut vous avertir des nouvelles cartes et réponses, même quand cette page est fermée.",

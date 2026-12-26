@@ -162,6 +162,7 @@ describe.skipIf(process.platform === "win32")("the browser door at the Tailscale
   function door(command: string, dir: string) {
     const home = new HomeBrowserDoor({
       dir,
+      computer: "harbour",
       tailscaleCommand: Promise.resolve(command),
       allows: () => true,
       emit: () => {},

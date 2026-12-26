@@ -58,6 +58,7 @@ describe("a removed browser", () => {
     const pairing = new BrowserPairing({ dir: join(file, "browsers") });
     const records = new BrowserPushRecords({
       dir: join(file, "browsers"),
+      computer: "harbour",
       pairing,
       now: Date.now,
       changed: () => {},
@@ -83,13 +84,15 @@ describe("a removed browser", () => {
         await records.set(claim.browserId, subscription);
         let removed = false;
         let waiting: (() => void)[] = [];
-        let laters: (() => void)[] = [];
+        let laters: { run: () => void; ms: number }[] = [];
+        let clock = 1_797_811_200_000;
         const someoneHere = new SomeoneHere();
         someoneHere.own(true);
         const browsers = new BrowserPushes({
           records,
           allowed: () => true,
-          later: (run) => laters.push(run),
+          now: () => clock,
+          later: (run, ms) => laters.push({ run, ms }),
           onProblem: () => {},
           fetch: () => {
             if (removed) after.push(`${answer}: ${order.join(", ")}`);
@@ -124,6 +127,11 @@ describe("a removed browser", () => {
           for (const run of list) run();
           return [];
         };
+        // A later try comes once its whole wait is over, so nothing but the removal stops it.
+        const come = (list: { run: () => void; ms: number }[]) => {
+          clock += Math.max(0, ...list.map(({ ms }) => ms));
+          return take(list.map(({ run }) => run));
+        };
         const events: Record<Event, () => void> = {
           card: () => {
             cards.push(card("harbour-choice"));
@@ -142,7 +150,7 @@ describe("a removed browser", () => {
             waiting = take(waiting);
           },
           later: () => {
-            laters = take(laters);
+            laters = come(laters);
           },
         };
         for (const event of order) {
@@ -154,7 +162,7 @@ describe("a removed browser", () => {
         for (let round = 0; round < 3; round += 1) {
           waiting = take(waiting);
           await new Promise((done) => setImmediate(done));
-          laters = take(laters);
+          laters = come(laters);
         }
         await browsers.settled();
         browsers.close();

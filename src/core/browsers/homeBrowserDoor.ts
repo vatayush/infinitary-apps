@@ -41,6 +41,8 @@ export type ServingDoor = { reconcile(): Promise<void>; serves(address: string):
 export type HomeBrowserDoorOptions = {
   /** `userData/browsers`: the list, and the Tailscale certificate the door serves. */
   dir: string;
+  /** This computer as the paired phones' record names it (`startHomeDevices`). */
+  computer: string | null;
   /** The Tailscale app's command on this computer, or null where none is installed, looked for off the main thread. */
   tailscaleCommand: Promise<string | null>;
   /** Whether the organization's policy allows other computers' windows, which a browser is, here or over Tailscale. */
@@ -91,6 +93,7 @@ export class HomeBrowserDoor {
     });
     this.pushes = new BrowserPushRecords({
       dir: options.dir,
+      computer: options.computer,
       pairing: this.pairing,
       now: this.now,
       changed: () => this.changed(),

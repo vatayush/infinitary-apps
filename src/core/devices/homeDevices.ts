@@ -963,6 +963,8 @@ export async function startHomeDevices(options: {
     },
   };
   return {
+    /** This computer's own identity, or its hostname where none is read; the paired browsers' record keeps the same. */
+    computer,
     work: workDevices,
     loadLine,
     scheduler,

@@ -73,7 +73,7 @@
   "devicesBrowserNotAllowed": "Zasady twojej organizacji nie pozwalają żadnej przeglądarce otwierać twojego pierwszego oficera.",
   "devicesBrowserNotifyBlocked": "Ta przeglądarka blokuje powiadomienia z tej strony. Zezwól na nie w ustawieniach przeglądarki dla tej strony.",
   "devicesBrowserNotifyFailed": "Usługa push tej przeglądarki nie odpowiedziała, więc karty nie mogą cię jeszcze tutaj powiadamiać.",
-  "devicesBrowserNotifyHomeScreen": "Na iPhonie lub iPadzie powiadomienia wymagają tej strony na ekranie początkowym. W Safari stuknij „Udostępnij”, potem „Do ekranu początkowego” i sparuj tam stronę nowym linkiem.",
+  "devicesBrowserNotifyHomeScreen": "Na iPhonie lub iPadzie powiadomienia wymagają strony twojego pierwszego oficera na ekranie początkowym. W Safari stuknij „Udostępnij”, potem „Do ekranu początkowego” i sparuj tam stronę nowym linkiem.",
   "devicesBrowserNotifyOff": "Powiadomienia wyłączone",
   "devicesBrowserNotifyOn": "Powiadomienia włączone, żadnego jeszcze nie pokazano",
   "devicesBrowserNotifySay": "Ta przeglądarka może powiadamiać cię o nowych kartach i odpowiedziach, nawet gdy ta strona jest zamknięta.",

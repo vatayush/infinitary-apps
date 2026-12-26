@@ -75362,37 +75362,37 @@ var PhoneCardCatalog = (function(exports) {
   function devicesBrowserNotifyHomeScreen() {
     switch (currentLanguage()) {
       case "ar":
-        return `على iPhone أو iPad، تحتاج الإشعارات إلى وجود هذه الصفحة على الشاشة الرئيسية. في Safari، اضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية، وأقرن الصفحة هناك برابط جديد.`;
+        return `على iPhone أو iPad، تحتاج الإشعارات إلى وجود صفحة نائب القبطان على الشاشة الرئيسية. في Safari، اضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية، وأقرن الصفحة هناك برابط جديد.`;
       case "cs":
-        return `Na iPhonu nebo iPadu potřebují oznámení tuto stránku na ploše. V Safari klepněte na Sdílet, pak na Přidat na plochu a stránku tam spárujte novým odkazem.`;
+        return `Na iPhonu nebo iPadu potřebují oznámení stránku vašeho prvního důstojníka na ploše. V Safari klepněte na Sdílet, pak na Přidat na plochu a stránku tam spárujte novým odkazem.`;
       case "de":
-        return `Auf einem iPhone oder iPad muss diese Seite für Benachrichtigungen auf dem Home-Bildschirm liegen. Tippe in Safari auf „Teilen“, dann auf „Zum Home-Bildschirm“, und kopple die Seite dort mit einem neuen Link.`;
+        return `Auf einem iPhone oder iPad muss die Seite deines ersten Offiziers für Benachrichtigungen auf dem Home-Bildschirm liegen. Tippe in Safari auf „Teilen“, dann auf „Zum Home-Bildschirm“, und kopple die Seite dort mit einem neuen Link.`;
       case "es":
-        return `En un iPhone o iPad, las notificaciones necesitan esta página en la pantalla de inicio. En Safari, toca Compartir, luego Agregar a inicio, y vincula la página ahí con un enlace nuevo.`;
+        return `En un iPhone o iPad, las notificaciones necesitan la página de tu primer oficial en la pantalla de inicio. En Safari, toca Compartir, luego Agregar a inicio, y vincula la página ahí con un enlace nuevo.`;
       case "fr":
-        return `Sur un iPhone ou un iPad, les notifications exigent cette page sur l’écran d’accueil. Dans Safari, touchez Partager, puis Sur l’écran d’accueil, et associez-y la page avec un nouveau lien.`;
+        return `Sur un iPhone ou un iPad, les notifications exigent la page de votre second sur l’écran d’accueil. Dans Safari, touchez Partager, puis Sur l’écran d’accueil, et associez-y la page avec un nouveau lien.`;
       case "ja":
-        return `iPhoneやiPadで通知を受け取るには、このページをホーム画面に追加する必要があります。Safariで「共有」、「ホーム画面に追加」の順にタップし、そこで新しいリンクを使ってペアリングしてください。`;
+        return `iPhoneやiPadで通知を受け取るには、一等航海士のページをホーム画面に追加する必要があります。Safariで「共有」、「ホーム画面に追加」の順にタップし、そこで新しいリンクを使ってペアリングしてください。`;
       case "ko":
-        return `iPhone이나 iPad에서 알림을 받으려면 이 페이지가 홈 화면에 있어야 해요. Safari에서 공유를 누르고 홈 화면에 추가를 누른 다음, 거기에서 새 링크로 페어링하세요.`;
+        return `iPhone이나 iPad에서 알림을 받으려면 일등항해사의 페이지가 홈 화면에 있어야 해요. Safari에서 공유를 누르고 홈 화면에 추가를 누른 다음, 거기에서 새 링크로 페어링하세요.`;
       case "pl":
-        return `Na iPhonie lub iPadzie powiadomienia wymagają tej strony na ekranie początkowym. W Safari stuknij „Udostępnij”, potem „Do ekranu początkowego” i sparuj tam stronę nowym linkiem.`;
+        return `Na iPhonie lub iPadzie powiadomienia wymagają strony twojego pierwszego oficera na ekranie początkowym. W Safari stuknij „Udostępnij”, potem „Do ekranu początkowego” i sparuj tam stronę nowym linkiem.`;
       case "pt-BR":
-        return `Em um iPhone ou iPad, as notificações precisam desta página na Tela de Início. No Safari, toque em Compartilhar, depois em Adicionar à Tela de Início, e pareie a página ali com um link novo.`;
+        return `Em um iPhone ou iPad, as notificações precisam da página do seu imediato na Tela de Início. No Safari, toque em Compartilhar, depois em Adicionar à Tela de Início, e pareie a página ali com um link novo.`;
       case "ru":
-        return `На iPhone или iPad для уведомлений нужна эта страница на экране «Домой». В Safari нажмите «Поделиться», затем «На экран „Домой“» и выполните там сопряжение по новой ссылке.`;
+        return `На iPhone или iPad для уведомлений нужна страница вашего старпома на экране «Домой». В Safari нажмите «Поделиться», затем «На экран „Домой“» и выполните там сопряжение по новой ссылке.`;
       case "vi":
-        return `Trên iPhone hoặc iPad, cần có trang này trên Màn hình chính để nhận thông báo. Trong Safari, chạm Chia sẻ, rồi Thêm vào MH chính, và ghép nối trang ở đó bằng một liên kết mới.`;
+        return `Trên iPhone hoặc iPad, cần có trang của thuyền phó trên Màn hình chính để nhận thông báo. Trong Safari, chạm Chia sẻ, rồi Thêm vào MH chính, và ghép nối trang ở đó bằng một liên kết mới.`;
       case "zh-Hans":
-        return `在 iPhone 或 iPad 上，需要先把本页面添加到主屏幕才能收到通知。在 Safari 中轻点“共享”，再轻点“添加到主屏幕”，然后在那里用新链接配对。`;
+        return `在 iPhone 或 iPad 上，需要先把大副的页面添加到主屏幕才能收到通知。在 Safari 中轻点“共享”，再轻点“添加到主屏幕”，然后在那里用新链接配对。`;
       case "zh-Hant":
-        return `在 iPhone 或 iPad 上，需要先把本頁面加入主畫面才能收到通知。在 Safari 中點一下「分享」，再點一下「加入主畫面」，然後在那裡用新連結配對。`;
+        return `在 iPhone 或 iPad 上，需要先把大副的頁面加入主畫面才能收到通知。在 Safari 中點一下「分享」，再點一下「加入主畫面」，然後在那裡用新連結配對。`;
       case "en-XA":
-        return `[Öñ áñ îÞĥöñé öŕ îÞáð, ñöţîƒîçáţîöñš ñééð ţĥîš þáĝé öñ ţĥé Ĥöɱé Šçŕééñ. Îñ Šáƒáŕî, ţáþ Šĥáŕé, ţĥéñ Åðð ţö Ĥöɱé Šçŕééñ, áñð þáîŕ ţĥé þáĝé ţĥéŕé ŵîţĥ á ñéŵ ļîñķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Öñ áñ îÞĥöñé öŕ îÞáð, ñöţîƒîçáţîöñš ñééð ýöûŕ ƒîŕšţ ɱáţé'š þáĝé öñ ţĥé Ĥöɱé Šçŕééñ. Îñ Šáƒáŕî, ţáþ Šĥáŕé, ţĥéñ Åðð ţö Ĥöɱé Šçŕééñ, áñð þáîŕ ţĥé þáĝé ţĥéŕé ŵîţĥ á ñéŵ ļîñķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮On an iPhone or iPad, notifications need this page on the Home Screen. In Safari, tap Share, then Add to Home Screen, and pair the page there with a new link.‬`;
+        return `‮On an iPhone or iPad, notifications need your first mate's page on the Home Screen. In Safari, tap Share, then Add to Home Screen, and pair the page there with a new link.‬`;
     }
-    return `On an iPhone or iPad, notifications need this page on the Home Screen. In Safari, tap Share, then Add to Home Screen, and pair the page there with a new link.`;
+    return `On an iPhone or iPad, notifications need your first mate's page on the Home Screen. In Safari, tap Share, then Add to Home Screen, and pair the page there with a new link.`;
   }
   function devicesBrowserNotifyOff() {
     switch (currentLanguage()) {

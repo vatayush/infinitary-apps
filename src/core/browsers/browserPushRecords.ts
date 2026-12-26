@@ -1,6 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
 import { chmod, mkdir, readFile } from "node:fs/promises";
-import { hostname } from "node:os";
 import { join } from "node:path";
 import {
   type BrowserPushAnswer,
@@ -74,12 +73,13 @@ export class BrowserPushRecords {
       onProblem: (text: string) => void;
       /** A development run's own push service (`StandIns.browserPushService`). */
       standIn?: string;
-      computer?: string;
+      /** This computer's own identity, which a new network or name leaves alone; null where none is read. */
+      computer: string | null;
     },
   ) {
     this.home = {
       folder: canonicalPath(options.dir),
-      computer: options.computer ?? (hostname() || "unnamed"),
+      computer: options.computer ?? "unnamed",
     };
     this.loaded = this.load();
     this.writing = this.loaded;

@@ -73,7 +73,7 @@
   "devicesBrowserNotAllowed": "Zásady vaší organizace nedovolují žádnému prohlížeči otevřít vašeho prvního důstojníka.",
   "devicesBrowserNotifyBlocked": "Tento prohlížeč blokuje oznámení z této stránky. Povolte je v nastavení prohlížeče pro tuto stránku.",
   "devicesBrowserNotifyFailed": "Služba push tohoto prohlížeče neodpověděla, takže vás tu karty zatím nemohou upozornit.",
-  "devicesBrowserNotifyHomeScreen": "Na iPhonu nebo iPadu potřebují oznámení tuto stránku na ploše. V Safari klepněte na Sdílet, pak na Přidat na plochu a stránku tam spárujte novým odkazem.",
+  "devicesBrowserNotifyHomeScreen": "Na iPhonu nebo iPadu potřebují oznámení stránku vašeho prvního důstojníka na ploše. V Safari klepněte na Sdílet, pak na Přidat na plochu a stránku tam spárujte novým odkazem.",
   "devicesBrowserNotifyOff": "Oznámení vypnutá",
   "devicesBrowserNotifyOn": "Oznámení zapnutá, zatím se žádné nezobrazilo",
   "devicesBrowserNotifySay": "Tento prohlížeč vás může upozornit na nové karty a odpovědi, i když je tato stránka zavřená.",

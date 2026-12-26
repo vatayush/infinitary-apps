@@ -74,7 +74,7 @@ The page the link opens makes a P-256 key with WebCrypto,
 non-extractable,
 keeps it in the origin's IndexedDB (`src/web/browserKey.ts`),
 and sends its public half with the code and its own name,
-such as "Chrome on a Mac",
+such as "Chrome on Mac" or "Safari on iPhone" (`src/web/browserName.ts`),
 to `POST /browser/pair` (`BrowserPairing.claim`,
 `src/core/browsers/browserPairing.ts`).
 `BrowserPairing` is the one writer of `userData/browsers/browsers.json`, which keeps each browser's id, name, public key and when it paired; a link is kept in memory as its code's SHA-256 alone.
@@ -287,9 +287,15 @@ when a push came and about how long it is,
 never a word of it.
 A push the service cannot deliver is kept for a day, and a newer one about the same card takes its place.
 When a service asks for a pause or does not answer, `BrowserPushes` (`src/core/browsers/browserPushes.ts`) tries once more after it, unless the card was seen meanwhile.
+A later answer can move a service's pause on; a card that comes due inside it waits for the rest, and that wait spends no try.
 
 `BrowserPushRecords` (`src/core/browsers/browserPushRecords.ts`) is the one writer of `userData/browsers/push.json`, kept 0600 and holding the computer's keys and each browser's address and keys.
-The file names the data folder and computer it was written for: a copy of the folder, or the folder on another computer, reads no browser from it and makes keys of its own.
+The file names the data folder and computer it was written for,
+the computer by the same identity the phones' `push-home.json` keeps (`docs/phone-push.md`),
+so another hostname loses nothing:
+a copy of the folder,
+or the folder on another computer,
+reads no browser from it and makes keys of its own.
 
 ### When it ends
 

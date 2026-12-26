@@ -19,6 +19,7 @@ import { BrowserWatches, isBrowserWatchChannel } from "../main/view/browserWatch
 import { createApi } from "../preload/api";
 import { showBlockedPage } from "./blockedPage";
 import { forgetKey, keepKey, keptKey, newKeys, publicKeyText } from "./browserKey";
+import { browserName } from "./browserName";
 import { type DoorContact, DoorLink, type DoorWelcome } from "./doorLink";
 import { answerDoorAsk, FilePicks } from "./filePicks";
 import { HomePages, PAGE_PUSHES } from "./homePages";
@@ -51,22 +52,6 @@ function browserPlatform(): string {
   return "linux";
 }
 
-/** Words this browser says for itself on the first mate's list, such as Chrome on a Mac. */
-function browserName(platform: string): string {
-  const said = navigator.userAgent;
-  const browser = /Edg\//.test(said)
-    ? "Edge"
-    : /Firefox\//.test(said)
-      ? "Firefox"
-      : /Chrome\//.test(said)
-        ? "Chrome"
-        : /Safari\//.test(said)
-          ? "Safari"
-          : "Browser";
-  const system = platform === "win32" ? "Windows" : platform === "darwin" ? "Mac" : "Linux";
-  return m.devicesBrowserNameOn({ browser, system });
-}
-
 function lineOf(words: string): HTMLElement {
   const line = document.createElement("p");
   line.className = "inf-browser-page-line";
@@ -89,7 +74,7 @@ function endWith(words: string): void {
 }
 
 /** Pairs this browser with a link's code; answers why it could not, or null once it is paired. */
-async function pair(code: string, platform: string): Promise<string | null> {
+async function pair(code: string): Promise<string | null> {
   say(m.devicesBrowserPagePairing());
   let keys: CryptoKeyPair;
   try {
@@ -105,7 +90,7 @@ async function pair(code: string, platform: string): Promise<string | null> {
     body: JSON.stringify({
       code,
       publicKey: await publicKeyText(keys),
-      name: browserName(platform),
+      name: browserName(navigator.userAgent, navigator.maxTouchPoints),
     }),
   }).catch(() => null);
   const body: unknown = await answer?.json().catch(() => null);
@@ -158,14 +143,14 @@ async function start(): Promise<void> {
   if (code) {
     // The code leaves the address bar and history before anything else runs.
     history.replaceState(null, "", "/");
-    const problem = await pair(code, platform);
+    const problem = await pair(code);
     if (problem !== null) return say(problem);
   }
   let notified = cardInAddress();
   let key = await keptKey().catch(() => null);
   // No link opens a page on a Home Screen, so it takes one pasted, until one pairs it.
   for (let problem: string | null = null; !key && onHomeScreen(); ) {
-    problem = await pair(await askForLink(problem ?? undefined), platform);
+    problem = await pair(await askForLink(problem ?? undefined));
     if (problem === null) key = await keptKey().catch(() => null);
   }
   if (!key) return say(m.devicesBrowserPageNotPaired());
