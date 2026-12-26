@@ -1,6 +1,7 @@
 import { type Browser, chromium, expect, test } from "@playwright/test";
 import { BROWSER_CHALLENGE_PATH } from "@shared/browsers";
 import * as m from "@shared/i18n/messages.generated";
+import { chromiumLaunchOptions } from "../helpers/browserChromiumTemp";
 import { claimedPort } from "../helpers/claimedPort";
 import { launchApp } from "./launch";
 import { pairTab } from "./pairedBrowser";
@@ -23,7 +24,7 @@ test("a removed browser opened again keeps saying it is not paired once the wind
   let browser: Browser | undefined;
   try {
     const { page } = launched;
-    browser = await chromium.launch();
+    browser = await chromium.launch(chromiumLaunchOptions({}));
     const context = await browser.newContext();
     const paired = await context.newPage();
     await pairTab(page, paired);

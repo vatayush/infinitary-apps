@@ -3,6 +3,7 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import { chromiumLaunchOptions } from "../helpers/browserChromiumTemp";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody, cardBodyElement } from "./frames";
@@ -84,9 +85,11 @@ test("a card's script in a paired browser takes no keys, opens no link and write
   let browser: Browser | undefined;
   try {
     // Chromium refuses a script the focus itself from version 158; Safari and Firefox do not.
-    browser = await chromium.launch({
-      args: ["--disable-blink-features=BlockingFocusWithoutUserActivation"],
-    });
+    browser = await chromium.launch(
+      chromiumLaunchOptions({
+        args: ["--disable-blink-features=BlockingFocusWithoutUserActivation"],
+      }),
+    );
     const context = await browser.newContext({ viewport: { width: 1800, height: 1100 } });
     const tab = await context.newPage();
     const opened: string[] = [];

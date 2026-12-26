@@ -1,6 +1,7 @@
 import { type Browser, chromium, expect, type Page, test } from "@playwright/test";
 import { VoiceStandIn } from "../../src/core/call/voiceStandIn";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { chromiumLaunchOptions } from "../helpers/browserChromiumTemp";
 import { claimedPort } from "../helpers/claimedPort";
 import { seedGrokVoicePicked } from "../helpers/liveVoiceHome";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -61,9 +62,11 @@ test("a paired browser holds a call: it plays the voice, and its microphone clos
       withMockProvider: true,
       env: { INFINITARY_BROWSER_DOOR_PORT: String(port), INFINITARY_LIVE_VOICE_GROK_URL: url },
     });
-    browser = await chromium.launch({
-      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
-    });
+    browser = await chromium.launch(
+      chromiumLaunchOptions({
+        args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+      }),
+    );
     const tab = await browser.newPage();
     await watchSound(tab);
     await pairTab(launched.page, tab);

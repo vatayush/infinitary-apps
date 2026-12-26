@@ -10,6 +10,7 @@ import WebSocket from "ws";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { cardLibraryUrl } from "../../src/shared/cardPictures";
+import { chromiumLaunchOptions } from "../helpers/browserChromiumTemp";
 import { ADDING_ENGINE, HARBOUR_LIBRARY, keptLibraryName } from "../helpers/cardLibraryFixture";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -140,7 +141,7 @@ test("a browser on this computer pairs with a one-use link, answers a card, and 
     await expect(link).toHaveText(new RegExp(`^${origin}/pair#`));
     const pairing = (await link.textContent()) ?? "";
 
-    browser = await chromium.launch();
+    browser = await chromium.launch(chromiumLaunchOptions({}));
     const tab = await browser.newPage();
     const pageErrors: string[] = [];
     tab.on("pageerror", (error) => pageErrors.push(error.message));

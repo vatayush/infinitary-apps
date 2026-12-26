@@ -3,6 +3,7 @@ import { type Browser, chromium, expect, test } from "@playwright/test";
 import * as m from "@shared/i18n/messages.generated";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
+import { chromiumTempEnv } from "../helpers/browserChromiumTemp";
 import { claimedPort } from "../helpers/claimedPort";
 import { collectorTlsFixture } from "../helpers/collectorTlsFixture";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -101,7 +102,7 @@ test("a browser on another Tailscale device pairs at the built-in device's own a
     });
     browser = await chromium.launch({
       // On Linux Chromium reads the run's dead `all_proxy`; this one name goes past it.
-      env: { ...process.env, NO_PROXY: NAME, no_proxy: NAME },
+      env: { ...chromiumTempEnv(), NO_PROXY: NAME, no_proxy: NAME },
       args: [
         `--host-resolver-rules=MAP ${NAME}:443 127.0.0.1:${devicePort}`,
         `--ignore-certificate-errors-spki-list=${createHash("sha256").update(key).digest("base64")}`,

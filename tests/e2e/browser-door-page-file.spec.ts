@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import { type Browser, chromium, expect, test } from "@playwright/test";
 import type { TaskDetail } from "@shared/tasks";
 import { TAKE_CONTROL_LABEL } from "../../src/shared/taskBrowser";
+import { chromiumLaunchOptions } from "../helpers/browserChromiumTemp";
 import { claimedPort } from "../helpers/claimedPort";
 import { launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
@@ -58,7 +59,7 @@ test("a page held from a paired browser gets the file picked in that browser", a
   let browser: Browser | undefined;
   try {
     if (!mock) throw new Error("no stand-in model");
-    browser = await chromium.launch();
+    browser = await chromium.launch(chromiumLaunchOptions({}));
     const tab = await browser.newPage();
     await pairTab(launched.page, tab);
 
