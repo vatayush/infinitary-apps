@@ -714,6 +714,11 @@
     },
     {
       "from": "devices",
+      "to": "browsers",
+      "why": "reads the browser door's port while it serves other devices, to check a Linux home's firewall there"
+    },
+    {
+      "from": "devices",
       "to": "axi",
       "why": "names the first mate's tools in a pairing refusal"
     },
