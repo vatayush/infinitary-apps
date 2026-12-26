@@ -1,6 +1,6 @@
 import type { NotificationsHere } from "@shared/browserPush";
 import type { BrowserInvite, BrowsersView, BrowserTailscale, BrowserView } from "@shared/browsers";
-import { formatDate } from "@shared/i18n/format";
+import { formatDate, formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { TAILSCALE_CONSOLE_DNS_URL } from "@shared/tailscale";
 import { useEffect, useRef, useState } from "react";
@@ -325,7 +325,7 @@ function NotificationsLine({ browser }: { browser: BrowserView }) {
         : shownAt === undefined
           ? m.devicesBrowserNotifyOn()
           : m.devicesBrowserNotifyShown({
-              when: formatDate(shownAt, { dateStyle: "medium", timeStyle: "short" }),
+              when: formatDateTime(shownAt, { dateStyle: "medium", timeStyle: "short" }),
             })}
     </span>
   );
