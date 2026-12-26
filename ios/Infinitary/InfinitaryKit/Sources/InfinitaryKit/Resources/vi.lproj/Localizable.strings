@@ -6896,6 +6896,8 @@
 "settingsDevicesExpiredLink" = "Liên kết đã hết hạn trước khi máy tính nào kịp dùng.";
 "settingsDevicesExpiredPhone" = "Liên kết đã hết hạn trước khi điện thoại nào kịp dùng.";
 "settingsDevicesExpiredPhoneReady" = "Hãy tạo một liên kết mới khi điện thoại đã sẵn sàng.";
+"settingsDevicesFirewallBoth" = "Tường lửa trên máy tính này có thể chặn các máy tính khác của bạn và trình duyệt trên các thiết bị khác của bạn.";
+"settingsDevicesFirewallBrowsers" = "Tường lửa trên máy tính này có thể chặn trình duyệt trên các thiết bị khác của bạn.";
 "settingsDevicesFirewallHere" = "Tường lửa trên máy tính này có thể chặn các máy tính khác của bạn.";
 "settingsDevicesFirewallNixos" = "Để cho phép chúng vào, hãy thêm dòng này vào cấu hình NixOS của bạn và dựng lại:";
 "settingsDevicesFirewallRunOnce" = "Để cho phép chúng vào, hãy chạy lệnh này một lần trong terminal:";

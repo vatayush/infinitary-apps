@@ -8199,6 +8199,8 @@
     <string name="settingsDevicesExpiredLink">Le lien a expiré avant qu’un ordinateur l’utilise.</string>
     <string name="settingsDevicesExpiredPhone">Le lien a expiré avant qu’un téléphone l’utilise.</string>
     <string name="settingsDevicesExpiredPhoneReady">Créez-en un nouveau quand le téléphone est prêt.</string>
+    <string name="settingsDevicesFirewallBoth">Le pare-feu de cet ordinateur peut bloquer vos autres ordinateurs et les navigateurs de vos autres appareils.</string>
+    <string name="settingsDevicesFirewallBrowsers">Le pare-feu de cet ordinateur peut bloquer les navigateurs de vos autres appareils.</string>
     <string name="settingsDevicesFirewallHere">Le pare-feu de cet ordinateur peut bloquer vos autres ordinateurs.</string>
     <string name="settingsDevicesFirewallNixos">Pour les laisser entrer, ajoutez ceci à votre configuration NixOS et reconstruisez-la :</string>
     <string name="settingsDevicesFirewallRunOnce">Pour les laisser entrer, exécutez ceci une fois dans un terminal :</string>

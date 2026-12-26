@@ -8979,6 +8979,8 @@
     <string name="settingsDevicesExpiredLink">انتهت صلاحية الرابط قبل أن يستخدمه أي حاسوب.</string>
     <string name="settingsDevicesExpiredPhone">انتهت صلاحية الرابط قبل أن يستخدمه أي هاتف.</string>
     <string name="settingsDevicesExpiredPhoneReady">أنشئ واحدًا جديدًا عندما يكون الهاتف جاهزًا.</string>
+    <string name="settingsDevicesFirewallBoth">قد يمنع جدار الحماية على هذا الحاسوب حواسيبك الأخرى والمتصفحات على أجهزتك الأخرى من الوصول.</string>
+    <string name="settingsDevicesFirewallBrowsers">قد يمنع جدار الحماية على هذا الحاسوب المتصفحات على أجهزتك الأخرى من الوصول.</string>
     <string name="settingsDevicesFirewallHere">قد يمنع جدار الحماية على هذا الحاسوب حواسيبك الأخرى من الوصول.</string>
     <string name="settingsDevicesFirewallNixos">للسماح لها بالدخول، أضف هذا إلى إعدادات NixOS لديك وأعد بناءها:</string>
     <string name="settingsDevicesFirewallRunOnce">للسماح لها بالدخول، شغّل هذا مرة واحدة في الطرفية:</string>

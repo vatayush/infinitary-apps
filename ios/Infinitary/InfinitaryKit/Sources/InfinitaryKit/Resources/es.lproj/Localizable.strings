@@ -6896,9 +6896,11 @@
 "settingsDevicesExpiredLink" = "El enlace caducó antes de que alguna computadora lo usara.";
 "settingsDevicesExpiredPhone" = "El enlace caducó antes de que algún teléfono lo usara.";
 "settingsDevicesExpiredPhoneReady" = "Crea uno nuevo cuando el teléfono esté listo.";
+"settingsDevicesFirewallBoth" = "El firewall de esta computadora puede bloquear el acceso de tus otras computadoras y de los navegadores en tus otros dispositivos.";
+"settingsDevicesFirewallBrowsers" = "El firewall de esta computadora puede bloquear el acceso de los navegadores en tus otros dispositivos.";
 "settingsDevicesFirewallHere" = "El firewall de esta computadora puede bloquear el acceso de tus otras computadoras.";
-"settingsDevicesFirewallNixos" = "Para dejarlas entrar, agrega esto a tu configuración de NixOS y recompílala:";
-"settingsDevicesFirewallRunOnce" = "Para dejarlas entrar, ejecuta esto una vez en una terminal:";
+"settingsDevicesFirewallNixos" = "Para permitir el acceso, agrega esto a tu configuración de NixOS y recompílala:";
+"settingsDevicesFirewallRunOnce" = "Para permitir el acceso, ejecuta esto una vez en una terminal:";
 "settingsDevicesFixIt" = "Arreglar";
 "settingsDevicesFixItNamed" = "Volver a preparar el trabajo: %1$@";
 "settingsDevicesHeldLine" = "No ha llegado a esta computadora desde que se unió. macOS deja que Infinitary en %1$@ use tu red local solo cuando alguien allí lo permite. Si agregas %1$@ por su dirección, esta computadora se conecta con tu clave SSH.";

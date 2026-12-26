@@ -7679,6 +7679,8 @@
     <string name="settingsDevicesExpiredLink">链接在任何电脑使用前就已过期。</string>
     <string name="settingsDevicesExpiredPhone">链接在任何手机使用前就已过期。</string>
     <string name="settingsDevicesExpiredPhoneReady">手机准备好后再生成一个新的。</string>
+    <string name="settingsDevicesFirewallBoth">这台电脑上的防火墙可能会把你的其他电脑和其他设备上的浏览器挡在外面。</string>
+    <string name="settingsDevicesFirewallBrowsers">这台电脑上的防火墙可能会把你其他设备上的浏览器挡在外面。</string>
     <string name="settingsDevicesFirewallHere">这台电脑上的防火墙可能会把你的其他电脑挡在外面。</string>
     <string name="settingsDevicesFirewallNixos">要让它们进来，请把这一行加入你的 NixOS 配置并重新构建：</string>
     <string name="settingsDevicesFirewallRunOnce">要让它们进来，请在终端中运行一次：</string>

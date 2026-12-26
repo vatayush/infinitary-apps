@@ -6896,6 +6896,8 @@
 "settingsDevicesExpiredLink" = "Le lien a expiré avant qu’un ordinateur l’utilise.";
 "settingsDevicesExpiredPhone" = "Le lien a expiré avant qu’un téléphone l’utilise.";
 "settingsDevicesExpiredPhoneReady" = "Créez-en un nouveau quand le téléphone est prêt.";
+"settingsDevicesFirewallBoth" = "Le pare-feu de cet ordinateur peut bloquer vos autres ordinateurs et les navigateurs de vos autres appareils.";
+"settingsDevicesFirewallBrowsers" = "Le pare-feu de cet ordinateur peut bloquer les navigateurs de vos autres appareils.";
 "settingsDevicesFirewallHere" = "Le pare-feu de cet ordinateur peut bloquer vos autres ordinateurs.";
 "settingsDevicesFirewallNixos" = "Pour les laisser entrer, ajoutez ceci à votre configuration NixOS et reconstruisez-la :";
 "settingsDevicesFirewallRunOnce" = "Pour les laisser entrer, exécutez ceci une fois dans un terminal :";

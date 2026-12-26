@@ -8459,6 +8459,8 @@
     <string name="settingsDevicesExpiredLink">Срок ссылки истёк раньше, чем ею воспользовался какой-либо компьютер.</string>
     <string name="settingsDevicesExpiredPhone">Срок ссылки истёк раньше, чем ею воспользовался какой-либо телефон.</string>
     <string name="settingsDevicesExpiredPhoneReady">Создайте новую, когда телефон будет готов.</string>
+    <string name="settingsDevicesFirewallBoth">Брандмауэр на этом компьютере может не пропускать другие ваши компьютеры и браузеры на других ваших устройствах.</string>
+    <string name="settingsDevicesFirewallBrowsers">Брандмауэр на этом компьютере может не пропускать браузеры на других ваших устройствах.</string>
     <string name="settingsDevicesFirewallHere">Брандмауэр на этом компьютере может не пропускать другие ваши компьютеры.</string>
     <string name="settingsDevicesFirewallNixos">Чтобы пропустить их, добавьте это в конфигурацию NixOS и пересоберите её:</string>
     <string name="settingsDevicesFirewallRunOnce">Чтобы пропустить их, один раз выполните это в терминале:</string>

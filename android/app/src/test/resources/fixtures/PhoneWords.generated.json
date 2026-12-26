@@ -6290,6 +6290,8 @@
   {"said":{"m":"settingsDevicesExpiredLink"},"words":"The link expired before any computer used it."},
   {"said":{"m":"settingsDevicesExpiredPhone"},"words":"The link expired before any phone used it."},
   {"said":{"m":"settingsDevicesExpiredPhoneReady"},"words":"Make a new one when the phone is ready."},
+  {"said":{"m":"settingsDevicesFirewallBoth"},"words":"The firewall on this computer may keep out your other computers, and browsers on your other devices."},
+  {"said":{"m":"settingsDevicesFirewallBrowsers"},"words":"The firewall on this computer may keep out browsers on your other devices."},
   {"said":{"m":"settingsDevicesFirewallHere"},"words":"The firewall on this computer may keep your other computers out."},
   {"said":{"m":"settingsDevicesFirewallNixos"},"words":"To let them in, add this to your NixOS configuration and rebuild it:"},
   {"said":{"m":"settingsDevicesFirewallRunOnce"},"words":"To let them in, run this once in a terminal:"},

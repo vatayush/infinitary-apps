@@ -7679,6 +7679,8 @@
     <string name="settingsDevicesExpiredLink">どのコンピューターにも使われないまま、リンクの期限が切れました。</string>
     <string name="settingsDevicesExpiredPhone">どのスマートフォンにも使われないまま、リンクの期限が切れました。</string>
     <string name="settingsDevicesExpiredPhoneReady">スマートフォンの準備ができたら、新しく作成してください。</string>
+    <string name="settingsDevicesFirewallBoth">このコンピューターのファイアウォールが、ほかのコンピューターや、ほかのデバイスのブラウザからの接続を拒む可能性があります。</string>
+    <string name="settingsDevicesFirewallBrowsers">このコンピューターのファイアウォールが、ほかのデバイスのブラウザからの接続を拒む可能性があります。</string>
     <string name="settingsDevicesFirewallHere">このコンピューターのファイアウォールが、ほかのコンピューターからの接続を拒む可能性があります。</string>
     <string name="settingsDevicesFirewallNixos">許可するには、これを NixOS の設定に追加して再ビルドしてください:</string>
     <string name="settingsDevicesFirewallRunOnce">許可するには、ターミナルでこれを一度実行してください:</string>

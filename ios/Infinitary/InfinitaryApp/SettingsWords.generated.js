@@ -28141,6 +28141,13 @@ ${events}` : prompt;
     /** This computer's name on the local network, such as `kuns-macbook-pro.local`, when it has one. */
     name: string().min(1).max(253).optional(),
     firewall: deviceFirewallSchema.optional(),
+    /**
+     * On a Linux home whose browser door serves its Tailscale name, its
+     * firewall that may keep browsers on other devices out, with the door's
+     * port (docs/browser-door.md); absent when none is known to, and while the
+     * door serves this computer alone.
+     */
+    browserFirewall: deviceFirewallSchema.optional(),
     /** On a Windows home, its firewall that may keep devices out; absent when none is known to. */
     windowsFirewall: windowsFirewallSchema.optional(),
     /**

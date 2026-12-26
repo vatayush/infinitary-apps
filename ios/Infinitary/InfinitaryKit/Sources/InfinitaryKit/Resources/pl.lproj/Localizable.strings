@@ -6896,6 +6896,8 @@
 "settingsDevicesExpiredLink" = "Link wygasł, zanim użył go jakikolwiek komputer.";
 "settingsDevicesExpiredPhone" = "Link wygasł, zanim użył go jakikolwiek telefon.";
 "settingsDevicesExpiredPhoneReady" = "Utwórz nowy, gdy telefon będzie gotowy.";
+"settingsDevicesFirewallBoth" = "Zapora na tym komputerze może nie wpuszczać twoich innych komputerów i przeglądarek na twoich innych urządzeniach.";
+"settingsDevicesFirewallBrowsers" = "Zapora na tym komputerze może nie wpuszczać przeglądarek na twoich innych urządzeniach.";
 "settingsDevicesFirewallHere" = "Zapora na tym komputerze może nie wpuszczać twoich innych komputerów.";
 "settingsDevicesFirewallNixos" = "Aby je wpuścić, dodaj to do konfiguracji NixOS i przebuduj ją:";
 "settingsDevicesFirewallRunOnce" = "Aby je wpuścić, uruchom to raz w terminalu:";

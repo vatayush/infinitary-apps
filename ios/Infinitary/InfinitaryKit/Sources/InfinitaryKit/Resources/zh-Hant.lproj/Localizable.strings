@@ -6896,6 +6896,8 @@
 "settingsDevicesExpiredLink" = "連結在任何電腦使用前就過期了。";
 "settingsDevicesExpiredPhone" = "連結在任何手機使用前就過期了。";
 "settingsDevicesExpiredPhoneReady" = "等手機準備好後再產生一個新的。";
+"settingsDevicesFirewallBoth" = "這台電腦上的防火牆可能會把你的其他電腦和其他裝置上的瀏覽器擋在外面。";
+"settingsDevicesFirewallBrowsers" = "這台電腦上的防火牆可能會把你其他裝置上的瀏覽器擋在外面。";
 "settingsDevicesFirewallHere" = "這台電腦上的防火牆可能會把你的其他電腦擋在外面。";
 "settingsDevicesFirewallNixos" = "要讓它們進來，請把這一行加入你的 NixOS 設定並重新建置：";
 "settingsDevicesFirewallRunOnce" = "要讓它們進來，請在終端機中執行一次：";

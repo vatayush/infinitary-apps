@@ -1,10 +1,11 @@
 import type { BrowserInvite, BrowsersView, BrowserTailscale } from "@shared/browsers";
+import type { DeviceFirewall } from "@shared/devices";
 import { formatDate } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { TAILSCALE_CONSOLE_DNS_URL } from "@shared/tailscale";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, focusWithRing } from "../design";
-import { useCopied } from "./DevicesLinks";
+import { FirewallLine, useCopied } from "./DevicesLinks";
 import { linkTimeLeft } from "./devicesWords";
 import { PhoneCode } from "./PhoneCode";
 import { rowStep } from "./panelsWords";
@@ -18,8 +19,21 @@ const browsersApi = () => window.infinitary.devices.browsers;
  * at this home's browser door with Remove, and the button's one-use link on
  * this computer and, at the computer's Tailscale name, with its code. A home
  * without the browser door refuses the list, and then nothing is drawn.
+ *
+ * While a link at the Tailscale name is open, its panel holds the line about
+ * the home's firewall at the door's port, and `onLinkElsewhere` says so, so
+ * the tab says it in one place.
  */
-export function BrowsersSection({ fromAView }: { fromAView: boolean }) {
+export function BrowsersSection({
+  fromAView,
+  firewall,
+  onLinkElsewhere,
+}: {
+  fromAView: boolean;
+  /** The home's firewall that may keep browsers on other devices out. */
+  firewall: DeviceFirewall | undefined;
+  onLinkElsewhere: (open: boolean) => void;
+}) {
   const [view, setView] = useState<BrowsersView | null>(null);
   const [invite, setInvite] = useState<BrowserInvite | null>(null);
   const [expired, setExpired] = useState(false);
@@ -70,6 +84,10 @@ export function BrowsersSection({ fromAView }: { fromAView: boolean }) {
       setExpired(true);
     }
   }, [invite, linked, now]);
+
+  const elsewhere = invite?.tailscale !== undefined;
+  // Before the paint, so the line never shows in both places.
+  useLayoutEffect(() => onLinkElsewhere(elsewhere), [elsewhere, onLinkElsewhere]);
 
   // A certificate that came after the link was made: the link at the Tailscale name replaces it.
   // The new link opens before the old one stops: with no browser paired and no link open the home
@@ -214,6 +232,7 @@ export function BrowsersSection({ fromAView }: { fromAView: boolean }) {
                 <>
                   <div className="fm-devices-panel-say">{m.devicesBrowserPanelTailscale()}</div>
                   <PhoneCode link={invite.tailscale} label={m.devicesBrowserCodeLabel()} />
+                  <FirewallLine browsers={firewall} />
                   <BrowserLink link={invite.tailscale} />
                 </>
               ) : (

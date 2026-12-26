@@ -6896,6 +6896,8 @@
 "settingsDevicesExpiredLink" = "انتهت صلاحية الرابط قبل أن يستخدمه أي حاسوب.";
 "settingsDevicesExpiredPhone" = "انتهت صلاحية الرابط قبل أن يستخدمه أي هاتف.";
 "settingsDevicesExpiredPhoneReady" = "أنشئ واحدًا جديدًا عندما يكون الهاتف جاهزًا.";
+"settingsDevicesFirewallBoth" = "قد يمنع جدار الحماية على هذا الحاسوب حواسيبك الأخرى والمتصفحات على أجهزتك الأخرى من الوصول.";
+"settingsDevicesFirewallBrowsers" = "قد يمنع جدار الحماية على هذا الحاسوب المتصفحات على أجهزتك الأخرى من الوصول.";
 "settingsDevicesFirewallHere" = "قد يمنع جدار الحماية على هذا الحاسوب حواسيبك الأخرى من الوصول.";
 "settingsDevicesFirewallNixos" = "للسماح لها بالدخول، أضف هذا إلى إعدادات NixOS لديك وأعد بناءها:";
 "settingsDevicesFirewallRunOnce" = "للسماح لها بالدخول، شغّل هذا مرة واحدة في الطرفية:";

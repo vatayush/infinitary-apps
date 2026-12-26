@@ -42,7 +42,7 @@ export type FirewallRun = (
 ) => Promise<{ ok: boolean; output: string }>;
 
 export type FirewallLook = {
-  /** The connection's port, which a device dials. */
+  /** The connection's port, which a device dials, or the browser door's, which a browser does. */
   port: number;
   /** Reads a file any user may read; null when it is not there or cannot be read. */
   readFile?: (path: string) => string | null;
@@ -346,4 +346,16 @@ export function ownFirewallLook(): (() => Promise<HomeFirewall | null>) | undefi
   if (platform === "linux") return () => firewallKeepsOut({ port: CONNECTION_PORT });
   if (platform === "win32") return () => windowsFirewallKeepsOut(CONNECTION_PORT, process.execPath);
   return undefined;
+}
+
+/**
+ * A Linux computer's own look at its firewall at the browser door's port
+ * (docs/browser-door.md), beside `ownFirewallLook`. None on a Mac, which
+ * asks its person, nor on a Windows PC, whose one line to run
+ * (`windowsFirewallWay`) opens the connection's port alone.
+ */
+export function ownBrowserFirewallLook():
+  | ((port: number) => Promise<DeviceFirewall | null>)
+  | undefined {
+  return hostPlatform() === "linux" ? (port) => firewallKeepsOut({ port }) : undefined;
 }

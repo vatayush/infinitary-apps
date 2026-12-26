@@ -8199,6 +8199,8 @@
     <string name="settingsDevicesExpiredLink">O link expirou antes de algum computador usá-lo.</string>
     <string name="settingsDevicesExpiredPhone">O link expirou antes de algum celular usá-lo.</string>
     <string name="settingsDevicesExpiredPhoneReady">Crie um novo quando o celular estiver pronto.</string>
+    <string name="settingsDevicesFirewallBoth">O firewall deste computador pode barrar seus outros computadores e os navegadores nos seus outros dispositivos.</string>
+    <string name="settingsDevicesFirewallBrowsers">O firewall deste computador pode barrar os navegadores nos seus outros dispositivos.</string>
     <string name="settingsDevicesFirewallHere">O firewall deste computador pode barrar seus outros computadores.</string>
     <string name="settingsDevicesFirewallNixos">Para deixá-los entrar, adicione isto à sua configuração do NixOS e a recompile:</string>
     <string name="settingsDevicesFirewallRunOnce">Para deixá-los entrar, execute isto uma vez em um terminal:</string>

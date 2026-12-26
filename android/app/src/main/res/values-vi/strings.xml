@@ -7679,6 +7679,8 @@
     <string name="settingsDevicesExpiredLink">Liên kết đã hết hạn trước khi máy tính nào kịp dùng.</string>
     <string name="settingsDevicesExpiredPhone">Liên kết đã hết hạn trước khi điện thoại nào kịp dùng.</string>
     <string name="settingsDevicesExpiredPhoneReady">Hãy tạo một liên kết mới khi điện thoại đã sẵn sàng.</string>
+    <string name="settingsDevicesFirewallBoth">Tường lửa trên máy tính này có thể chặn các máy tính khác của bạn và trình duyệt trên các thiết bị khác của bạn.</string>
+    <string name="settingsDevicesFirewallBrowsers">Tường lửa trên máy tính này có thể chặn trình duyệt trên các thiết bị khác của bạn.</string>
     <string name="settingsDevicesFirewallHere">Tường lửa trên máy tính này có thể chặn các máy tính khác của bạn.</string>
     <string name="settingsDevicesFirewallNixos">Để cho phép chúng vào, hãy thêm dòng này vào cấu hình NixOS của bạn và dựng lại:</string>
     <string name="settingsDevicesFirewallRunOnce">Để cho phép chúng vào, hãy chạy lệnh này một lần trong terminal:</string>

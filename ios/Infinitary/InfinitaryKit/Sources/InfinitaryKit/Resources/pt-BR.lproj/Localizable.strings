@@ -6896,6 +6896,8 @@
 "settingsDevicesExpiredLink" = "O link expirou antes de algum computador usá-lo.";
 "settingsDevicesExpiredPhone" = "O link expirou antes de algum celular usá-lo.";
 "settingsDevicesExpiredPhoneReady" = "Crie um novo quando o celular estiver pronto.";
+"settingsDevicesFirewallBoth" = "O firewall deste computador pode barrar seus outros computadores e os navegadores nos seus outros dispositivos.";
+"settingsDevicesFirewallBrowsers" = "O firewall deste computador pode barrar os navegadores nos seus outros dispositivos.";
 "settingsDevicesFirewallHere" = "O firewall deste computador pode barrar seus outros computadores.";
 "settingsDevicesFirewallNixos" = "Para deixá-los entrar, adicione isto à sua configuração do NixOS e a recompile:";
 "settingsDevicesFirewallRunOnce" = "Para deixá-los entrar, execute isto uma vez em um terminal:";

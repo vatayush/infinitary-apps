@@ -446,6 +446,7 @@
         "!src/core/core.freezeWrites.integration.test.ts",
         "!src/core/core.lastRun.integration.test.ts",
         "!src/core/core.lineOwners.integration.test.ts",
+        "!src/core/core.browserDoorFirewall.integration.test.ts",
         "!src/core/core.settingPress.integration.test.ts",
         "!src/core/core.secretsAtStart.integration.test.ts",
         "!src/core/core.connection.test.ts",

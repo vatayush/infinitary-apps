@@ -30662,6 +30662,28 @@
               "port"
             ]
           },
+          "browserFirewall": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "ufw",
+                  "firewalld",
+                  "nixos"
+                ]
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              }
+            },
+            "required": [
+              "name",
+              "port"
+            ]
+          },
           "windowsFirewall": {
             "type": "object",
             "properties": {
@@ -30993,6 +31015,28 @@
               "port"
             ]
           },
+          "browserFirewall": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "ufw",
+                  "firewalld",
+                  "nixos"
+                ]
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              }
+            },
+            "required": [
+              "name",
+              "port"
+            ]
+          },
           "windowsFirewall": {
             "type": "object",
             "properties": {
@@ -31175,6 +31219,28 @@
               "port"
             ]
           },
+          "browserFirewall": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "ufw",
+                  "firewalld",
+                  "nixos"
+                ]
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              }
+            },
+            "required": [
+              "name",
+              "port"
+            ]
+          },
           "windowsFirewall": {
             "type": "object",
             "properties": {
@@ -31336,6 +31402,28 @@
             "maxLength": 253
           },
           "firewall": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "ufw",
+                  "firewalld",
+                  "nixos"
+                ]
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              }
+            },
+            "required": [
+              "name",
+              "port"
+            ]
+          },
+          "browserFirewall": {
             "type": "object",
             "properties": {
               "name": {
@@ -217528,6 +217616,28 @@
             "maxLength": 253
           },
           "firewall": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "ufw",
+                  "firewalld",
+                  "nixos"
+                ]
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              }
+            },
+            "required": [
+              "name",
+              "port"
+            ]
+          },
+          "browserFirewall": {
             "type": "object",
             "properties": {
               "name": {

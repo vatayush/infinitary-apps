@@ -8459,6 +8459,8 @@
     <string name="settingsDevicesExpiredLink">Platnost odkazu vypršela dřív, než ho některý počítač použil.</string>
     <string name="settingsDevicesExpiredPhone">Platnost odkazu vypršela dřív, než ho některý telefon použil.</string>
     <string name="settingsDevicesExpiredPhoneReady">Až bude telefon připravený, vytvořte nový.</string>
+    <string name="settingsDevicesFirewallBoth">Firewall na tomto počítači může blokovat vaše ostatní počítače a prohlížeče na vašich ostatních zařízeních.</string>
+    <string name="settingsDevicesFirewallBrowsers">Firewall na tomto počítači může blokovat prohlížeče na vašich ostatních zařízeních.</string>
     <string name="settingsDevicesFirewallHere">Firewall na tomto počítači může vaše ostatní počítače blokovat.</string>
     <string name="settingsDevicesFirewallNixos">Chcete-li je povolit, přidejte toto do své konfigurace NixOS a znovu ji sestavte:</string>
     <string name="settingsDevicesFirewallRunOnce">Chcete-li je povolit, spusťte jednou v terminálu:</string>

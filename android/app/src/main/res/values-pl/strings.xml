@@ -8459,6 +8459,8 @@
     <string name="settingsDevicesExpiredLink">Link wygasł, zanim użył go jakikolwiek komputer.</string>
     <string name="settingsDevicesExpiredPhone">Link wygasł, zanim użył go jakikolwiek telefon.</string>
     <string name="settingsDevicesExpiredPhoneReady">Utwórz nowy, gdy telefon będzie gotowy.</string>
+    <string name="settingsDevicesFirewallBoth">Zapora na tym komputerze może nie wpuszczać twoich innych komputerów i przeglądarek na twoich innych urządzeniach.</string>
+    <string name="settingsDevicesFirewallBrowsers">Zapora na tym komputerze może nie wpuszczać przeglądarek na twoich innych urządzeniach.</string>
     <string name="settingsDevicesFirewallHere">Zapora na tym komputerze może nie wpuszczać twoich innych komputerów.</string>
     <string name="settingsDevicesFirewallNixos">Aby je wpuścić, dodaj to do konfiguracji NixOS i przebuduj ją:</string>
     <string name="settingsDevicesFirewallRunOnce">Aby je wpuścić, uruchom to raz w terminalu:</string>

@@ -1,6 +1,11 @@
 import type { NetworkInterfaceInfo } from "node:os";
 import { HERE } from "@shared/deviceNames";
-import { type DeviceAddresses, type HomeFirewall, PAIRING_LINK_ALSO_MAX } from "@shared/devices";
+import {
+  type DeviceAddresses,
+  type DeviceFirewall,
+  type HomeFirewall,
+  PAIRING_LINK_ALSO_MAX,
+} from "@shared/devices";
 import { LOOPBACK_ADDRESS, offeredAddresses, privateAddresses } from "../connection/addresses";
 
 /**
@@ -26,6 +31,8 @@ export interface PairingAddressesHost {
   readonly port: number;
   readonly addsByAddress: boolean;
   readonly lookAtFirewall: (() => Promise<HomeFirewall | null>) | null;
+  /** The same look at the browser door's port, on a Linux home. */
+  readonly lookAtBrowserFirewall: ((port: number) => Promise<DeviceFirewall | null>) | null;
   interfaces(): NodeJS.Dict<NetworkInterfaceInfo[]>;
   now(): number;
   /** Runs `run` every `ms` until the answer stops it. */
@@ -34,9 +41,23 @@ export interface PairingAddressesHost {
   changed(): void;
 }
 
+/** The browser door, as the look at the firewall reads it (`HomeBrowserDoor`). */
+export interface BrowserDoorPort {
+  /** The port browsers on other devices dial, or null while the door serves this computer alone. */
+  portElsewhere(): number | null;
+  subscribe(listener: () => void): () => void;
+}
+
 export class PairingAddresses {
-  private firewallSeen: { firewall: HomeFirewall | null; at: number } | null = null;
-  private firewallLooking: Promise<void> | null = null;
+  /** What the last look found, at the connection's port and at `door`, the browser door's then. */
+  private firewallSeen: {
+    firewall: HomeFirewall | null;
+    browserFirewall: DeviceFirewall | null;
+    door: number | null;
+    at: number;
+  } | null = null;
+  private firewallLooking: { door: number | null; done: Promise<void> } | null = null;
+  private browserDoor: BrowserDoorPort | null = null;
   /** This computer's name on the local network, such as `kuns-macbook-pro.local`. */
   private networkName: string | null = null;
   /** Where each computer that keeps a copy would answer should it take over; none until copies are kept. */
@@ -60,6 +81,7 @@ export class PairingAddresses {
   addresses(): DeviceAddresses {
     const addresses = offeredAddresses(this.host.interfaces());
     const firewall = this.firewallSeen?.firewall;
+    const browserFirewall = this.firewallSeen?.browserFirewall;
     const local = addresses.some((entry) => entry.network === "local");
     return {
       addresses,
@@ -72,6 +94,7 @@ export class PairingAddresses {
           ? { windowsFirewall: firewall }
           : { firewall }
         : {}),
+      ...(browserFirewall ? { browserFirewall } : {}),
       ...(this.host.addsByAddress ? {} : { addsByAddress: false as const }),
     };
   }
@@ -100,25 +123,47 @@ export class PairingAddresses {
    * home's firewall"), at most once every ten seconds, and tells pairing's
    * listeners when what it found changed, so Devices follows. Settings ->
    * Devices asks it each time it reads where devices find this computer, and
-   * a new link asks it too. Nothing on a Mac.
+   * a new link asks it too. Nothing on a Mac. What a look found holds only
+   * for the browser door as it was then: a door that has since started or
+   * stopped serving browsers on other devices is looked at again at once.
    */
   checkFirewall(): Promise<void> {
     const look = this.host.lookAtFirewall;
     if (!look) return Promise.resolve();
-    if (this.firewallLooking) return this.firewallLooking;
-    if (this.firewallSeen && this.host.now() - this.firewallSeen.at < FIREWALL_LOOK_MS)
+    const door = this.browserDoor?.portElsewhere() ?? null;
+    const looking = this.firewallLooking;
+    if (looking)
+      return looking.door === door ? looking.done : looking.done.then(() => this.checkFirewall());
+    const seen = this.firewallSeen;
+    if (seen && seen.door === door && this.host.now() - seen.at < FIREWALL_LOOK_MS)
       return Promise.resolve();
-    this.firewallLooking = look()
-      .catch(() => null)
-      .then((firewall) => {
-        const before = JSON.stringify(this.firewallSeen?.firewall ?? null);
-        this.firewallSeen = { firewall, at: this.host.now() };
-        if (JSON.stringify(firewall) !== before) this.host.changed();
+    const lookAtDoor = this.host.lookAtBrowserFirewall;
+    const done = Promise.all([
+      look().catch(() => null),
+      door !== null && lookAtDoor ? lookAtDoor(door).catch(() => null) : null,
+    ])
+      .then(([firewall, browserFirewall]) => {
+        this.firewallSeen = { firewall, browserFirewall, door, at: this.host.now() };
+        const before = JSON.stringify([seen?.firewall ?? null, seen?.browserFirewall ?? null]);
+        if (JSON.stringify([firewall, browserFirewall]) !== before) this.host.changed();
       })
       .finally(() => {
         this.firewallLooking = null;
       });
-    return this.firewallLooking;
+    this.firewallLooking = { door, done };
+    return done;
+  }
+
+  /**
+   * The browser door this home serves, whose port the look at the firewall
+   * reads while browsers on other devices dial it. Pairing follows it, so a
+   * link + A browser makes says what may keep a browser out as it opens.
+   */
+  offerBrowserDoor(door: BrowserDoorPort): void {
+    this.browserDoor = door;
+    door.subscribe(() => {
+      if (door.portElsewhere() !== (this.firewallSeen?.door ?? null)) void this.checkFirewall();
+    });
   }
 
   /** The first private address in use, for a reader that still asks for one. */

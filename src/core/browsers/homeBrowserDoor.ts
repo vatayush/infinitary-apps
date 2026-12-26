@@ -131,6 +131,11 @@ export class HomeBrowserDoor {
     return { addresses: reading.addresses, certificate: this.certificate };
   }
 
+  /** The port browsers on other devices dial: the door's, while it serves this computer's Tailscale name. */
+  portElsewhere(): number | null {
+    return this.options.allows() && this.doorTailscale() ? this.port : null;
+  }
+
   /** The frames the door serves, from the home's own program; a run with no window serves none. */
   attachFrames(frames: BrowserFrameServer): void {
     this.frameServer = frames;

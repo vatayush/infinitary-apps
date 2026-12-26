@@ -6896,6 +6896,8 @@
 "settingsDevicesExpiredLink" = "どのコンピューターにも使われないまま、リンクの期限が切れました。";
 "settingsDevicesExpiredPhone" = "どのスマートフォンにも使われないまま、リンクの期限が切れました。";
 "settingsDevicesExpiredPhoneReady" = "スマートフォンの準備ができたら、新しく作成してください。";
+"settingsDevicesFirewallBoth" = "このコンピューターのファイアウォールが、ほかのコンピューターや、ほかのデバイスのブラウザからの接続を拒む可能性があります。";
+"settingsDevicesFirewallBrowsers" = "このコンピューターのファイアウォールが、ほかのデバイスのブラウザからの接続を拒む可能性があります。";
 "settingsDevicesFirewallHere" = "このコンピューターのファイアウォールが、ほかのコンピューターからの接続を拒む可能性があります。";
 "settingsDevicesFirewallNixos" = "許可するには、これを NixOS の設定に追加して再ビルドしてください:";
 "settingsDevicesFirewallRunOnce" = "許可するには、ターミナルでこれを一度実行してください:";

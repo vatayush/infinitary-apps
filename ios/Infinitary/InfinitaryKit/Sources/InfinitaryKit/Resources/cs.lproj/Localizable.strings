@@ -6896,6 +6896,8 @@
 "settingsDevicesExpiredLink" = "Platnost odkazu vypršela dřív, než ho některý počítač použil.";
 "settingsDevicesExpiredPhone" = "Platnost odkazu vypršela dřív, než ho některý telefon použil.";
 "settingsDevicesExpiredPhoneReady" = "Až bude telefon připravený, vytvořte nový.";
+"settingsDevicesFirewallBoth" = "Firewall na tomto počítači může blokovat vaše ostatní počítače a prohlížeče na vašich ostatních zařízeních.";
+"settingsDevicesFirewallBrowsers" = "Firewall na tomto počítači může blokovat prohlížeče na vašich ostatních zařízeních.";
 "settingsDevicesFirewallHere" = "Firewall na tomto počítači může vaše ostatní počítače blokovat.";
 "settingsDevicesFirewallNixos" = "Chcete-li je povolit, přidejte toto do své konfigurace NixOS a znovu ji sestavte:";
 "settingsDevicesFirewallRunOnce" = "Chcete-li je povolit, spusťte jednou v terminálu:";

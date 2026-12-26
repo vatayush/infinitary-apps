@@ -7161,6 +7161,8 @@ object PhoneMessages {
     fun `settingsDevicesExpiredLink`(): String = PhoneWords.format("settingsDevicesExpiredLink", listOf())
     fun `settingsDevicesExpiredPhone`(): String = PhoneWords.format("settingsDevicesExpiredPhone", listOf())
     fun `settingsDevicesExpiredPhoneReady`(): String = PhoneWords.format("settingsDevicesExpiredPhoneReady", listOf())
+    fun `settingsDevicesFirewallBoth`(): String = PhoneWords.format("settingsDevicesFirewallBoth", listOf())
+    fun `settingsDevicesFirewallBrowsers`(): String = PhoneWords.format("settingsDevicesFirewallBrowsers", listOf())
     fun `settingsDevicesFirewallHere`(): String = PhoneWords.format("settingsDevicesFirewallHere", listOf())
     fun `settingsDevicesFirewallNixos`(): String = PhoneWords.format("settingsDevicesFirewallNixos", listOf())
     fun `settingsDevicesFirewallRunOnce`(): String = PhoneWords.format("settingsDevicesFirewallRunOnce", listOf())
