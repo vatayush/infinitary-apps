@@ -4,6 +4,7 @@ import type { RestartLock } from "@shared/channels/secrets";
 import type { PanelCardHeight, PanelCardWidth, StoreValue } from "@shared/personal/contracts";
 import type { CardView } from "@shared/preferences";
 import { arrivedInBrowser } from "../cards/browserRequest";
+import { phoneLayoutNow } from "../phone/phoneLayout";
 
 /**
  * The window's card stack as a pure model (docs/renderer.md): the entries it
@@ -539,7 +540,12 @@ export const listRests = (
   s: Pick<StackState, "cardView" | "listOpen"> &
     Partial<Pick<StackState, "conversation" | "viewBand">>,
 ): boolean =>
-  s.cardView === "list" && !(s.listOpen ?? false) && !conversationShown(s) && !sideBySide(s);
+  s.cardView === "list" &&
+  !(s.listOpen ?? false) &&
+  !conversationShown(s) &&
+  !sideBySide(s) &&
+  // The phone layout has no list: its pager opens the titles (docs/browser-door.md, "On a phone's screen").
+  !phoneLayoutNow();
 
 /** First card, skipping held entries; only those left falls back to the first. */
 function firstCardIndex(shown: StackEntry[]): number {

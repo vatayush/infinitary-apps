@@ -126,6 +126,9 @@ Trình duyệt giữ một khóa không bao giờ rời khỏi nó, nên không 
 Sau đó nhấn **Lấy chứng chỉ**.
 Chứng chỉ của Tailscale đưa tên máy tính đó vào nhật ký chứng chỉ công khai, mà ai cũng đọc được.
 
+Trên điện thoại, hoặc trong bất kỳ cửa sổ trình duyệt nào hẹp hơn 960 pixel, bạn thấy các màn hình của Infinitary trên iPhone: **Trang chủ**, **Tác vụ**, **Hoạt động** và **Bảng**, với Cài đặt ở trên cùng.
+Vuốt một thẻ để xem thẻ tiếp theo.
+
 Trình duyệt không có đọc chính tả, phím hiện thẻ phía trên ứng dụng khác hay bản cập nhật riêng.
 
 Để cắt một trình duyệt, nhấn **Gỡ bỏ** trên hàng của nó; mọi thẻ mục nó đang mở dừng ngay lập tức.

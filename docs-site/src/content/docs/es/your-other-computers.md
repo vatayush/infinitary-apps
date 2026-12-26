@@ -126,6 +126,9 @@ Para abrirlo desde otro dispositivo, ejecuta la app de Tailscale en la computado
 Luego presiona **Obtener el certificado**.
 El certificado de Tailscale pone el nombre de esa computadora en registros públicos de certificados, que cualquiera puede leer.
 
+En un teléfono, o en cualquier ventana de navegador de menos de 960 píxeles de ancho, ves las pantallas de Infinitary en el iPhone: **Inicio**, **Tareas**, **Actividad** y **Paneles**, con Configuración arriba.
+Desliza una tarjeta para ver la siguiente.
+
 Un navegador no tiene dictado, tecla que muestre tarjetas sobre otras apps ni actualizaciones propias.
 
 Para desconectar un navegador, presiona **Quitar** en su fila; cualquier pestaña que tenga abierta se detiene de inmediato.

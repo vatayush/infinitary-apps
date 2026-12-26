@@ -126,6 +126,9 @@ To open it from another device, run the Tailscale app on the computer where your
 Then press **Get the certificate**.
 Tailscale's certificate puts that computer's name in public certificate logs, which anyone can read.
 
+On a phone, or in any browser window narrower than 960 pixels, you get the screens of Infinitary on iPhone: **Home**, **Tasks**, **Activity** and **Panels**, with Settings at the top.
+Swipe a card to see the next one.
+
 A browser has no dictation, card overlay key or updates of its own.
 
 To cut a browser off, press **Remove** on its row; any tab it has open stops at once.

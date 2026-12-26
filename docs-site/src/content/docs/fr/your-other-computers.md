@@ -126,6 +126,9 @@ Pour l’ouvrir depuis un autre appareil, lancez l’app Tailscale sur l’ordin
 Appuyez ensuite sur **Obtenir le certificat**.
 Le certificat de Tailscale inscrit le nom de cet ordinateur dans des journaux publics de certificats, que tout le monde peut lire.
 
+Sur un téléphone, ou dans toute fenêtre de navigateur de moins de 960 pixels de large, vous retrouvez les écrans d’Infinitary sur iPhone : **Accueil**, **Tâches**, **Activité** et **Panneaux**, avec Réglages en haut.
+Balayez une carte pour voir la suivante.
+
 Un navigateur n’a ni dictée, ni raccourci qui affiche les cartes par-dessus les autres apps, ni mises à jour propres.
 
 Pour couper un navigateur, appuyez sur **Retirer** sur sa ligne ; tout onglet qu’il a ouvert s’arrête aussitôt.

@@ -41,6 +41,13 @@ The captain chose complete keyboard access with conventional controls and custom
 | A panel's commands: told to the window, run and refused | `src/renderer/src/plugins/panelCommands.ts` (`startPanelCommands`, `runPanelCommand`, `panelCommandRefusal`), the `inf:keyboard:panels` request; their keys in `src/shared/keyboard.ts` (`PanelCommand`, `panelCommandFor`) and `src/shared/keymap.ts` (`resolveBindings`) |
 | A DOM keydown as a press | `src/renderer/src/design/core/composing.ts` (`keyPress`) |
 
+## On a phone's screen
+
+A paired browser narrower than the desktop layout draws the phone's screens (`docs/browser-door.md`, "On a phone's screen"), which a keyboard beside a tablet or phone reaches whole.
+The tab strip is one Tab stop, and the arrows, mirrored right to left, Home and End move along it.
+Settings and Filter are sheets that hold Tab; Escape goes back a page, then closes the sheet, and focus returns to the control that opened it.
+`phoneCommand` (`src/renderer/src/phone/phoneCommands.ts`) names the window commands that work there; the rest are for parts these screens leave out.
+
 ## A new feature
 
 Every feature works from the keyboard.

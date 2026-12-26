@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "phone-browser-layout",
+      "kind": "feature",
+      "title": "Your first mate in a phone's browser",
+      "body": "A browser you pair in Settings -> Devices now shows the iPhone app's screens on a phone, or in any window narrower than 960 pixels: Home, Tasks, Activity and Panels in one bar, with Settings and Filter beside it. Swipe a card to see the next one. A wider window keeps the desktop layout.",
+      "area": "devices",
+      "picture": {
+        "dark": "phone-browser-layout-dark.webp",
+        "light": "phone-browser-layout-light.webp",
+        "alt": "The first mate in a phone's browser: Settings and the tab bar at the top, and the top of one card under them, filling the phone's width"
+      },
+      "docsSite": ["your-other-computers"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

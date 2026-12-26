@@ -126,6 +126,9 @@ Para abrir de outro dispositivo, rode o app do Tailscale no computador onde seu 
 Depois pressione **Obter o certificado**.
 O certificado do Tailscale coloca o nome desse computador em registros públicos de certificados, que qualquer pessoa pode ler.
 
+Em um celular, ou em qualquer janela de navegador com menos de 960 pixels de largura, você vê as telas do Infinitary no iPhone: **Início**, **Tarefas**, **Atividade** e **Painéis**, com Ajustes no topo.
+Deslize um cartão para ver o próximo.
+
 Um navegador não tem ditado, tecla que mostra cartões sobre outros apps nem atualizações próprias.
 
 Para desligar um navegador, pressione **Remover** na linha dele; qualquer aba que ele tenha aberta para na hora.

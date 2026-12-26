@@ -60,7 +60,15 @@ function browserName(platform: string): string {
         : /Safari\//.test(said)
           ? "Safari"
           : "Browser";
-  const system = platform === "win32" ? "Windows" : platform === "darwin" ? "Mac" : "Linux";
+  const system = /iPhone/.test(said)
+    ? "iPhone"
+    : /Android/.test(said)
+      ? "Android"
+      : platform === "win32"
+        ? "Windows"
+        : platform === "darwin"
+          ? "Mac"
+          : "Linux";
   return m.devicesBrowserNameOn({ browser, system });
 }
 
