@@ -1,3 +1,4 @@
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { type KeyboardEvent, useLayoutEffect, useRef } from "react";
 import { projectFocus, useProjectFocus } from "../app/projectFocus";
@@ -215,7 +216,7 @@ function FocusRow() {
 /** "2 waiting on you · 1 working", in the pills' own words. */
 export const projectCounts = (counts: { waiting: number; working: number; idle: number }) =>
   m.phoneFilterCounts({
-    waiting: String(counts.waiting),
-    working: String(counts.working),
-    idle: String(counts.idle),
+    waiting: formatNumber(counts.waiting),
+    working: formatNumber(counts.working),
+    idle: formatNumber(counts.idle),
   });

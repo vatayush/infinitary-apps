@@ -21,7 +21,14 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function usePhoneLayout(): boolean {
-  return useSyncExternalStore(subscribe, phoneLayoutNow);
+  return useSyncExternalStore(subscribe, phoneLayoutNow, () => false);
+}
+
+/** Tells `listener` the layout now, and again each time the page crosses the width. */
+export function followPhoneLayout(listener: (phone: boolean) => void): () => void {
+  const tell = () => listener(phoneLayoutNow());
+  tell();
+  return subscribe(tell);
 }
 
 /** The reading column every phone page shares with the card and the message box, px (design skill PhoneView). */

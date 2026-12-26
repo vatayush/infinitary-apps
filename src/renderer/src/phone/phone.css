@@ -18,8 +18,10 @@ html[data-phone] body {
 .phone-shell {
   position: fixed;
   top: var(--phone-offset, 0px);
-  left: env(safe-area-inset-left);
-  right: env(safe-area-inset-right);
+  left: env(
+    safe-area-inset-left
+  ); /* physical: the phone's own cutout, whichever way its words read */
+  right: env(safe-area-inset-right); /* physical: as the left */
   height: var(--phone-height, 100dvh);
   color: var(--fg-1);
   -webkit-tap-highlight-color: transparent;

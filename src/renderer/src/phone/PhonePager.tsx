@@ -1,3 +1,4 @@
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { useSyncExternalStore } from "react";
 import { cardStage, cardStageUnreadSnapshot, subscribeCardStage } from "../app/cardStage";
@@ -42,8 +43,8 @@ export function PhonePager() {
       </button>
       <RowMenu
         label={m.phoneCardsPagerPosition({
-          position: String(index + 1),
-          total: String(shown.length),
+          position: formatNumber(index + 1),
+          total: formatNumber(shown.length),
         })}
         word={`${index + 1}/${shown.length}`}
         items={shown.map((entry, at) => ({

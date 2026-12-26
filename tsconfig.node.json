@@ -188,9 +188,6 @@
     // The stack the views draw, which the card places' bounded check compares
     // each place against (tests/card-places.bounded.test.ts).
     "src/renderer/src/app/stack.ts",
-    // Whether the page is a phone's browser, which the stack asks before it rests a list.
-    "src/renderer/src/phone/phoneLayout.ts",
-    "src/renderer/src/design/core/desktop.ts",
     "src/renderer/src/cards/browserRequest.ts"
   ],
   // Extension code, not app code. The e2e fixtures are renderer-shaped
