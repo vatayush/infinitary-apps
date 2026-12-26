@@ -100,9 +100,9 @@ test("a browser on another Tailscale device pairs at the built-in device's own a
       format: "der",
     });
     browser = await chromium.launch({
+      // On Linux Chromium reads the run's dead `all_proxy`; this one name goes past it.
+      env: { ...process.env, NO_PROXY: NAME, no_proxy: NAME },
       args: [
-        // A runner's dead proxy, which keeps a journey off the internet, would take the name first.
-        "--no-proxy-server",
         `--host-resolver-rules=MAP ${NAME}:443 127.0.0.1:${devicePort}`,
         `--ignore-certificate-errors-spki-list=${createHash("sha256").update(key).digest("base64")}`,
       ],
