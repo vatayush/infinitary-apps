@@ -117,10 +117,13 @@ describe("the push record", () => {
     const { pairing, records } = started(join(scratchDir("browser-push-keep-"), "browsers"));
     const browser = paired(pairing);
     await records.publicKey();
+    expect(await records.set(browser, subscription())).toEqual({ kept: true });
     expect(await records.set(browser, subscription("https://192.168.1.20/push"))).toEqual({
       kept: false,
       why: "service",
     });
+    // The browser dropped the address it had for this one, so its row says off.
+    expect(records.notificationsOf(browser)).toEqual({ on: false });
     const ended = subscription();
     await records.set(browser, ended);
     records.forget(browser, ended.endpoint);

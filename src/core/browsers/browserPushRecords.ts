@@ -134,12 +134,14 @@ export class BrowserPushRecords {
   ): Promise<BrowserPushAnswer> {
     await this.loaded;
     const before = this.browsers.get(browserId);
-    if (!subscription || !this.options.pairing.holds(browserId)) {
+    // Refused or handed none, the browser no longer holds the one kept before.
+    const refused = (why: "off" | "service"): BrowserPushAnswer => {
       if (this.browsers.delete(browserId)) this.saved();
-      return { kept: false, why: "off" };
-    }
+      return { kept: false, why };
+    };
+    if (!subscription || !this.options.pairing.holds(browserId)) return refused("off");
     const known = pushServiceOf(subscription.endpoint, this.options.standIn);
-    if (!known || !sealsFor(subscription)) return { kept: false, why: "service" };
+    if (!known || !sealsFor(subscription)) return refused("service");
     if (!this.keys || this.gone.get(browserId) === subscription.endpoint)
       return { kept: false, why: "gone" };
     const same =
