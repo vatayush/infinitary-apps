@@ -125,7 +125,10 @@ async function opened() {
     '<!doctype html><html><head><script type="module" src="./assets/index-Bx1.js"></script></head><body></body></html>',
   );
   const pairing = new BrowserPairing({ dir: join(root, "browsers") });
-  closing.push(() => pairing.close());
+  closing.push(async () => {
+    await pairing.saved();
+    pairing.close();
+  });
   const port = await claimedPort();
   const { key, cert } = createKeyIdentity(NAME);
 
@@ -319,7 +322,9 @@ describe("the browser door through the built-in Tailscale device, every case up 
     for (const host of HOSTS)
       for (const origin of ORIGIN_CASES)
         for (const code of CODES) {
-          const pairs = host === "own" && origin === "own" && code === "open";
+          // Both of the door's names are its own on every way in (docs/browser-door.md, "Who gets
+          // in"): a pairing needs one of them as the Host, that Host's own Origin and an open code.
+          const pairs = host !== "foreign" && origin === host && code === "open";
           const statuses: number[] = [];
           for (const way of [direct, ...through]) {
             const otherWay = way === direct ? (through[0] as Way) : direct;
@@ -357,7 +362,7 @@ describe("the browser door through the built-in Tailscale device, every case up 
           }
           expect(new Set(statuses).size, `${host} ${origin} ${code}`).toBe(1);
         }
-    // Once on each way in: directly, and through the device for each caller.
-    expect(paired).toBe(4);
+    // Each of the door's two names, on each way in: directly, and through the device for each caller.
+    expect(paired).toBe(2 * 4);
   }, 60_000);
 });
