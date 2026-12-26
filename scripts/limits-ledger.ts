@@ -859,6 +859,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/notifications.ts": {
     NOTICE_BODY_LIMIT: outside("cut at a whole word with an ellipsis; the whole card stays in the app"),
   },
+  "src/core/browsers/webPush.ts": {
+    // RFC 8030, section 7.2: a push service need not take a body over 4,096 bytes.
+    PUSH_PLAIN_LIMIT: outside(
+      "the sender cuts the notification's body until it fits; the whole card opens on a press",
+    ),
+  },
   "src/core/phonePush.ts": {
     APPLE_PAYLOAD_LIMIT: outside(
       "a withdrawal names the pushes that fit, still-to-go ones first and the rest in the next; when Infinitary opens, the phone removes notifications for cards no longer on the stage or already seen; the widget's facts keep their counts and name the rows that fit, and the app's own record names the rest once it opens",

@@ -25,9 +25,8 @@ const POST_TIMEOUT_MS = 10_000;
 const STATEMENT_MS = 12 * 3_600_000;
 const STATEMENT_REUSE_MS = 6 * 3_600_000;
 
-/** How long a service that asked for a pause gets when it names no time, and the longest one honored. */
+/** How long a service that asked for a pause gets when it names no time. */
 const PAUSE_MS = 60_000;
-const PAUSE_MAX_MS = 15 * 60_000;
 
 /** The answers that ask for a later try; Edge's service says 406 for one that sends too much. */
 const LATER: ReadonlySet<number> = new Set([406, 429, 500, 502, 503, 504]);
@@ -194,11 +193,11 @@ export class BrowserPushes {
   }
 }
 
-/** The pause a service asked for, in seconds or as a date, within bounds. */
+/** The pause a service asked for, in seconds or as a date, and never longer than a card is kept for a browser. */
 function pauseOf(retryAfter: string | null, now: number): number {
   const seconds = Number(retryAfter ?? Number.NaN);
   const asked = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(retryAfter ?? "") - now;
-  return Number.isFinite(asked) && asked > 0 ? Math.min(asked, PAUSE_MAX_MS) : PAUSE_MS;
+  return Number.isFinite(asked) && asked > 0 ? Math.min(asked, TTL_SECONDS * 1000) : PAUSE_MS;
 }
 
 /** A notice as the browser reads it, its body cut further where its characters take more room. */

@@ -94,17 +94,17 @@ describe("a card sent to a paired browser", () => {
   it("goes once more after the pause its service asked for, unless the card was seen meanwhile", async () => {
     const { service, pushes, later, world } = await sending();
     try {
-      service.answer(429, { "retry-after": "120" });
+      service.answer(429, { "retry-after": "3600" });
       pushes.send(NOTICE);
       await pushes.settled();
-      expect(later.map((each) => each.ms)).toEqual([120_000]);
+      expect(later.map((each) => each.ms)).toEqual([3_600_000]);
       // Inside the pause nothing reaches the service; the card waits its turn.
       pushes.send({ ...NOTICE, cardId: "tide-table" });
       expect(service.posts).toHaveLength(1);
       expect(later).toHaveLength(2);
 
       service.answer(201);
-      world.now += 120_000;
+      world.now += 3_600_000;
       for (const { run } of later.splice(0)) run();
       await pushes.settled();
       // The second card left the stage before its turn, so only the first goes.
