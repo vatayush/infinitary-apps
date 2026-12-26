@@ -66,10 +66,13 @@ export function sealWebPush(
   const input = expand(
     sender.computeSecret(browserKey),
     Buffer.from(to.auth, "base64url"),
+    // i18n-exempt: RFC 8291's own label
     Buffer.concat([Buffer.from("WebPush: info\0"), browserKey, senderKey]),
     32,
   );
+  // i18n-exempt: RFC 8188's own label
   const key = expand(input, salt, Buffer.from("Content-Encoding: aes128gcm\0"), 16);
+  // i18n-exempt: RFC 8188's own label
   const nonce = expand(input, salt, Buffer.from("Content-Encoding: nonce\0"), 12);
   const cipher = createCipheriv("aes-128-gcm", key, nonce);
   // 2 marks the last record, and with it the whole message.
@@ -129,6 +132,7 @@ export function vapidAuthorization(
   };
   const said = `${part({ typ: "JWT", alg: "ES256" })}.${part(claims)}`;
   const signature = sign("sha256", Buffer.from(said), { key, dsaEncoding: "ieee-p1363" });
+  // i18n-exempt: RFC 8292's own header
   return `vapid t=${said}.${signature.toString("base64url")}, k=${keys.publicKey}`;
 }
 

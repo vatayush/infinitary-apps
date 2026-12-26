@@ -75289,6 +75289,287 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Your organization's policy allows no browser to open your first mate.`;
   }
+  function devicesBrowserNotifyBlocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحظر هذا المتصفح الإشعارات من هذه الصفحة. اسمح بها في إعدادات المتصفح لهذه الصفحة.`;
+      case "cs":
+        return `Tento prohlížeč blokuje oznámení z této stránky. Povolte je v nastavení prohlížeče pro tuto stránku.`;
+      case "de":
+        return `Dieser Browser blockiert Benachrichtigungen dieser Seite. Erlaube sie in den Einstellungen des Browsers für diese Seite.`;
+      case "es":
+        return `Este navegador bloquea las notificaciones de esta página. Permítelas en la configuración del navegador para esta página.`;
+      case "fr":
+        return `Ce navigateur bloque les notifications de cette page. Autorisez-les dans les réglages du navigateur pour cette page.`;
+      case "ja":
+        return `このブラウザはこのページの通知をブロックしています。ブラウザの設定で、このページの通知を許可してください。`;
+      case "ko":
+        return `이 브라우저가 이 페이지의 알림을 차단하고 있어요. 브라우저 설정에서 이 페이지의 알림을 허용하세요.`;
+      case "pl":
+        return `Ta przeglądarka blokuje powiadomienia z tej strony. Zezwól na nie w ustawieniach przeglądarki dla tej strony.`;
+      case "pt-BR":
+        return `Este navegador bloqueia as notificações desta página. Permita-as nos ajustes do navegador para esta página.`;
+      case "ru":
+        return `Этот браузер блокирует уведомления с этой страницы. Разрешите их в настройках браузера для этой страницы.`;
+      case "vi":
+        return `Trình duyệt này chặn thông báo từ trang này. Hãy cho phép thông báo trong cài đặt của trình duyệt dành cho trang này.`;
+      case "zh-Hans":
+        return `此浏览器拦截了本页面的通知。请在浏览器设置中允许本页面发送通知。`;
+      case "zh-Hant":
+        return `這個瀏覽器封鎖了本頁面的通知。請在瀏覽器設定中允許本頁面傳送通知。`;
+      case "en-XA":
+        return `[Ţĥîš ƀŕöŵšéŕ ƀļöçķš ñöţîƒîçáţîöñš ƒŕöɱ ţĥîš þáĝé. Åļļöŵ ţĥéɱ îñ ţĥé ƀŕöŵšéŕ'š šéţţîñĝš ƒöŕ ţĥîš þáĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This browser blocks notifications from this page. Allow them in the browser's settings for this page.‬`;
+    }
+    return `This browser blocks notifications from this page. Allow them in the browser's settings for this page.`;
+  }
+  function devicesBrowserNotifyFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تستجب خدمة الإشعارات في هذا المتصفح، لذلك لا يمكن للبطاقات إشعارك هنا بعد.`;
+      case "cs":
+        return `Služba push tohoto prohlížeče neodpověděla, takže vás tu karty zatím nemohou upozornit.`;
+      case "de":
+        return `Der Push-Dienst dieses Browsers hat nicht geantwortet, deshalb können Karten dich hier noch nicht benachrichtigen.`;
+      case "es":
+        return `El servicio push de este navegador no respondió, así que las tarjetas todavía no pueden avisarte aquí.`;
+      case "fr":
+        return `Le service push de ce navigateur n’a pas répondu, les cartes ne peuvent donc pas encore vous avertir ici.`;
+      case "ja":
+        return `このブラウザのプッシュサービスが応答しなかったため、ここではまだカードの通知を受け取れません。`;
+      case "ko":
+        return `이 브라우저의 푸시 서비스가 응답하지 않아 아직 여기에서 카드 알림을 받을 수 없어요.`;
+      case "pl":
+        return `Usługa push tej przeglądarki nie odpowiedziała, więc karty nie mogą cię jeszcze tutaj powiadamiać.`;
+      case "pt-BR":
+        return `O serviço de push deste navegador não respondeu, então os cartões ainda não podem avisar você aqui.`;
+      case "ru":
+        return `Служба push-уведомлений этого браузера не ответила, поэтому карточки пока не могут уведомлять вас здесь.`;
+      case "vi":
+        return `Dịch vụ đẩy của trình duyệt này không trả lời, nên thẻ chưa thể thông báo cho bạn ở đây.`;
+      case "zh-Hans":
+        return `此浏览器的推送服务没有响应，所以卡片暂时无法在这里通知你。`;
+      case "zh-Hant":
+        return `這個瀏覽器的推播服務沒有回應，所以卡片暫時無法在這裡通知你。`;
+      case "en-XA":
+        return `[Ţĥîš ƀŕöŵšéŕ'š þûšĥ šéŕṽîçé ðîð ñöţ áñšŵéŕ, šö çáŕðš çáññöţ ñöţîƒý ýöû ĥéŕé ýéţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This browser's push service did not answer, so cards cannot notify you here yet.‬`;
+    }
+    return `This browser's push service did not answer, so cards cannot notify you here yet.`;
+  }
+  function devicesBrowserNotifyHomeScreen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على iPhone أو iPad، تحتاج الإشعارات إلى وجود هذه الصفحة على الشاشة الرئيسية. في Safari، اضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية، وأقرن الصفحة هناك برابط جديد.`;
+      case "cs":
+        return `Na iPhonu nebo iPadu potřebují oznámení tuto stránku na ploše. V Safari klepněte na Sdílet, pak na Přidat na plochu a stránku tam spárujte novým odkazem.`;
+      case "de":
+        return `Auf einem iPhone oder iPad muss diese Seite für Benachrichtigungen auf dem Home-Bildschirm liegen. Tippe in Safari auf „Teilen“, dann auf „Zum Home-Bildschirm“, und kopple die Seite dort mit einem neuen Link.`;
+      case "es":
+        return `En un iPhone o iPad, las notificaciones necesitan esta página en la pantalla de inicio. En Safari, toca Compartir, luego Agregar a inicio, y vincula la página ahí con un enlace nuevo.`;
+      case "fr":
+        return `Sur un iPhone ou un iPad, les notifications exigent cette page sur l’écran d’accueil. Dans Safari, touchez Partager, puis Sur l’écran d’accueil, et associez-y la page avec un nouveau lien.`;
+      case "ja":
+        return `iPhoneやiPadで通知を受け取るには、このページをホーム画面に追加する必要があります。Safariで「共有」、「ホーム画面に追加」の順にタップし、そこで新しいリンクを使ってペアリングしてください。`;
+      case "ko":
+        return `iPhone이나 iPad에서 알림을 받으려면 이 페이지가 홈 화면에 있어야 해요. Safari에서 공유를 누르고 홈 화면에 추가를 누른 다음, 거기에서 새 링크로 페어링하세요.`;
+      case "pl":
+        return `Na iPhonie lub iPadzie powiadomienia wymagają tej strony na ekranie początkowym. W Safari stuknij „Udostępnij”, potem „Do ekranu początkowego” i sparuj tam stronę nowym linkiem.`;
+      case "pt-BR":
+        return `Em um iPhone ou iPad, as notificações precisam desta página na Tela de Início. No Safari, toque em Compartilhar, depois em Adicionar à Tela de Início, e pareie a página ali com um link novo.`;
+      case "ru":
+        return `На iPhone или iPad для уведомлений нужна эта страница на экране «Домой». В Safari нажмите «Поделиться», затем «На экран „Домой“» и выполните там сопряжение по новой ссылке.`;
+      case "vi":
+        return `Trên iPhone hoặc iPad, cần có trang này trên Màn hình chính để nhận thông báo. Trong Safari, chạm Chia sẻ, rồi Thêm vào MH chính, và ghép nối trang ở đó bằng một liên kết mới.`;
+      case "zh-Hans":
+        return `在 iPhone 或 iPad 上，需要先把本页面添加到主屏幕才能收到通知。在 Safari 中轻点“共享”，再轻点“添加到主屏幕”，然后在那里用新链接配对。`;
+      case "zh-Hant":
+        return `在 iPhone 或 iPad 上，需要先把本頁面加入主畫面才能收到通知。在 Safari 中點一下「分享」，再點一下「加入主畫面」，然後在那裡用新連結配對。`;
+      case "en-XA":
+        return `[Öñ áñ îÞĥöñé öŕ îÞáð, ñöţîƒîçáţîöñš ñééð ţĥîš þáĝé öñ ţĥé Ĥöɱé Šçŕééñ. Îñ Šáƒáŕî, ţáþ Šĥáŕé, ţĥéñ Åðð ţö Ĥöɱé Šçŕééñ, áñð þáîŕ ţĥé þáĝé ţĥéŕé ŵîţĥ á ñéŵ ļîñķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On an iPhone or iPad, notifications need this page on the Home Screen. In Safari, tap Share, then Add to Home Screen, and pair the page there with a new link.‬`;
+    }
+    return `On an iPhone or iPad, notifications need this page on the Home Screen. In Safari, tap Share, then Add to Home Screen, and pair the page there with a new link.`;
+  }
+  function devicesBrowserNotifyOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإشعارات متوقفة`;
+      case "cs":
+        return `Oznámení vypnutá`;
+      case "de":
+        return `Benachrichtigungen aus`;
+      case "es":
+        return `Notificaciones desactivadas`;
+      case "fr":
+        return `Notifications désactivées`;
+      case "ja":
+        return `通知オフ`;
+      case "ko":
+        return `알림 꺼짐`;
+      case "pl":
+        return `Powiadomienia wyłączone`;
+      case "pt-BR":
+        return `Notificações desativadas`;
+      case "ru":
+        return `Уведомления выключены`;
+      case "vi":
+        return `Thông báo đang tắt`;
+      case "zh-Hans":
+        return `通知已关闭`;
+      case "zh-Hant":
+        return `通知已關閉`;
+      case "en-XA":
+        return `[Ñöţîƒîçáţîöñš öƒƒ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Notifications off‬`;
+    }
+    return `Notifications off`;
+  }
+  function devicesBrowserNotifyOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإشعارات مفعّلة، ولم يظهر أي منها بعد`;
+      case "cs":
+        return `Oznámení zapnutá, zatím se žádné nezobrazilo`;
+      case "de":
+        return `Benachrichtigungen an, noch keine angezeigt`;
+      case "es":
+        return `Notificaciones activadas, ninguna mostrada todavía`;
+      case "fr":
+        return `Notifications activées, aucune affichée pour l’instant`;
+      case "ja":
+        return `通知オン、まだ表示なし`;
+      case "ko":
+        return `알림 켜짐, 아직 표시된 알림 없음`;
+      case "pl":
+        return `Powiadomienia włączone, żadnego jeszcze nie pokazano`;
+      case "pt-BR":
+        return `Notificações ativadas, nenhuma exibida ainda`;
+      case "ru":
+        return `Уведомления включены, ещё ни одно не показано`;
+      case "vi":
+        return `Thông báo đang bật, chưa hiển thị thông báo nào`;
+      case "zh-Hans":
+        return `通知已开启，尚未显示过通知`;
+      case "zh-Hant":
+        return `通知已開啟，尚未顯示過通知`;
+      case "en-XA":
+        return `[Ñöţîƒîçáţîöñš öñ, ñöñé šĥöŵñ ýéţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Notifications on, none shown yet‬`;
+    }
+    return `Notifications on, none shown yet`;
+  }
+  function devicesBrowserNotifySay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لهذا المتصفح إشعارك بالبطاقات والردود الجديدة، حتى عندما تكون هذه الصفحة مغلقة.`;
+      case "cs":
+        return `Tento prohlížeč vás může upozornit na nové karty a odpovědi, i když je tato stránka zavřená.`;
+      case "de":
+        return `Dieser Browser kann dich über neue Karten und Antworten benachrichtigen, auch wenn diese Seite geschlossen ist.`;
+      case "es":
+        return `Este navegador puede avisarte de tarjetas y respuestas nuevas, incluso con esta página cerrada.`;
+      case "fr":
+        return `Ce navigateur peut vous avertir des nouvelles cartes et réponses, même quand cette page est fermée.`;
+      case "ja":
+        return `このページを閉じていても、新しいカードと返信をこのブラウザで通知できます。`;
+      case "ko":
+        return `이 페이지를 닫아도 이 브라우저가 새 카드와 답장을 알려 줄 수 있어요.`;
+      case "pl":
+        return `Ta przeglądarka może powiadamiać cię o nowych kartach i odpowiedziach, nawet gdy ta strona jest zamknięta.`;
+      case "pt-BR":
+        return `Este navegador pode avisar você de cartões e respostas novos, mesmo com esta página fechada.`;
+      case "ru":
+        return `Этот браузер может уведомлять вас о новых карточках и ответах, даже когда эта страница закрыта.`;
+      case "vi":
+        return `Trình duyệt này có thể thông báo cho bạn về thẻ và câu trả lời mới, ngay cả khi trang này đã đóng.`;
+      case "zh-Hans":
+        return `即使关闭本页面，此浏览器也可以通知你有新的卡片和回复。`;
+      case "zh-Hant":
+        return `即使關閉本頁面，這個瀏覽器也能通知你有新的卡片和回覆。`;
+      case "en-XA":
+        return `[Ţĥîš ƀŕöŵšéŕ çáñ ñöţîƒý ýöû öƒ ñéŵ çáŕðš áñð áñšŵéŕš, éṽéñ ŵĥîļé ţĥîš þáĝé îš çļöšéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This browser can notify you of new cards and answers, even while this page is closed.‬`;
+    }
+    return `This browser can notify you of new cards and answers, even while this page is closed.`;
+  }
+  function devicesBrowserNotifyShown(input) {
+    const when = input.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإشعارات مفعّلة، آخر ظهور: ${when}`;
+      case "cs":
+        return `Oznámení zapnutá, poslední zobrazené: ${when}`;
+      case "de":
+        return `Benachrichtigungen an, zuletzt angezeigt: ${when}`;
+      case "es":
+        return `Notificaciones activadas, la última mostrada: ${when}`;
+      case "fr":
+        return `Notifications activées, dernière affichée : ${when}`;
+      case "ja":
+        return `通知オン、最後の表示：${when}`;
+      case "ko":
+        return `알림 켜짐, 마지막 표시: ${when}`;
+      case "pl":
+        return `Powiadomienia włączone, ostatnie pokazano: ${when}`;
+      case "pt-BR":
+        return `Notificações ativadas, última exibida: ${when}`;
+      case "ru":
+        return `Уведомления включены, последнее показано: ${when}`;
+      case "vi":
+        return `Thông báo đang bật, hiển thị gần nhất: ${when}`;
+      case "zh-Hans":
+        return `通知已开启，上次显示于 ${when}`;
+      case "zh-Hant":
+        return `通知已開啟，上次顯示於 ${when}`;
+      case "en-XA":
+        return `[Ñöţîƒîçáţîöñš öñ, ļášţ šĥöŵñ ${when} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Notifications on, last shown ‬${when}`;
+    }
+    return `Notifications on, last shown ${when}`;
+  }
+  function devicesBrowserNotifyTurnOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تفعيل الإشعارات`;
+      case "cs":
+        return `Zapnout oznámení`;
+      case "de":
+        return `Benachrichtigungen einschalten`;
+      case "es":
+        return `Activar notificaciones`;
+      case "fr":
+        return `Activer les notifications`;
+      case "ja":
+        return `通知をオンにする`;
+      case "ko":
+        return `알림 켜기`;
+      case "pl":
+        return `Włącz powiadomienia`;
+      case "pt-BR":
+        return `Ativar notificações`;
+      case "ru":
+        return `Включить уведомления`;
+      case "vi":
+        return `Bật thông báo`;
+      case "zh-Hans":
+        return `开启通知`;
+      case "zh-Hant":
+        return `開啟通知`;
+      case "en-XA":
+        return `[Ţûŕñ öñ ñöţîƒîçáţîöñš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn on notifications‬`;
+    }
+    return `Turn on notifications`;
+  }
   function devicesBrowserOpen() {
     switch (currentLanguage()) {
       case "ar":
@@ -75394,6 +75675,76 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `This link expired. On your first mate's computer, press Control from a web browser in Settings → Devices to make a new one.`;
   }
+  function devicesBrowserPageHomeScreen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق رابطًا من + متصفح لإقران هذه الصفحة على شاشتك الرئيسية.`;
+      case "cs":
+        return `Vložte odkaz z „+ Prohlížeč“ a spárujte tuto stránku na ploše.`;
+      case "de":
+        return `Füge einen Link aus + Einen Browser ein, um diese Seite auf deinem Home-Bildschirm zu koppeln.`;
+      case "es":
+        return `Pega un enlace de + Un navegador para vincular esta página en tu pantalla de inicio.`;
+      case "fr":
+        return `Collez un lien de + Un navigateur pour associer cette page sur votre écran d’accueil.`;
+      case "ja":
+        return `ホーム画面のこのページをペアリングするには、「+ ブラウザ」のリンクを貼り付けてください。`;
+      case "ko":
+        return `홈 화면의 이 페이지를 페어링하려면 + 브라우저로 만든 링크를 붙여넣으세요.`;
+      case "pl":
+        return `Wklej link z „+ Przeglądarka”, aby sparować tę stronę na ekranie początkowym.`;
+      case "pt-BR":
+        return `Cole um link de + Um navegador para parear esta página na sua Tela de Início.`;
+      case "ru":
+        return `Вставьте ссылку из «+ Браузер», чтобы выполнить сопряжение этой страницы на экране «Домой».`;
+      case "vi":
+        return `Dán một liên kết từ + Một trình duyệt để ghép nối trang này trên Màn hình chính của bạn.`;
+      case "zh-Hans":
+        return `粘贴“+ 一个浏览器”给出的链接，以配对主屏幕上的本页面。`;
+      case "zh-Hant":
+        return `貼上「+ 瀏覽器」提供的連結，以配對主畫面上的本頁面。`;
+      case "en-XA":
+        return `[Þášţé á ļîñķ ƒŕöɱ + Å ƀŕöŵšéŕ ţö þáîŕ ţĥîš þáĝé öñ ýöûŕ Ĥöɱé Šçŕééñ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Paste a link from + A browser to pair this page on your Home Screen.‬`;
+    }
+    return `Paste a link from + A browser to pair this page on your Home Screen.`;
+  }
+  function devicesBrowserPageLinkUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا ليس رابطًا من + متصفح. انسخ الرابط كاملًا والصقه هنا.`;
+      case "cs":
+        return `Tohle není odkaz z „+ Prohlížeč“. Zkopírujte celý odkaz a vložte ho sem.`;
+      case "de":
+        return `Das ist kein Link aus + Einen Browser. Kopiere den ganzen Link und füge ihn hier ein.`;
+      case "es":
+        return `Ese no es un enlace de + Un navegador. Copia el enlace completo y pégalo aquí.`;
+      case "fr":
+        return `Ce n’est pas un lien de + Un navigateur. Copiez le lien entier et collez-le ici.`;
+      case "ja":
+        return `これは「+ ブラウザ」のリンクではありません。リンク全体をコピーして、ここに貼り付けてください。`;
+      case "ko":
+        return `+ 브라우저로 만든 링크가 아니에요. 링크 전체를 복사해 여기에 붙여넣으세요.`;
+      case "pl":
+        return `To nie jest link z „+ Przeglądarka”. Skopiuj cały link i wklej go tutaj.`;
+      case "pt-BR":
+        return `Esse não é um link de + Um navegador. Copie o link inteiro e cole-o aqui.`;
+      case "ru":
+        return `Это не ссылка из «+ Браузер». Скопируйте ссылку целиком и вставьте её сюда.`;
+      case "vi":
+        return `Đó không phải là liên kết từ + Một trình duyệt. Hãy sao chép toàn bộ liên kết rồi dán vào đây.`;
+      case "zh-Hans":
+        return `这不是“+ 一个浏览器”给出的链接。请复制完整链接并粘贴到这里。`;
+      case "zh-Hant":
+        return `這不是「+ 瀏覽器」提供的連結。請複製完整連結並貼到這裡。`;
+      case "en-XA":
+        return `[Ţĥáţ îš ñöţ á ļîñķ ƒŕöɱ + Å ƀŕöŵšéŕ. Çöþý ţĥé ŵĥöļé ļîñķ áñð þášţé îţ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That is not a link from + A browser. Copy the whole link and paste it here.‬`;
+    }
+    return `That is not a link from + A browser. Copy the whole link and paste it here.`;
+  }
   function devicesBrowserPageNoKeys() {
     switch (currentLanguage()) {
       case "ar":
@@ -75463,6 +75814,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮This browser is not paired with your first mate. On your first mate's computer, press Control from a web browser in Settings → Devices and open its link here.‬`;
     }
     return `This browser is not paired with your first mate. On your first mate's computer, press Control from a web browser in Settings → Devices and open its link here.`;
+  }
+  function devicesBrowserPagePair() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إقران`;
+      case "cs":
+        return `Spárovat`;
+      case "de":
+        return `Koppeln`;
+      case "es":
+        return `Vincular`;
+      case "fr":
+        return `Associer`;
+      case "ja":
+        return `ペアリング`;
+      case "ko":
+        return `페어링`;
+      case "pl":
+        return `Sparuj`;
+      case "pt-BR":
+        return `Parear`;
+      case "ru":
+        return `Выполнить сопряжение`;
+      case "vi":
+        return `Ghép nối`;
+      case "zh-Hans":
+        return `配对`;
+      case "zh-Hant":
+        return `配對`;
+      case "en-XA":
+        return `[Þáîŕ ~~]`;
+      case "ar-XB":
+        return `‮Pair‬`;
+    }
+    return `Pair`;
   }
   function devicesBrowserPagePairing() {
     switch (currentLanguage()) {
@@ -360240,11 +360626,22 @@ var PhoneCardCatalog = (function(exports) {
     devicesBrowserMakeFailed,
     devicesBrowserNameOn,
     devicesBrowserNotAllowed,
+    devicesBrowserNotifyBlocked,
+    devicesBrowserNotifyFailed,
+    devicesBrowserNotifyHomeScreen,
+    devicesBrowserNotifyOff,
+    devicesBrowserNotifyOn,
+    devicesBrowserNotifySay,
+    devicesBrowserNotifyShown,
+    devicesBrowserNotifyTurnOn,
     devicesBrowserOpen,
     devicesBrowserPageBlocked,
     devicesBrowserPageExpired,
+    devicesBrowserPageHomeScreen,
+    devicesBrowserPageLinkUnread,
     devicesBrowserPageNoKeys,
     devicesBrowserPageNotPaired,
+    devicesBrowserPagePair,
     devicesBrowserPagePairing,
     devicesBrowserPageRemoved,
     devicesBrowserPageUnknown,
@@ -369566,11 +369963,22 @@ var PhoneCardCatalog = (function(exports) {
     "devicesBrowserMakeFailed": [],
     "devicesBrowserNameOn": ["browser", "system"],
     "devicesBrowserNotAllowed": [],
+    "devicesBrowserNotifyBlocked": [],
+    "devicesBrowserNotifyFailed": [],
+    "devicesBrowserNotifyHomeScreen": [],
+    "devicesBrowserNotifyOff": [],
+    "devicesBrowserNotifyOn": [],
+    "devicesBrowserNotifySay": [],
+    "devicesBrowserNotifyShown": ["when"],
+    "devicesBrowserNotifyTurnOn": [],
     "devicesBrowserOpen": [],
     "devicesBrowserPageBlocked": [],
     "devicesBrowserPageExpired": [],
+    "devicesBrowserPageHomeScreen": [],
+    "devicesBrowserPageLinkUnread": [],
     "devicesBrowserPageNoKeys": [],
     "devicesBrowserPageNotPaired": [],
+    "devicesBrowserPagePair": [],
     "devicesBrowserPagePairing": [],
     "devicesBrowserPageRemoved": [],
     "devicesBrowserPageUnknown": [],
@@ -378897,11 +379305,22 @@ var PhoneCardCatalog = (function(exports) {
     devicesBrowserMakeFailed,
     devicesBrowserNameOn,
     devicesBrowserNotAllowed,
+    devicesBrowserNotifyBlocked,
+    devicesBrowserNotifyFailed,
+    devicesBrowserNotifyHomeScreen,
+    devicesBrowserNotifyOff,
+    devicesBrowserNotifyOn,
+    devicesBrowserNotifySay,
+    devicesBrowserNotifyShown,
+    devicesBrowserNotifyTurnOn,
     devicesBrowserOpen,
     devicesBrowserPageBlocked,
     devicesBrowserPageExpired,
+    devicesBrowserPageHomeScreen,
+    devicesBrowserPageLinkUnread,
     devicesBrowserPageNoKeys,
     devicesBrowserPageNotPaired,
+    devicesBrowserPagePair,
     devicesBrowserPagePairing,
     devicesBrowserPageRemoved,
     devicesBrowserPageUnknown,
