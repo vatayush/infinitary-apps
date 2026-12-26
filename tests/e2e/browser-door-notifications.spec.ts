@@ -39,7 +39,7 @@ import { pressKey } from "./windowKeys";
 const SEEN_HERE = "Berth plan";
 const FIRST_AWAY = "Harbour choice";
 const SECOND_AWAY = "Tide table";
-const AFTER_REMOVE = "Crane hours";
+const AFTER_REMOVE = ["Crane hours", "Rope store"];
 
 /** Sent past the prompt, since the app's window stays on Settings, where the browser's row is read. */
 async function ask(page: Page, title: string): Promise<void> {
@@ -161,9 +161,13 @@ test("a paired browser is notified of a card while its page is closed, opens it 
     await expect(again.getByText(m.devicesBrowserPageRemoved())).toBeVisible();
     await expect.poll(saved).toEqual([]);
     await expect.poll(() => pushes.registrations()).toEqual([]);
-    await leaveSettings(page);
-    await ask(page, AFTER_REMOVE);
-    await expect(shownCard(page, AFTER_REMOVE)).toBeAttached({ timeout: 30_000 });
+    const titles = () =>
+      page.evaluate(async () => (await window.infinitary.cards.list()).map(({ title }) => title));
+    // By the time the second card is here, a post of the first would have arrived.
+    for (const title of AFTER_REMOVE) {
+      await ask(page, title);
+      await expect.poll(titles, { timeout: 30_000 }).toContain(title);
+    }
     expect(service.posts).toHaveLength(3);
   } finally {
     await browser?.close();
