@@ -11,6 +11,8 @@ export type PhoneTab = "home" | "tasks" | "activity" | "panels";
  * mate's own state stays in the shell store; Settings is its `view`.
  */
 type PhoneState = {
+  /** Whether the window draws the phone layout, as its shell says while it stands. */
+  drawn: boolean;
   tab: PhoneTab;
   over: boolean;
   filterOpen: boolean;
@@ -19,6 +21,7 @@ type PhoneState = {
 };
 
 export const usePhoneStore = create<PhoneState>((set, get) => ({
+  drawn: false,
   tab: "home",
   over: false,
   filterOpen: false,

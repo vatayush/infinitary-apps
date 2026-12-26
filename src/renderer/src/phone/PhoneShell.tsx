@@ -41,6 +41,10 @@ export function PhoneShell({ focusHandled }: { focusHandled: RefObject<number> }
   }, [tab, chosen, show]);
   useEffect(() => followOpened(), []);
   useEffect(() => followSwipes(), []);
+  useLayoutEffect(() => {
+    usePhoneStore.setState({ drawn: true });
+    return () => usePhoneStore.setState({ drawn: false });
+  }, []);
   usePhoneViewport();
   const stage = stageShown({ tab, over });
   const page = (name: PhoneTab, children: ReactNode) => (

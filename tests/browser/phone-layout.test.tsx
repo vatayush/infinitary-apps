@@ -108,8 +108,13 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   await expect.element(page.getByRole("heading", { name: m.panelSettingsUsage() })).toBeVisible();
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => document.activeElement).toBe(one("[data-phone-open=usage]"));
+  await userEvent.keyboard("{Escape}");
+  await expect.element(sheet).not.toBeInTheDocument();
+  await expect.poll(() => document.activeElement).toBe(gear);
 
   // Section: every language names the tabs and Settings in its own words, inside the phone's width.
+  await userEvent.keyboard("{Enter}");
+  await expect.element(sheet).toBeVisible();
   for (const tag of m.CATALOG_LANGUAGES) {
     document.documentElement.lang = tag;
     document.documentElement.dir = textDirection(tag);
@@ -128,7 +133,6 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   setCurrentLanguage("en");
   await userEvent.keyboard("{Escape}");
   await expect.element(sheet).not.toBeInTheDocument();
-  await expect.poll(() => document.activeElement).toBe(gear);
 
   // Section: one pixel under the desktop's smallest window is still the phone; at it, the desktop layout.
   await page.viewport(SMALLEST_WINDOW.width - 1, SMALLEST_WINDOW.height);

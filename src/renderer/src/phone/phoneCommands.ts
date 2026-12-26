@@ -1,6 +1,5 @@
 import type { ShellCommandId } from "@shared/keyboard";
 import { flushSync } from "react-dom";
-import { phoneLayoutNow } from "./phoneLayout";
 import { stageShown, usePhoneStore } from "./phoneStore";
 import { openPhoneSettings } from "./settings/place";
 
@@ -48,7 +47,7 @@ const ANYWHERE: ReadonlySet<string> = new Set<ShellCommandId>([
  * box's command shows Home first, which is inert behind another tab.
  */
 export function phoneCommand(id: string): "window" | "done" | "none" {
-  if (!phoneLayoutNow()) return "window";
+  if (!usePhoneStore.getState().drawn) return "window";
   if (id === "settings.open") {
     openPhoneSettings();
     return "done";
