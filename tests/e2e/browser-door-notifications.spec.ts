@@ -12,9 +12,9 @@ import {
   workerPushes,
 } from "./browserNotifications";
 import { openDevices } from "./deviceFixtures";
+import { leaveSettings } from "./handoverCards";
 import { launchApp } from "./launch";
 import { pairTab } from "./pairedBrowser";
-import { promptInput } from "./prompt";
 import {
   PUSHED_ANSWER,
   PUSHED_CARD_LINE,
@@ -40,10 +40,9 @@ const FIRST_AWAY = "Harbour choice";
 const SECOND_AWAY = "Tide table";
 const AFTER_REMOVE = "Crane hours";
 
+/** Sent past the prompt, since the app's window stays on Settings, where the browser's row is read. */
 async function ask(page: Page, title: string): Promise<void> {
-  const prompt = promptInput(page);
-  await prompt.fill(pushedCardPrompt(title));
-  await pressKey(prompt, "Enter");
+  await page.evaluate((text) => window.infinitary.conversation.send(text), pushedCardPrompt(title));
 }
 
 test("a paired browser is notified of a card while its page is closed, opens it on a press, and hears no more once removed", async () => {
@@ -87,7 +86,7 @@ test("a paired browser is notified of a card while its page is closed, opens it 
     await expect(tab.locator("[data-browser-row]")).toContainText(m.devicesBrowserNotifyOn());
 
     // While someone is at the page the card is read there, and nothing is posted.
-    await tab.keyboard.press("Escape");
+    await leaveSettings(tab);
     await ask(page, SEEN_HERE);
     await expect(shownCard(tab, SEEN_HERE)).toBeVisible({ timeout: 30_000 });
     const seen = await tab.evaluate(async () => (await window.infinitary.cards.list())[0]?.id);
@@ -148,7 +147,6 @@ test("a paired browser is notified of a card while its page is closed, opens it 
     await expect(shownCard(again, SECOND_AWAY)).toBeVisible();
 
     // Remove: the subscription leaves the computer, the browser forgets its worker, and no card follows.
-    await openDevices(page);
     const saved = () =>
       Object.keys(
         JSON.parse(readFileSync(join(userDataDir, "browsers", "push.json"), "utf8")).browsers,
@@ -161,7 +159,7 @@ test("a paired browser is notified of a card while its page is closed, opens it 
     await expect(again.getByText(m.devicesBrowserPageRemoved())).toBeVisible();
     await expect.poll(saved).toEqual([]);
     await expect.poll(() => pushes.registrations()).toEqual([]);
-    await pressKey(page.locator("body"), "Escape");
+    await leaveSettings(page);
     await ask(page, AFTER_REMOVE);
     await expect(shownCard(page, AFTER_REMOVE)).toBeAttached({ timeout: 30_000 });
     expect(service.posts).toHaveLength(3);
