@@ -179,6 +179,7 @@ The desktop app's own window never takes it, whatever its Size does to the page'
   The stage, the crew's scene and the message box are the ones the desktop layout draws, mounted once and inert behind another tab, so a card's body and the crew run on.
   Opening the page raises no keyboard: focus starts on the stage, never in the message box.
 - **Tasks and Panels are the rails' panels**, in the column under their own headers (`PanelMount`'s `column`).
+  Tasks is always open and its header keeps Search alone, as the phone apps' Tasks has it.
 - **Settings is one sheet**, whose two sides are the first mate's computer and this phone.
   Its pages read the same functions the phone apps' pages do (`src/renderer/src/settings/phonePages.ts`).
 - **The words** are the phone apps' own, from the same catalog (`docs/i18n.md`, "On the phone").

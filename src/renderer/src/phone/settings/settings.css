@@ -97,6 +97,15 @@
   align-self: flex-start;
   margin-top: var(--space-1);
 }
+/* A phone's width holds the update row's name and tag, or its button, never both; the row's own
+   layout is inline, which only !important outranks. */
+.phone-settings [data-setting="home-update"] {
+  flex-wrap: wrap !important;
+  row-gap: var(--space-3);
+}
+.phone-settings [data-setting="home-update"] > :first-child {
+  flex-basis: 100% !important;
+}
 .phone-settings button[role="switch"] {
   position: relative;
 }

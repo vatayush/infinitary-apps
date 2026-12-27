@@ -207,21 +207,31 @@ html[data-phone] body {
   max-width: 560px;
   margin-inline: auto;
 }
-.phone-column [data-side-panel] {
+/* The rails' own size rule ties with one class fewer, and the built page then loads it last. */
+.phone-page .phone-column [data-side-panel] {
   flex: none;
   width: 100%;
   max-height: none;
   margin: 0;
 }
-/* The tab names the page and it never folds, so its header keeps the panel's own buttons alone. */
+/* The tab names the page, it never folds, and the phone apps' Tasks has search alone, so the header
+   keeps only that. The chevron's display is inline, which only !important outranks. */
 .phone-page[data-phone-page="tasks"] [data-side-panel] > header {
   justify-content: flex-end;
 }
 .phone-page[data-phone-page="tasks"]
   [data-side-panel]
   > header
-  > :not([data-panel-header-buttons], [data-side-panel-running]) {
-  display: none;
+  > :not([data-panel-header-buttons], [data-side-panel-running]),
+.phone-page[data-phone-page="tasks"]
+  [data-side-panel]
+  > header
+  [data-panel-header-button]:not([data-panel-header-button="search"]) {
+  display: none !important;
+}
+.phone-page[data-phone-page="tasks"] [data-panel-header-button] > button {
+  width: 44px !important;
+  height: 44px !important;
 }
 
 /* The card */

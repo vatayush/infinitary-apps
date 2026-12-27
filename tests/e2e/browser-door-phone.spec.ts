@@ -2,9 +2,11 @@ import { type Browser, chromium, expect, type Page, test } from "@playwright/tes
 import * as m from "@shared/i18n/messages.generated";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
-import { cardBody } from "./frames";
+import { cardBody, panelBody } from "./frames";
 import { launchApp } from "./launch";
 import { pairTab } from "./pairedBrowser";
 import { readSavedData } from "./savedData";
@@ -15,14 +17,15 @@ import { shownCard, shownEntry } from "./stack";
  * screen"), from the approved plan for opening the first mate in a browser,
  * part 4: at a phone's 393 x 852 the tab shows the iPhone app's screens. A
  * finger on a card's body, which the door's frame keeps from the page, turns
- * the card under the door's own policy; Tasks says it holds nothing; Settings
- * says the first mate's computer is live; and a choice pressed on
+ * the card under the door's own policy; Tasks shows the captain's tasks, with
+ * search as its only button; Settings says the first mate's computer is live; and a choice pressed on
  * the phone reaches the first mate's computer. The layout itself is
  * tests/browser/phone-layout.test.tsx's.
  */
 
 const FIRST = "Choose the harbour for Friday";
 const SECOND = "Read the tide table";
+const TASK = "Paint the harbour wall";
 
 /** Drags one finger sideways over the shown card's body, as a phone sends it. */
 async function swipeBody(tab: Page, title: string, dx: number): Promise<void> {
@@ -57,6 +60,12 @@ test("a paired phone shows the iPhone app's screens, and a finger on a card's bo
       createdAt: Date.now(),
       actions: [{ id: "east", label: "Take the east harbour", default: true }],
     });
+  seedTask(new TaskService({ db, strict: true }), {
+    id: "harbour-wall",
+    title: TASK,
+    status: "queued",
+    startPolicy: "on-request",
+  });
   db.close();
   const launched = await launchApp({
     userDataDir,
@@ -81,7 +90,13 @@ test("a paired phone shows the iPhone app's screens, and a finger on a card's bo
     await expect(shownCard(tab, FIRST)).toBeVisible();
 
     await tab.getByRole("tab", { name: m.phoneTabTasks(), exact: true }).tap();
-    await expect(tab.getByText(m.phoneTasksEmpty(), { exact: true })).toBeVisible();
+    const board = tab.locator('[data-side-panel="now"]');
+    const tasks = panelBody(tab, "now");
+    // e2e-frame-actions: native -- the tab is a real browser with a touch screen, and a finger reaching the panel is what this checks.
+    await tasks.getByRole("button", { name: /^backlog/i }).tap();
+    // The panel's own box can clip its frame to nothing, which only the viewport's reading sees.
+    await expect(tasks.getByText(TASK, { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(board.locator("header").getByRole("button")).toHaveCount(1);
     await tab.getByRole("button", { name: m.phoneCommonSettings(), exact: true }).tap();
     const settings = tab.getByRole("dialog", { name: m.phoneCommonSettings(), exact: true });
     await expect(settings.locator("[data-phone-open=computer]")).toContainText(m.phoneReachLive());
