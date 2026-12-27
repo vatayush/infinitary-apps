@@ -21,6 +21,8 @@ struct PhoneTaskRecord: View {
     @State private var crewUnreadable = false
     @State private var live: PhoneCrewLive?
     @State private var tab = "info"
+    /// The record may itself be in a sheet, so its page opens over it from here.
+    @State private var browser: PhoneBrowserOpening?
     /// The Files tab's thumbnails by served name, kept here so a return to the tab draws them without reading again.
     @State private var fileThumbnails: [String: UIImage] = [:]
     @State private var draft = ""
@@ -73,6 +75,9 @@ struct PhoneTaskRecord: View {
                     case "files": PhoneTaskFilesView(task: task, session: session, thumbnails: $fileThumbnails) { id in
                         if let card = task.cards?.first(where: { $0.id == id }) { show(card) }
                     }
+                    case "browser": PhoneBrowserTab(task: task, session: session, covered: browser != nil || messageContext.browser != nil) {
+                        browser = PhoneBrowserOpening(task: task.id)
+                    }
                     case "activity": activityContent
                     case "crewmate": crewContent
                     default: TimelineView(.periodic(from: .now, by: 60)) { clock in infoContent(now: clock.date.timeIntervalSince1970 * 1000) }
@@ -95,6 +100,9 @@ struct PhoneTaskRecord: View {
             .phoneOneRowBar()
             // INF-589 item 12: a soft tap once the computer accepts a change from the record.
             .sensoryFeedback(.phone, trigger: sent)
+            .fullScreenCover(item: $browser) { opening in
+                PhoneBrowserScreen(opening: opening, session: session) { browser = nil }
+            }
             .onAppear { messageContext.taskID = initial.id }
             // A call's voice opens a tab of the record in front, as the Mac's record tab keys do.
             .onChange(of: messageContext.voiceTab, initial: true) { _, asked in

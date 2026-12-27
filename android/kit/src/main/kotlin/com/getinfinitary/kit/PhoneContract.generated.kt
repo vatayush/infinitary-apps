@@ -43,6 +43,16 @@ object PhoneContract {
     const val homeUpdateChecks = "home-update-check"
     val googlePlayPage: String? = null
     const val homeUpdateFolded = 17
+    const val browserPictures = "paced-browser-pictures"
+    const val browserDialogs = "browser-page-dialogs"
+    const val browserFrame = "inf:browser:frame"
+    const val browserPictureGapMs = 100
+    const val browserPasteMax = 8388608
+    const val browserPageMinWidth = 320
+    const val browserPageMinHeight = 240
+    const val browserPageMaxWidth = 3840
+    const val browserPageMaxHeight = 2400
+    const val browserDialogTextMax = 4000
     const val homeUpdateSaveMinutes = 2
     const val connectionPort = 47623
     const val callsOffered = "calls-offered"
@@ -203,6 +213,15 @@ enum class PhoneRequest(val raw: String) {
     `firstRun`("inf:app:first-run"),
     `viewAnswer`("inf:view:answer"),
     `devicesAddedAddressAdd`("inf:devices:added-address:add"),
+    `browserWatch`("inf:browser:watch"),
+    `browserUnwatch`("inf:browser:unwatch"),
+    `browserSize`("inf:browser:size"),
+    `browserInput`("inf:browser:input"),
+    `browserTake`("inf:browser:take"),
+    `browserReturn`("inf:browser:return"),
+    `browserAsk`("inf:browser:ask"),
+    `browserStop`("inf:browser:stop"),
+    `browserReopen`("inf:browser:reopen"),
     `reportPreview`("inf:settings:sharing:report-preview"),
     `report`("inf:settings:sharing:report"),
     `cardLinks`("inf:card-links:get"),
@@ -219,7 +238,7 @@ enum class PhoneRequest(val raw: String) {
 
     val changes: Boolean
         get() = when (this) {
-            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `otherAccount`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `runbookApply`, `homeUpdateInstall`, `homeUpdateLater`, `homeUpdateCheck`, `devicesPush`, `takeBack`, `callStart`, `callAudio`, `callCard`, `callEnd`, `callMoved`, `callOutput`, `viewAnswer`, `devicesAddedAddressAdd`, `report`, `cardLinkCreate`, `cardLinkUpdate`, `cardLinkEnd`, `cardLinkDecision`, `cardLinkRemove` -> true
+            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `otherAccount`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `runbookApply`, `homeUpdateInstall`, `homeUpdateLater`, `homeUpdateCheck`, `devicesPush`, `takeBack`, `callStart`, `callAudio`, `callCard`, `callEnd`, `callMoved`, `callOutput`, `viewAnswer`, `devicesAddedAddressAdd`, `browserSize`, `browserInput`, `browserTake`, `browserReturn`, `browserAsk`, `browserStop`, `browserReopen`, `report`, `cardLinkCreate`, `cardLinkUpdate`, `cardLinkEnd`, `cardLinkDecision`, `cardLinkRemove` -> true
             else -> false
         }
 
@@ -244,7 +263,6 @@ object PhoneVoiceMoveRefusal {
     const val noThread = "The card in front has no thread to turn to"
     const val noTask = "The card in front belongs to no task, so it has no tabs"
     const val noTab = "The card's task has no such tab on the phone"
-    const val noBrowserTab = "The phone has no Browser tab; the task's browser shows on the computer"
 }
 
 object PhoneLimits {

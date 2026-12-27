@@ -432,7 +432,8 @@ internal fun CardDeck(
         val state = bridge.state()
         // A question must open on the card, not send a choice through the deck’s Undo hold.
         if (row.action["confirmDiscard"].flag || PhoneTheirs.carefulQuestion(live.value, row.action) != null ||
-            PhoneSwipeDecision.onMac(row.action, live) || PhoneSwipeDecision.isSecretAction(row.action, state.isSecretsApproval)) {
+            PhoneSwipeDecision.onMac(row.action, live) || PhoneSwipeDecision.opensBrowser(row.action) ||
+            PhoneSwipeDecision.isSecretAction(row.action, state.isSecretsApproval)) {
             bridge.press(row.action); return
         }
         commit(live, PhoneSwipeSide.TowardOther, PhoneSwipeOutcome.PressAction(row.action), row.action["label"].text ?: PhoneMessages.`phoneCardsChooseFallback`(), opened)

@@ -90,7 +90,7 @@ Nút chờ bạn bấm, như hợp nhất, cần bạn đồng ý: thuyền phó
 Bất cứ điều gì khác xen vào, như một thẻ khác lên phía trước hoặc thẻ thay đổi, sẽ tắt đèn và không nhấn gì cả.
 Một vài nút vẫn phải do chính bạn bấm: luôn cho phép hoặc biến một lần đồng ý thành lâu dài, hợp nhất vượt qua quy tắc của nhánh, một bước bạn chạy trong Terminal, lưu hoặc đưa bí mật vào, và các nút mở Cài đặt.
 Với các mô hình trực tiếp của Gemini và Nova Sonic, vốn không đánh dấu lượt nói của bạn bắt đầu ở đâu, nút chờ bạn bấm vẫn do bạn bấm.
-Trong cuộc gọi từ điện thoại, các nút mở Cài đặt, trao cho bạn trình duyệt của một tác vụ hoặc quyết định một yêu cầu về bí mật sẽ chờ bạn bấm trên máy tính.
+Trong cuộc gọi từ điện thoại, các nút mở Cài đặt hoặc quyết định một yêu cầu về bí mật sẽ chờ bạn bấm trên máy tính, còn nút trao cho bạn trình duyệt của một tác vụ sẽ chờ bạn chạm trên điện thoại.
 Thẻ bạn gọi theo tiêu đề sẽ ra phía trước dù nó đang ở đâu, kể cả khi bạn đã đặt nó sang một bên hoặc nó hiện bên trong thẻ của một tự động hóa.
 Bạn không cần nói đúng tiêu đề: hãy gọi thẻ bằng lời của bạn, theo tác vụ, mã khóa của tác vụ hoặc nơi thẻ đang ở.
 Khi lời bạn khớp với nhiều thẻ, thuyền phó hỏi bạn muốn thẻ nào, còn khi không thẻ nào khớp, thuyền phó nói vậy và nêu thẻ gần nhất.

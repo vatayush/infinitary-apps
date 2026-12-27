@@ -323,6 +323,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | tablet | tablet | Masculine, plural "tablety"; an iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | tag | Git's own word, masculine ("tag v1.2.0"); "dosažen tagem" for work a tag holds. |
 | tag (a project's name for a kind of task) | štítek | Plural "štítky"; tagging a task is "označit štítkem". |
+| Take control / Return control (a task's browser) | Převzít ovládání / Vrátit ovládání | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | take over | převzít, převzetí | |
 | task | úkol | Masculine. |
 | task board | nástěnka úkolů | "nástěnka" for the board itself. |

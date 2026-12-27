@@ -22588,6 +22588,293 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Type a web address, such as example.com or localhost:5173.`;
   }
+  function cardBrowserAllowOnce() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السماح مرة واحدة`;
+      case "cs":
+        return `Povolit jednou`;
+      case "de":
+        return `Einmal erlauben`;
+      case "es":
+        return `Permitir una vez`;
+      case "fr":
+        return `Autoriser une fois`;
+      case "ja":
+        return `今回のみ許可`;
+      case "ko":
+        return `한 번만 허용`;
+      case "pl":
+        return `Zezwól raz`;
+      case "pt-BR":
+        return `Permitir uma vez`;
+      case "ru":
+        return `Разрешить один раз`;
+      case "vi":
+        return `Cho phép một lần`;
+      case "zh-Hans":
+        return `允许一次`;
+      case "zh-Hant":
+        return `允許一次`;
+      case "en-XA":
+        return `[Åļļöŵ öñçé ~~~~]`;
+      case "ar-XB":
+        return `‮Allow once‬`;
+    }
+    return `Allow once`;
+  }
+  function cardBrowserAskCamera(input) {
+    const site = input.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} استخدام الكاميرا.`;
+      case "cs":
+        return `Web ${site} chce použít kameru.`;
+      case "de":
+        return `${site} möchte deine Kamera verwenden.`;
+      case "es":
+        return `${site} pide usar tu cámara.`;
+      case "fr":
+        return `${site} demande à utiliser votre caméra.`;
+      case "ja":
+        return `${site} がカメラの使用を求めています。`;
+      case "ko":
+        return `${site}이(가) 카메라를 사용하려고 해요.`;
+      case "pl":
+        return `Strona ${site} prosi o dostęp do kamery.`;
+      case "pt-BR":
+        return `${site} pede para usar sua câmera.`;
+      case "ru":
+        return `${site} просит доступ к камере.`;
+      case "vi":
+        return `${site} yêu cầu dùng camera của bạn.`;
+      case "zh-Hans":
+        return `${site} 请求使用你的摄像头。`;
+      case "zh-Hant":
+        return `${site} 要求使用你的相機。`;
+      case "en-XA":
+        return `[${site} ášķš ţö ûšé ýöûŕ çáɱéŕá. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks to use your camera.‬`;
+    }
+    return `${site} asks to use your camera.`;
+  }
+  function cardBrowserAskCameraMicrophone(input) {
+    const site = input.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} استخدام الكاميرا والميكروفون.`;
+      case "cs":
+        return `Web ${site} chce použít kameru a mikrofon.`;
+      case "de":
+        return `${site} möchte deine Kamera und dein Mikrofon verwenden.`;
+      case "es":
+        return `${site} pide usar tu cámara y tu micrófono.`;
+      case "fr":
+        return `${site} demande à utiliser votre caméra et votre micro.`;
+      case "ja":
+        return `${site} がカメラとマイクの使用を求めています。`;
+      case "ko":
+        return `${site}이(가) 카메라와 마이크를 사용하려고 해요.`;
+      case "pl":
+        return `Strona ${site} prosi o dostęp do kamery i mikrofonu.`;
+      case "pt-BR":
+        return `${site} pede para usar sua câmera e seu microfone.`;
+      case "ru":
+        return `${site} просит доступ к камере и микрофону.`;
+      case "vi":
+        return `${site} yêu cầu dùng camera và micrô của bạn.`;
+      case "zh-Hans":
+        return `${site} 请求使用你的摄像头和麦克风。`;
+      case "zh-Hant":
+        return `${site} 要求使用你的相機和麥克風。`;
+      case "en-XA":
+        return `[${site} ášķš ţö ûšé ýöûŕ çáɱéŕá áñð ɱîçŕöþĥöñé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks to use your camera and microphone.‬`;
+    }
+    return `${site} asks to use your camera and microphone.`;
+  }
+  function cardBrowserAskClipboard(input) {
+    const site = input.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} قراءة الحافظة.`;
+      case "cs":
+        return `Web ${site} chce číst vaši schránku.`;
+      case "de":
+        return `${site} möchte deine Zwischenablage lesen.`;
+      case "es":
+        return `${site} pide leer tu portapapeles.`;
+      case "fr":
+        return `${site} demande à lire votre presse-papiers.`;
+      case "ja":
+        return `${site} がクリップボードの読み取りを求めています。`;
+      case "ko":
+        return `${site}이(가) 클립보드를 읽으려고 해요.`;
+      case "pl":
+        return `Strona ${site} prosi o odczyt schowka.`;
+      case "pt-BR":
+        return `${site} pede para ler sua área de transferência.`;
+      case "ru":
+        return `${site} просит разрешения прочитать буфер обмена.`;
+      case "vi":
+        return `${site} yêu cầu đọc bảng nhớ tạm của bạn.`;
+      case "zh-Hans":
+        return `${site} 请求读取你的剪贴板。`;
+      case "zh-Hant":
+        return `${site} 要求讀取你的剪貼簿。`;
+      case "en-XA":
+        return `[${site} ášķš ţö ŕéáð ýöûŕ çļîþƀöáŕð. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks to read your clipboard.‬`;
+    }
+    return `${site} asks to read your clipboard.`;
+  }
+  function cardBrowserAskMicrophone(input) {
+    const site = input.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} استخدام الميكروفون.`;
+      case "cs":
+        return `Web ${site} chce použít mikrofon.`;
+      case "de":
+        return `${site} möchte dein Mikrofon verwenden.`;
+      case "es":
+        return `${site} pide usar tu micrófono.`;
+      case "fr":
+        return `${site} demande à utiliser votre micro.`;
+      case "ja":
+        return `${site} がマイクの使用を求めています。`;
+      case "ko":
+        return `${site}이(가) 마이크를 사용하려고 해요.`;
+      case "pl":
+        return `Strona ${site} prosi o dostęp do mikrofonu.`;
+      case "pt-BR":
+        return `${site} pede para usar seu microfone.`;
+      case "ru":
+        return `${site} просит доступ к микрофону.`;
+      case "vi":
+        return `${site} yêu cầu dùng micrô của bạn.`;
+      case "zh-Hans":
+        return `${site} 请求使用你的麦克风。`;
+      case "zh-Hant":
+        return `${site} 要求使用你的麥克風。`;
+      case "en-XA":
+        return `[${site} ášķš ţö ûšé ýöûŕ ɱîçŕöþĥöñé. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks to use your microphone.‬`;
+    }
+    return `${site} asks to use your microphone.`;
+  }
+  function cardBrowserAskNotifications(input) {
+    const site = input.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} إرسال إشعارات إليك.`;
+      case "cs":
+        return `Web ${site} vám chce posílat oznámení.`;
+      case "de":
+        return `${site} möchte dir Mitteilungen senden.`;
+      case "es":
+        return `${site} pide enviarte notificaciones.`;
+      case "fr":
+        return `${site} demande à vous envoyer des notifications.`;
+      case "ja":
+        return `${site} が通知の送信を求めています。`;
+      case "ko":
+        return `${site}이(가) 알림을 보내려고 해요.`;
+      case "pl":
+        return `Strona ${site} prosi o zgodę na wysyłanie powiadomień.`;
+      case "pt-BR":
+        return `${site} pede para enviar notificações a você.`;
+      case "ru":
+        return `${site} просит разрешения отправлять вам уведомления.`;
+      case "vi":
+        return `${site} yêu cầu gửi thông báo cho bạn.`;
+      case "zh-Hans":
+        return `${site} 请求向你发送通知。`;
+      case "zh-Hant":
+        return `${site} 要求傳送通知給你。`;
+      case "en-XA":
+        return `[${site} ášķš ţö šéñð ýöû ñöţîƒîçáţîöñš. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks to send you notifications.‬`;
+    }
+    return `${site} asks to send you notifications.`;
+  }
+  function cardBrowserAskPasskey(input) {
+    const site = input.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} مفتاح مرور. استخدامه يُظهر نافذة Chrome على شاشتك.`;
+      case "cs":
+        return `Web ${site} žádá o přístupový klíč. Když ho použijete, na obrazovce se objeví okno Chrome.`;
+      case "de":
+        return `${site} fragt nach einem Passkey. Wenn du ihn verwendest, erscheint das Chrome-Fenster auf deinem Bildschirm.`;
+      case "es":
+        return `${site} pide una llave de acceso. Al usarla, la ventana de Chrome aparece en tu pantalla.`;
+      case "fr":
+        return `${site} demande une clé d’accès. L’utiliser affiche la fenêtre de Chrome sur votre écran.`;
+      case "ja":
+        return `${site} がパスキーを求めています。使うと Chrome のウィンドウが画面に表示されます。`;
+      case "ko":
+        return `${site}이(가) 패스키를 요청해요. 사용하면 Chrome 창이 화면에 나타나요.`;
+      case "pl":
+        return `Strona ${site} prosi o klucz dostępu. Jego użycie wyświetli okno Chrome na ekranie.`;
+      case "pt-BR":
+        return `${site} pede uma chave de acesso. Ao usá-la, a janela do Chrome aparece na sua tela.`;
+      case "ru":
+        return `${site} запрашивает ключ доступа. При его использовании на экране появится окно Chrome.`;
+      case "vi":
+        return `${site} yêu cầu mã khóa. Khi dùng, cửa sổ Chrome sẽ hiện trên màn hình của bạn.`;
+      case "zh-Hans":
+        return `${site} 请求使用通行密钥。使用时，Chrome 窗口会出现在你的屏幕上。`;
+      case "zh-Hant":
+        return `${site} 要求使用密碼金鑰。使用時，Chrome 視窗會出現在你的螢幕上。`;
+      case "en-XA":
+        return `[${site} ášķš ƒöŕ á þáššķéý. Ûšîñĝ îţ ƀŕîñĝš Çĥŕöɱé'š ŵîñðöŵ öñţö ýöûŕ šçŕééñ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks for a passkey. Using it brings Chrome's window onto your screen.‬`;
+    }
+    return `${site} asks for a passkey. Using it brings Chrome's window onto your screen.`;
+  }
+  function cardBrowserAskPasskeyShown(input) {
+    const site = input.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ‏${site} مفتاح مرور. يعرض Chrome طلبه في نافذته الخاصة.`;
+      case "cs":
+        return `Web ${site} žádá o přístupový klíč. Chrome zobrazuje výzvu ve vlastním okně.`;
+      case "de":
+        return `${site} fragt nach einem Passkey. Chrome zeigt die Abfrage in seinem eigenen Fenster.`;
+      case "es":
+        return `${site} pide una llave de acceso. Chrome muestra la solicitud en su propia ventana.`;
+      case "fr":
+        return `${site} demande une clé d’accès. Chrome affiche sa demande dans sa propre fenêtre.`;
+      case "ja":
+        return `${site} がパスキーを求めています。Chrome が自分のウィンドウに確認を表示しています。`;
+      case "ko":
+        return `${site}이(가) 패스키를 요청해요. Chrome이 자체 창에 확인 요청을 보여 줘요.`;
+      case "pl":
+        return `Strona ${site} prosi o klucz dostępu. Chrome pokazuje monit we własnym oknie.`;
+      case "pt-BR":
+        return `${site} pede uma chave de acesso. O Chrome mostra o pedido na própria janela.`;
+      case "ru":
+        return `${site} запрашивает ключ доступа. Chrome показывает запрос в своём окне.`;
+      case "vi":
+        return `${site} yêu cầu mã khóa. Chrome hiện lời nhắc trong cửa sổ riêng.`;
+      case "zh-Hans":
+        return `${site} 请求使用通行密钥。Chrome 会在自己的窗口中显示提示。`;
+      case "zh-Hant":
+        return `${site} 要求使用密碼金鑰。Chrome 會在自己的視窗中顯示提示。`;
+      case "en-XA":
+        return `[${site} ášķš ƒöŕ á þáššķéý. Çĥŕöɱé šĥöŵš îţš þŕöɱþţ îñ îţš öŵñ ŵîñðöŵ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asks for a passkey. Chrome shows its prompt in its own window.‬`;
+    }
+    return `${site} asks for a passkey. Chrome shows its prompt in its own window.`;
+  }
   function cardBrowserBack() {
     switch (currentLanguage()) {
       case "ar":
@@ -22873,6 +23160,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Infinitary blocked ‬${site}‮, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.‬`;
     }
     return `Infinitary blocked ${site}, an address on a private network. A task browser reaches a private site only by its name, once you allow that name in Settings.`;
+  }
+  function cardBrowserClosePage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إغلاق الصفحة`;
+      case "cs":
+        return `Zavřít stránku`;
+      case "de":
+        return `Seite schließen`;
+      case "es":
+        return `Cerrar la página`;
+      case "fr":
+        return `Fermer la page`;
+      case "ja":
+        return `ページを閉じる`;
+      case "ko":
+        return `페이지 닫기`;
+      case "pl":
+        return `Zamknij stronę`;
+      case "pt-BR":
+        return `Fechar a página`;
+      case "ru":
+        return `Закрыть страницу`;
+      case "vi":
+        return `Đóng trang`;
+      case "zh-Hans":
+        return `关闭页面`;
+      case "zh-Hant":
+        return `關閉頁面`;
+      case "en-XA":
+        return `[Çļöšé þáĝé ~~~~]`;
+      case "ar-XB":
+        return `‮Close page‬`;
+    }
+    return `Close page`;
   }
   function cardBrowserControlName(input) {
     const action = input.action;
@@ -24025,6 +24347,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `This task has no browser on ${place}.`;
   }
+  function cardBrowserNotNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس الآن`;
+      case "cs":
+        return `Teď ne`;
+      case "de":
+        return `Nicht jetzt`;
+      case "es":
+        return `Ahora no`;
+      case "fr":
+        return `Pas maintenant`;
+      case "ja":
+        return `今はしない`;
+      case "ko":
+        return `나중에`;
+      case "pl":
+        return `Nie teraz`;
+      case "pt-BR":
+        return `Agora não`;
+      case "ru":
+        return `Не сейчас`;
+      case "vi":
+        return `Để sau`;
+      case "zh-Hans":
+        return `暂不`;
+      case "zh-Hant":
+        return `暫時不要`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮Not now‬`;
+    }
+    return `Not now`;
+  }
   function cardBrowserNotRead() {
     switch (currentLanguage()) {
       case "ar":
@@ -24655,6 +25012,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Nine`;
   }
+  function cardBrowserOpenAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الفتح مجددًا`;
+      case "cs":
+        return `Znovu otevřít`;
+      case "de":
+        return `Erneut öffnen`;
+      case "es":
+        return `Abrir de nuevo`;
+      case "fr":
+        return `Rouvrir`;
+      case "ja":
+        return `もう一度開く`;
+      case "ko":
+        return `다시 열기`;
+      case "pl":
+        return `Otwórz ponownie`;
+      case "pt-BR":
+        return `Abrir de novo`;
+      case "ru":
+        return `Открыть снова`;
+      case "vi":
+        return `Mở lại`;
+      case "zh-Hans":
+        return `重新打开`;
+      case "zh-Hant":
+        return `再次開啟`;
+      case "en-XA":
+        return `[Öþéñ áĝáîñ ~~~~]`;
+      case "ar-XB":
+        return `‮Open again‬`;
+    }
+    return `Open again`;
+  }
   function cardBrowserOpenAgainCaption() {
     switch (currentLanguage()) {
       case "ar":
@@ -25156,6 +25548,76 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Report a problem`;
   }
+  function cardBrowserReturnControl() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة التحكم`;
+      case "cs":
+        return `Vrátit ovládání`;
+      case "de":
+        return `Kontrolle zurückgeben`;
+      case "es":
+        return `Devolver el control`;
+      case "fr":
+        return `Rendre le contrôle`;
+      case "ja":
+        return `操作を返す`;
+      case "ko":
+        return `제어 돌려주기`;
+      case "pl":
+        return `Oddaj sterowanie`;
+      case "pt-BR":
+        return `Devolver o controle`;
+      case "ru":
+        return `Вернуть управление`;
+      case "vi":
+        return `Trả lại quyền điều khiển`;
+      case "zh-Hans":
+        return `交还控制`;
+      case "zh-Hant":
+        return `交還控制`;
+      case "en-XA":
+        return `[Ŕéţûŕñ çöñţŕöļ ~~~~~]`;
+      case "ar-XB":
+        return `‮Return control‬`;
+    }
+    return `Return control`;
+  }
+  function cardBrowserReturnNotice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة التحكم تتيح لفرد الطاقم قراءة هذا المتصفح واستخدامه، بما في ذلك الصفحات المسجّل الدخول إليها.`;
+      case "cs":
+        return `Po vrácení ovládání může člen posádky tento prohlížeč číst a používat, včetně stránek, na kterých jste přihlášeni.`;
+      case "de":
+        return `Wenn du die Kontrolle zurückgibst, kann das Crewmitglied diesen Browser lesen und nutzen, auch angemeldete Seiten.`;
+      case "es":
+        return `Devolver el control permite que el tripulante lea y use este navegador, incluidas las páginas con sesión iniciada.`;
+      case "fr":
+        return `Rendre le contrôle permet à l’équipier de lire et d’utiliser ce navigateur, y compris les pages connectées.`;
+      case "ja":
+        return `操作を返すと、乗組員はこのブラウザを読み取り、使えるようになります。サインイン済みのページも含みます。`;
+      case "ko":
+        return `제어를 돌려주면 선원이 로그인한 페이지를 포함해 이 브라우저를 읽고 쓸 수 있어요.`;
+      case "pl":
+        return `Po oddaniu sterowania członek załogi może czytać tę przeglądarkę i z niej korzystać, także na stronach, na których trwa zalogowanie.`;
+      case "pt-BR":
+        return `Devolver o controle permite que o tripulante leia e use este navegador, incluindo páginas com login feito.`;
+      case "ru":
+        return `Если вернуть управление, член экипажа сможет читать этот браузер и пользоваться им, включая страницы, на которых выполнен вход.`;
+      case "vi":
+        return `Trả lại quyền điều khiển cho phép thủy thủ đọc và dùng trình duyệt này, kể cả các trang đã đăng nhập.`;
+      case "zh-Hans":
+        return `交还控制后，船员可以读取和使用这个浏览器，包括已登录的网页。`;
+      case "zh-Hant":
+        return `交還控制後，船員就能讀取和使用這個瀏覽器，包括已登入的網頁。`;
+      case "en-XA":
+        return `[Ŕéţûŕñîñĝ çöñţŕöļ ļéţš ţĥé çŕéŵɱáţé ŕéáð áñð ûšé ţĥîš ƀŕöŵšéŕ, îñçļûðîñĝ šîĝñéð-îñ þáĝéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Returning control lets the crewmate read and use this browser, including signed-in pages.‬`;
+    }
+    return `Returning control lets the crewmate read and use this browser, including signed-in pages.`;
+  }
   function cardBrowserReturnWordsTooLong() {
     switch (currentLanguage()) {
       case "ar":
@@ -25190,6 +25652,148 @@ var PhoneCardCatalog = (function(exports) {
         return `‮The words in the field are too long to go with Return control. Shorten them first.‬`;
     }
     return `The words in the field are too long to go with Return control. Shorten them first.`;
+  }
+  function cardBrowserRuleAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السؤال في كل مرة`;
+      case "cs":
+        return `Pokaždé se mě zeptat`;
+      case "de":
+        return `Jedes Mal fragen`;
+      case "es":
+        return `Preguntarme cada vez`;
+      case "fr":
+        return `Me demander à chaque fois`;
+      case "ja":
+        return `毎回確認する`;
+      case "ko":
+        return `매번 묻기`;
+      case "pl":
+        return `Pytaj mnie za każdym razem`;
+      case "pt-BR":
+        return `Perguntar toda vez`;
+      case "ru":
+        return `Спрашивать каждый раз`;
+      case "vi":
+        return `Hỏi tôi mỗi lần`;
+      case "zh-Hans":
+        return `每次都问我`;
+      case "zh-Hant":
+        return `每次都先問我`;
+      case "en-XA":
+        return `[Åšķ ɱé éáçĥ ţîɱé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask me each time‬`;
+    }
+    return `Ask me each time`;
+  }
+  function cardBrowserRuleAutomatic() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاستخدام دون سؤال`;
+      case "cs":
+        return `Použít bez ptaní`;
+      case "de":
+        return `Ohne Nachfrage nutzen`;
+      case "es":
+        return `Usarla sin preguntar`;
+      case "fr":
+        return `L’utiliser sans demander`;
+      case "ja":
+        return `確認せずに使う`;
+      case "ko":
+        return `묻지 않고 사용`;
+      case "pl":
+        return `Używaj bez pytania`;
+      case "pt-BR":
+        return `Usar sem perguntar`;
+      case "ru":
+        return `Использовать, не спрашивая`;
+      case "vi":
+        return `Dùng mà không cần hỏi`;
+      case "zh-Hans":
+        return `直接使用，不再询问`;
+      case "zh-Hant":
+        return `直接使用，不必問我`;
+      case "en-XA":
+        return `[Ûšé îţ ŵîţĥöûţ ášķîñĝ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use it without asking‬`;
+    }
+    return `Use it without asking`;
+  }
+  function cardBrowserRuleLegend(input) {
+    const place = input.place;
+    const site = input.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى تسجيل دخولك إلى ‏${site} على ${place}. المهام اللاحقة:`;
+      case "cs":
+        return `Vaše přihlášení k webu ${site} si ponechá ${place}. Další úkoly:`;
+      case "de":
+        return `Deine Anmeldung bei ${site} bleibt auf ${place}. Spätere Aufgaben:`;
+      case "es":
+        return `Tu inicio de sesión en ${site} se queda en ${place}. Tareas posteriores:`;
+      case "fr":
+        return `Votre connexion à ${site} reste sur ${place}. Tâches suivantes :`;
+      case "ja":
+        return `${site} のサインインは ${place} に残ります。今後のタスク:`;
+      case "ko":
+        return `${site} 로그인은 ${place}에 남아요. 이후 작업:`;
+      case "pl":
+        return `Twoje logowanie w ${site} zostaje w tym miejscu: ${place}. Kolejne zadania:`;
+      case "pt-BR":
+        return `Seu login em ${site} fica em ${place}. Próximas tarefas:`;
+      case "ru":
+        return `Ваш вход на ${site} остаётся на ${place}. Следующие задачи:`;
+      case "vi":
+        return `Đăng nhập ${site} của bạn được giữ trên ${place}. Các tác vụ sau:`;
+      case "zh-Hans":
+        return `你在 ${site} 的登录保留在 ${place} 上。之后的任务：`;
+      case "zh-Hant":
+        return `你在 ${site} 的登入保留在 ${place} 上。之後的任務：`;
+      case "en-XA":
+        return `[Ýöûŕ ${site} šîĝñ-îñ šţáýš öñ ${place}. Ļáţéŕ ţášķš: ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your ‬${site}‮ sign-in stays on ‬${place}‮. Later tasks:‬`;
+    }
+    return `Your ${site} sign-in stays on ${place}. Later tasks:`;
+  }
+  function cardBrowserShowChrome() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار نافذة Chrome`;
+      case "cs":
+        return `Zobrazit okno Chrome`;
+      case "de":
+        return `Chrome-Fenster zeigen`;
+      case "es":
+        return `Mostrar la ventana de Chrome`;
+      case "fr":
+        return `Afficher la fenêtre de Chrome`;
+      case "ja":
+        return `Chrome のウィンドウを表示`;
+      case "ko":
+        return `Chrome 창 보기`;
+      case "pl":
+        return `Pokaż okno Chrome`;
+      case "pt-BR":
+        return `Mostrar a janela do Chrome`;
+      case "ru":
+        return `Показать окно Chrome`;
+      case "vi":
+        return `Hiện cửa sổ Chrome`;
+      case "zh-Hans":
+        return `显示 Chrome 窗口`;
+      case "zh-Hant":
+        return `顯示 Chrome 視窗`;
+      case "en-XA":
+        return `[Šĥöŵ Çĥŕöɱé ŵîñðöŵ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Show Chrome window‬`;
+    }
+    return `Show Chrome window`;
   }
   function cardBrowserSignInChanged() {
     switch (currentLanguage()) {
@@ -25226,6 +25830,76 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `The sign-in this card offered no longer matches the page. Take control to sign in yourself, or have the crewmate ask again.`;
   }
+  function cardBrowserStaleReplaced() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف متصفح هذه البطاقة، لذا هذا هو متصفح المهمة الأحدث، ولم يحتفظ بشيء منه.`;
+      case "cs":
+        return `Prohlížeč této karty se zastavil, takže toto je novější prohlížeč úkolu, který si z něj nic neponechal.`;
+      case "de":
+        return `Der Browser dieser Karte wurde gestoppt, daher ist dies der neuere der Aufgabe, der nichts von ihm behalten hat.`;
+      case "es":
+        return `El navegador de esta tarjeta se detuvo, así que este es el más nuevo de la tarea, que no conservó nada de él.`;
+      case "fr":
+        return `Le navigateur de cette carte s’est arrêté ; voici donc le plus récent de la tâche, qui n’en a rien conservé.`;
+      case "ja":
+        return `このカードのブラウザは停止しました。これはタスクの新しいブラウザで、前のものは何も引き継いでいません。`;
+      case "ko":
+        return `이 카드의 브라우저는 중지됐어요. 이것은 작업의 새 브라우저이고, 이전 것은 아무것도 남아 있지 않아요.`;
+      case "pl":
+        return `Przeglądarka tej karty się zatrzymała, więc to jest nowsza przeglądarka zadania, która nic z niej nie zachowała.`;
+      case "pt-BR":
+        return `O navegador deste cartão parou, então este é o mais novo da tarefa, que não manteve nada dele.`;
+      case "ru":
+        return `Браузер этой карточки остановлен, поэтому это более новый браузер задачи, который ничего из него не сохранил.`;
+      case "vi":
+        return `Trình duyệt của thẻ này đã dừng, nên đây là trình duyệt mới hơn của tác vụ và không giữ lại gì từ trình duyệt cũ.`;
+      case "zh-Hans":
+        return `这张卡片的浏览器已停止，因此这是任务较新的浏览器，没有保留之前的任何内容。`;
+      case "zh-Hant":
+        return `這張卡片的瀏覽器已停止，因此這是任務較新的瀏覽器，沒有保留先前的任何內容。`;
+      case "en-XA":
+        return `[Ţĥîš çáŕð'š ƀŕöŵšéŕ ĥáš šţöþþéð, šö ţĥîš îš ţĥé ţášķ'š ñéŵéŕ öñé, ŵĥîçĥ ķéþţ ñöţĥîñĝ ƒŕöɱ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This card's browser has stopped, so this is the task's newer one, which kept nothing from it.‬`;
+    }
+    return `This card's browser has stopped, so this is the task's newer one, which kept nothing from it.`;
+  }
+  function cardBrowserStaleRestarted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف متصفح هذه البطاقة عند إغلاق Infinitary، ولا يبقى إلا ما سجّلت الدخول إليه لطلب تسجيل دخول.`;
+      case "cs":
+        return `Prohlížeč této karty se zastavil při ukončení aplikace Infinitary; zůstává jen to, k čemu jste se přihlásili na žádost o přihlášení.`;
+      case "de":
+        return `Der Browser dieser Karte wurde beim Beenden von Infinitary gestoppt; nur was du für eine Anmeldeanfrage angemeldet hast, bleibt.`;
+      case "es":
+        return `El navegador de esta tarjeta se detuvo al cerrarse Infinitary; solo se conserva lo que iniciaste para una solicitud de inicio de sesión.`;
+      case "fr":
+        return `Le navigateur de cette carte s’est arrêté quand Infinitary a quitté ; seules les connexions faites pour une demande de connexion restent.`;
+      case "ja":
+        return `このカードのブラウザは Infinitary の終了時に停止しました。サインインの依頼でサインインしたものだけが残ります。`;
+      case "ko":
+        return `이 카드의 브라우저는 Infinitary가 종료될 때 중지됐어요. 로그인 요청으로 로그인한 것만 남아요.`;
+      case "pl":
+        return `Przeglądarka tej karty zatrzymała się, gdy zamknięto Infinitary; zostają tylko logowania wykonane na prośbę o zalogowanie.`;
+      case "pt-BR":
+        return `O navegador deste cartão parou quando o Infinitary foi fechado; só permanece o que você acessou por um pedido de login.`;
+      case "ru":
+        return `Браузер этой карточки остановился, когда Infinitary завершил работу; сохраняются только входы, выполненные по запросу на вход.`;
+      case "vi":
+        return `Trình duyệt của thẻ này đã dừng khi Infinitary thoát; chỉ những trang bạn đã đăng nhập theo yêu cầu đăng nhập được giữ lại.`;
+      case "zh-Hans":
+        return `这张卡片的浏览器在 Infinitary 退出时已停止；只有你应登录请求而登录的内容会保留。`;
+      case "zh-Hant":
+        return `這張卡片的瀏覽器在 Infinitary 結束時已停止；只有你應登入請求而登入的內容會保留。`;
+      case "en-XA":
+        return `[Ţĥîš çáŕð'š ƀŕöŵšéŕ šţöþþéð ŵĥéñ Îñƒîñîţáŕý ǫûîţ; öñļý ŵĥáţ ýöû šîĝñéð îñ ţö ƒöŕ á šîĝñ-îñ ŕéǫûéšţ šţáýš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This card's browser stopped when Infinitary quit; only what you signed in to for a sign-in request stays.‬`;
+    }
+    return `This card's browser stopped when Infinitary quit; only what you signed in to for a sign-in request stays.`;
+  }
   function cardBrowserStop() {
     switch (currentLanguage()) {
       case "ar":
@@ -25260,6 +25934,251 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Stop browser‬`;
     }
     return `Stop browser`;
+  }
+  function cardBrowserStoppedCaptain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لقد أوقفت هذا المتصفح.`;
+      case "cs":
+        return `Tento prohlížeč jste zastavili.`;
+      case "de":
+        return `Du hast diesen Browser gestoppt.`;
+      case "es":
+        return `Detuviste este navegador.`;
+      case "fr":
+        return `Vous avez arrêté ce navigateur.`;
+      case "ja":
+        return `あなたがこのブラウザを停止しました。`;
+      case "ko":
+        return `이 브라우저를 중지했어요.`;
+      case "pl":
+        return `Ta przeglądarka została przez ciebie zatrzymana.`;
+      case "pt-BR":
+        return `Você parou este navegador.`;
+      case "ru":
+        return `Вы остановили этот браузер.`;
+      case "vi":
+        return `Bạn đã dừng trình duyệt này.`;
+      case "zh-Hans":
+        return `你停止了这个浏览器。`;
+      case "zh-Hant":
+        return `你停止了這個瀏覽器。`;
+      case "en-XA":
+        return `[Ýöû šţöþþéð ţĥîš ƀŕöŵšéŕ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You stopped this browser.‬`;
+    }
+    return `You stopped this browser.`;
+  }
+  function cardBrowserStoppedCrewmate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أغلق فرد الطاقم هذا المتصفح.`;
+      case "cs":
+        return `Člen posádky tento prohlížeč zavřel.`;
+      case "de":
+        return `Das Crewmitglied hat diesen Browser geschlossen.`;
+      case "es":
+        return `El tripulante cerró este navegador.`;
+      case "fr":
+        return `L’équipier a fermé ce navigateur.`;
+      case "ja":
+        return `乗組員がこのブラウザを閉じました。`;
+      case "ko":
+        return `선원이 이 브라우저를 닫았어요.`;
+      case "pl":
+        return `Członek załogi zamknął tę przeglądarkę.`;
+      case "pt-BR":
+        return `O tripulante fechou este navegador.`;
+      case "ru":
+        return `Член экипажа закрыл этот браузер.`;
+      case "vi":
+        return `Thủy thủ đã đóng trình duyệt này.`;
+      case "zh-Hans":
+        return `船员关闭了这个浏览器。`;
+      case "zh-Hant":
+        return `船員關閉了這個瀏覽器。`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵɱáţé çļöšéð ţĥîš ƀŕöŵšéŕ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crewmate closed this browser.‬`;
+    }
+    return `The crewmate closed this browser.`;
+  }
+  function cardBrowserStoppedGone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقفت صفحة هذا المتصفح عن العمل.`;
+      case "cs":
+        return `Stránka tohoto prohlížeče přestala fungovat.`;
+      case "de":
+        return `Die Seite dieses Browsers funktioniert nicht mehr.`;
+      case "es":
+        return `La página de este navegador dejó de funcionar.`;
+      case "fr":
+        return `La page de ce navigateur a cessé de fonctionner.`;
+      case "ja":
+        return `このブラウザのページが動かなくなりました。`;
+      case "ko":
+        return `이 브라우저의 페이지가 작동을 멈췄어요.`;
+      case "pl":
+        return `Strona w tej przeglądarce przestała działać.`;
+      case "pt-BR":
+        return `A página deste navegador parou de funcionar.`;
+      case "ru":
+        return `Страница этого браузера перестала работать.`;
+      case "vi":
+        return `Trang của trình duyệt này đã ngừng hoạt động.`;
+      case "zh-Hans":
+        return `这个浏览器的页面停止工作了。`;
+      case "zh-Hant":
+        return `這個瀏覽器的頁面停止運作了。`;
+      case "en-XA":
+        return `[Ţĥîš ƀŕöŵšéŕ'š þáĝé šţöþþéð ŵöŕķîñĝ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This browser's page stopped working.‬`;
+    }
+    return `This browser's page stopped working.`;
+  }
+  function cardBrowserStoppedIdle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف هذا المتصفح بعد 30 دقيقة دون استخدام.`;
+      case "cs":
+        return `Tento prohlížeč se zastavil po 30 minutách nečinnosti.`;
+      case "de":
+        return `Dieser Browser wurde nach 30 Minuten ohne Nutzung gestoppt.`;
+      case "es":
+        return `Este navegador se detuvo tras 30 minutos sin uso.`;
+      case "fr":
+        return `Ce navigateur s’est arrêté après 30 minutes sans usage.`;
+      case "ja":
+        return `このブラウザは30分間使われなかったため停止しました。`;
+      case "ko":
+        return `이 브라우저는 30분간 쓰지 않아 중지됐어요.`;
+      case "pl":
+        return `Ta przeglądarka zatrzymała się po 30 minutach nieużywania.`;
+      case "pt-BR":
+        return `Este navegador parou após 30 minutos sem uso.`;
+      case "ru":
+        return `Этот браузер остановился после 30 минут простоя.`;
+      case "vi":
+        return `Trình duyệt này đã dừng sau 30 phút không dùng.`;
+      case "zh-Hans":
+        return `这个浏览器闲置 30 分钟后已停止。`;
+      case "zh-Hant":
+        return `這個瀏覽器閒置 30 分鐘後已停止。`;
+      case "en-XA":
+        return `[Ţĥîš ƀŕöŵšéŕ šţöþþéð áƒţéŕ 30 ɱîñûţéš ûñûšéð. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This browser stopped after 30 minutes unused.‬`;
+    }
+    return `This browser stopped after 30 minutes unused.`;
+  }
+  function cardBrowserStoppedKept() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى ما سجّلت الدخول إليه لطلب تسجيل دخول، ولم يُحفظ شيء آخر.`;
+      case "cs":
+        return `Zůstává to, k čemu jste se přihlásili na žádost o přihlášení; nic jiného se neuchovalo.`;
+      case "de":
+        return `Was du für eine Anmeldeanfrage angemeldet hast, bleibt; sonst wurde nichts behalten.`;
+      case "es":
+        return `Lo que iniciaste para una solicitud de inicio de sesión se conserva; no se guardó nada más.`;
+      case "fr":
+        return `Les connexions faites pour une demande de connexion restent ; rien d’autre n’a été conservé.`;
+      case "ja":
+        return `サインインの依頼でサインインしたものは残ります。それ以外は残っていません。`;
+      case "ko":
+        return `로그인 요청으로 로그인한 것은 남아요. 그 밖에는 아무것도 보관되지 않았어요.`;
+      case "pl":
+        return `Zostają logowania wykonane na prośbę o zalogowanie; nic innego nie zachowano.`;
+      case "pt-BR":
+        return `O que você acessou por um pedido de login permanece; nada mais foi mantido.`;
+      case "ru":
+        return `Входы, выполненные по запросу на вход, сохраняются; больше ничего не осталось.`;
+      case "vi":
+        return `Những trang bạn đã đăng nhập theo yêu cầu đăng nhập được giữ lại; ngoài ra không giữ gì khác.`;
+      case "zh-Hans":
+        return `你应登录请求而登录的内容会保留；其他内容都没有保留。`;
+      case "zh-Hant":
+        return `你應登入請求而登入的內容會保留；其他內容都沒有保留。`;
+      case "en-XA":
+        return `[Ŵĥáţ ýöû šîĝñéð îñ ţö ƒöŕ á šîĝñ-îñ ŕéǫûéšţ šţáýš; ñöţĥîñĝ éļšé ŵáš ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮What you signed in to for a sign-in request stays; nothing else was kept.‬`;
+    }
+    return `What you signed in to for a sign-in request stays; nothing else was kept.`;
+  }
+  function cardBrowserStoppedTaskClosed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُوقف هذا المتصفح عند إغلاق المهمة.`;
+      case "cs":
+        return `Tento prohlížeč se zastavil při uzavření úkolu.`;
+      case "de":
+        return `Dieser Browser wurde gestoppt, als die Aufgabe geschlossen wurde.`;
+      case "es":
+        return `Este navegador se detuvo al cerrarse la tarea.`;
+      case "fr":
+        return `Ce navigateur a été arrêté à la clôture de la tâche.`;
+      case "ja":
+        return `このブラウザはタスクが閉じたときに停止しました。`;
+      case "ko":
+        return `이 브라우저는 작업이 닫힐 때 중지됐어요.`;
+      case "pl":
+        return `Ta przeglądarka została zatrzymana po zamknięciu zadania.`;
+      case "pt-BR":
+        return `Este navegador parou quando a tarefa foi encerrada.`;
+      case "ru":
+        return `Этот браузер остановлен при закрытии задачи.`;
+      case "vi":
+        return `Trình duyệt này đã dừng khi tác vụ đóng.`;
+      case "zh-Hans":
+        return `这个浏览器在任务关闭时已停止。`;
+      case "zh-Hant":
+        return `這個瀏覽器在任務關閉時已停止。`;
+      case "en-XA":
+        return `[Ţĥîš ƀŕöŵšéŕ ŵáš šţöþþéð ŵĥéñ ţĥé ţášķ çļöšéð. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This browser was stopped when the task closed.‬`;
+    }
+    return `This browser was stopped when the task closed.`;
+  }
+  function cardBrowserStoppedTaskClosedDetail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صوره موجودة في سجل المهمة.`;
+      case "cs":
+        return `Jeho snímky jsou v záznamu úkolu.`;
+      case "de":
+        return `Seine Bilder sind im Aufgabenprotokoll.`;
+      case "es":
+        return `Sus imágenes están en el registro de la tarea.`;
+      case "fr":
+        return `Ses images sont dans la fiche de la tâche.`;
+      case "ja":
+        return `画像はタスクの記録にあります。`;
+      case "ko":
+        return `사진은 작업 기록에 있어요.`;
+      case "pl":
+        return `Jej obrazy są w zapisie zadania.`;
+      case "pt-BR":
+        return `As imagens dele estão no registro da tarefa.`;
+      case "ru":
+        return `Его снимки находятся в записи задачи.`;
+      case "vi":
+        return `Hình ảnh của nó nằm trong hồ sơ tác vụ.`;
+      case "zh-Hans":
+        return `它的图片在任务记录中。`;
+      case "zh-Hant":
+        return `它的圖片在任務記錄中。`;
+      case "en-XA":
+        return `[Îţš þîçţûŕéš áŕé îñ ţĥé ţášķ'š ŕéçöŕð. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its pictures are in the task's record.‬`;
+    }
+    return `Its pictures are in the task's record.`;
   }
   function cardBrowserSurface() {
     switch (currentLanguage()) {
@@ -25296,6 +26215,76 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Task browser`;
   }
+  function cardBrowserTakeControl() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تولّي التحكم`;
+      case "cs":
+        return `Převzít ovládání`;
+      case "de":
+        return `Kontrolle übernehmen`;
+      case "es":
+        return `Tomar el control`;
+      case "fr":
+        return `Prendre le contrôle`;
+      case "ja":
+        return `操作を引き継ぐ`;
+      case "ko":
+        return `제어 넘겨받기`;
+      case "pl":
+        return `Przejmij sterowanie`;
+      case "pt-BR":
+        return `Assumir o controle`;
+      case "ru":
+        return `Взять управление`;
+      case "vi":
+        return `Tiếp quản`;
+      case "zh-Hans":
+        return `接管控制`;
+      case "zh-Hant":
+        return `取得控制權`;
+      case "en-XA":
+        return `[Ţáķé çöñţŕöļ ~~~~]`;
+      case "ar-XB":
+        return `‮Take control‬`;
+    }
+    return `Take control`;
+  }
+  function cardBrowserTaking() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجري إنهاء إجراء فرد الطاقم الحالي…`;
+      case "cs":
+        return `dokončuje se aktuální akce člena posádky…`;
+      case "de":
+        return `die laufende Aktion des Crewmitglieds wird beendet …`;
+      case "es":
+        return `terminando la acción actual del tripulante…`;
+      case "fr":
+        return `fin de l’action en cours de l’équipier…`;
+      case "ja":
+        return `乗組員の現在の操作を終えています…`;
+      case "ko":
+        return `선원의 현재 동작을 마무리하는 중…`;
+      case "pl":
+        return `kończenie bieżącej czynności członka załogi…`;
+      case "pt-BR":
+        return `terminando a ação atual do tripulante…`;
+      case "ru":
+        return `завершается текущее действие члена экипажа…`;
+      case "vi":
+        return `đang hoàn tất thao tác hiện tại của thủy thủ…`;
+      case "zh-Hans":
+        return `正在完成船员当前的操作…`;
+      case "zh-Hant":
+        return `正在完成船員目前的操作…`;
+      case "en-XA":
+        return `[ƒîñîšĥîñĝ ţĥé çŕéŵɱáţé'š çûŕŕéñţ áçţîöñ… ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮finishing the crewmate's current action…‬`;
+    }
+    return `finishing the crewmate's current action…`;
+  }
   function cardBrowserToldApp(input) {
     const site = input.site;
     switch (currentLanguage()) {
@@ -25331,6 +26320,78 @@ var PhoneCardCatalog = (function(exports) {
         return `${site}‮ tried to open another app, which this browser never does. Sign in another way, such as a code.‬`;
     }
     return `${site} tried to open another app, which this browser never does. Sign in another way, such as a code.`;
+  }
+  function cardBrowserToldElsewhere(input) {
+    const site = input.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب ‏${site} مفتاح مرور. لا يعرض Chrome مفتاح المرور إلا على الحاسوب الذي يعمل عليه، فأخبر الموقع بعدم توفر أي منها. ابحث في الصفحة عن خيار كلمة المرور أو الرمز.`;
+      case "cs":
+        return `Web ${site} požádal o přístupový klíč. Chrome zobrazuje přístupový klíč jen na počítači, na kterém běží, a tak webu sdělil, že žádný není k dispozici. Hledejte na stránce heslo nebo kód.`;
+      case "de":
+        return `${site} hat nach einem Passkey gefragt. Chrome zeigt einen Passkey nur auf dem Computer, auf dem es läuft, und hat der Website gesagt, dass keiner verfügbar ist. Such auf der Seite nach einem Passwort oder Code.`;
+      case "es":
+        return `${site} pidió una llave de acceso. Chrome muestra una llave de acceso solo en la computadora donde se ejecuta, así que le dijo al sitio que no hay ninguna disponible. Busca en la página una contraseña o un código.`;
+      case "fr":
+        return `${site} a demandé une clé d’accès. Chrome n’affiche une clé d’accès que sur l’ordinateur où il tourne et a donc indiqué au site qu’aucune n’est disponible. Cherchez sur la page un mot de passe ou un code.`;
+      case "ja":
+        return `${site} がパスキーを求めました。Chrome は自分が動いているコンピューターでしかパスキーを表示しないため、利用できないとサイトに伝えました。ページでパスワードかコードを使う方法を探してください。`;
+      case "ko":
+        return `${site}이(가) 패스키를 요청했어요. Chrome은 실행 중인 컴퓨터에서만 패스키를 보여 주기 때문에 사용할 수 없다고 사이트에 알렸어요. 페이지에서 비밀번호나 코드를 찾아보세요.`;
+      case "pl":
+        return `Strona ${site} poprosiła o klucz dostępu. Chrome pokazuje klucz dostępu tylko na komputerze, na którym działa, więc przekazał stronie, że żaden nie jest dostępny. Poszukaj na stronie hasła lub kodu.`;
+      case "pt-BR":
+        return `${site} pediu uma chave de acesso. O Chrome só mostra uma chave de acesso no computador em que roda, então informou ao site que nenhuma está disponível. Procure na página uma senha ou um código.`;
+      case "ru":
+        return `${site} запросил ключ доступа. Chrome показывает ключ доступа только на компьютере, где работает, поэтому сообщил сайту, что ни один не доступен. Поищите на странице вход по паролю или коду.`;
+      case "vi":
+        return `${site} đã yêu cầu mã khóa. Chrome chỉ hiện mã khóa trên máy tính mà nó đang chạy nên đã báo cho trang rằng không có mã khóa nào. Hãy tìm trên trang cách dùng mật khẩu hoặc mã.`;
+      case "zh-Hans":
+        return `${site} 请求了通行密钥。Chrome 只在它所运行的电脑上显示通行密钥，因此已告知网站没有可用的通行密钥。请在页面上寻找密码或验证码选项。`;
+      case "zh-Hant":
+        return `${site} 要求了密碼金鑰。Chrome 只在它執行的電腦上顯示密碼金鑰，因此已告知網站沒有可用的密碼金鑰。請在頁面上尋找密碼或驗證碼選項。`;
+      case "en-XA":
+        return `[${site} ášķéð ƒöŕ á þáššķéý. Çĥŕöɱé šĥöŵš á þáššķéý öñļý öñ ţĥé çöɱþûţéŕ îţ ŕûñš öñ, šö îţ ţöļð ţĥé šîţé ñöñé îš áṽáîļáƀļé. Ļööķ öñ ţĥé þáĝé ƒöŕ á þáššŵöŕð öŕ á çöðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asked for a passkey. Chrome shows a passkey only on the computer it runs on, so it told the site none is available. Look on the page for a password or a code.‬`;
+    }
+    return `${site} asked for a passkey. Chrome shows a passkey only on the computer it runs on, so it told the site none is available. Look on the page for a password or a code.`;
+  }
+  function cardBrowserToldEngine(input) {
+    const site = input.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب ‏${site} مفتاح مرور. لا توجد مفاتيح مرور في هذا المتصفح، فأخبر الموقع بعدم توفر أي منها. ابحث في الصفحة عن خيار كلمة المرور أو الرمز.`;
+      case "cs":
+        return `Web ${site} požádal o přístupový klíč. Tento prohlížeč žádné přístupové klíče nemá, a tak webu sdělil, že žádný není k dispozici. Hledejte na stránce heslo nebo kód.`;
+      case "de":
+        return `${site} hat nach einem Passkey gefragt. Dieser Browser hat keine Passkeys und hat der Website gesagt, dass keiner verfügbar ist. Such auf der Seite nach einem Passwort oder Code.`;
+      case "es":
+        return `${site} pidió una llave de acceso. Este navegador no tiene llaves de acceso, así que le dijo al sitio que no hay ninguna disponible. Busca en la página una contraseña o un código.`;
+      case "fr":
+        return `${site} a demandé une clé d’accès. Ce navigateur n’a pas de clés d’accès et a donc indiqué au site qu’aucune n’est disponible. Cherchez sur la page un mot de passe ou un code.`;
+      case "ja":
+        return `${site} がパスキーを求めました。このブラウザにはパスキーがないため、利用できないとサイトに伝えました。ページでパスワードかコードを使う方法を探してください。`;
+      case "ko":
+        return `${site}이(가) 패스키를 요청했어요. 이 브라우저에는 패스키가 없어서 사용할 수 없다고 사이트에 알렸어요. 페이지에서 비밀번호나 코드를 찾아보세요.`;
+      case "pl":
+        return `Strona ${site} poprosiła o klucz dostępu. Ta przeglądarka nie ma kluczy dostępu, więc przekazała stronie, że żaden nie jest dostępny. Poszukaj na stronie hasła lub kodu.`;
+      case "pt-BR":
+        return `${site} pediu uma chave de acesso. Este navegador não tem chaves de acesso, então informou ao site que nenhuma está disponível. Procure na página uma senha ou um código.`;
+      case "ru":
+        return `${site} запросил ключ доступа. В этом браузере нет ключей доступа, поэтому он сообщил сайту, что ни один не доступен. Поищите на странице вход по паролю или коду.`;
+      case "vi":
+        return `${site} đã yêu cầu mã khóa. Trình duyệt này không có mã khóa nên đã báo cho trang rằng không có mã khóa nào. Hãy tìm trên trang cách dùng mật khẩu hoặc mã.`;
+      case "zh-Hans":
+        return `${site} 请求了通行密钥。这个浏览器没有通行密钥，因此已告知网站没有可用的通行密钥。请在页面上寻找密码或验证码选项。`;
+      case "zh-Hant":
+        return `${site} 要求了密碼金鑰。這個瀏覽器沒有密碼金鑰，因此已告知網站沒有可用的密碼金鑰。請在頁面上尋找密碼或驗證碼選項。`;
+      case "en-XA":
+        return `[${site} ášķéð ƒöŕ á þáššķéý. Ţĥîš ƀŕöŵšéŕ ĥáš ñö þáššķéýš, šö îţ ţöļð ţĥé šîţé ñöñé îš áṽáîļáƀļé. Ļööķ öñ ţĥé þáĝé ƒöŕ á þáššŵöŕð öŕ á çöðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ asked for a passkey. This browser has no passkeys, so it told the site none is available. Look on the page for a password or a code.‬`;
+    }
+    return `${site} asked for a passkey. This browser has no passkeys, so it told the site none is available. Look on the page for a password or a code.`;
   }
   function cardBrowserUnansweredAsked(input) {
     const site = input.site;
@@ -25439,6 +26500,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Nothing answers at ‬${site}‮, and its crewmate is working now. The page shows here once it answers.‬`;
     }
     return `Nothing answers at ${site}, and its crewmate is working now. The page shows here once it answers.`;
+  }
+  function cardBrowserUsePasskey() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدام مفتاح المرور`;
+      case "cs":
+        return `Použít přístupový klíč`;
+      case "de":
+        return `Passkey verwenden`;
+      case "es":
+        return `Usar llave de acceso`;
+      case "fr":
+        return `Utiliser la clé d’accès`;
+      case "ja":
+        return `パスキーを使う`;
+      case "ko":
+        return `패스키 사용`;
+      case "pl":
+        return `Użyj klucza dostępu`;
+      case "pt-BR":
+        return `Usar chave de acesso`;
+      case "ru":
+        return `Использовать ключ доступа`;
+      case "vi":
+        return `Dùng mã khóa`;
+      case "zh-Hans":
+        return `使用通行密钥`;
+      case "zh-Hant":
+        return `使用密碼金鑰`;
+      case "en-XA":
+        return `[Ûšé þáššķéý ~~~~]`;
+      case "ar-XB":
+        return `‮Use passkey‬`;
+    }
+    return `Use passkey`;
   }
   function cardBrowserWord() {
     switch (currentLanguage()) {
@@ -352913,6 +354009,14 @@ var PhoneCardCatalog = (function(exports) {
     cardBrowserAddressPrivate,
     cardBrowserAddressUpdate,
     cardBrowserAddressWords,
+    cardBrowserAllowOnce,
+    cardBrowserAskCamera,
+    cardBrowserAskCameraMicrophone,
+    cardBrowserAskClipboard,
+    cardBrowserAskMicrophone,
+    cardBrowserAskNotifications,
+    cardBrowserAskPasskey,
+    cardBrowserAskPasskeyShown,
     cardBrowserBack,
     cardBrowserBackToCard,
     cardBrowserBlockedInsecure,
@@ -352921,6 +354025,7 @@ var PhoneCardCatalog = (function(exports) {
     cardBrowserBlockedLocalHeld,
     cardBrowserBlockedPolicy,
     cardBrowserBlockedPrivate,
+    cardBrowserClosePage,
     cardBrowserControlName,
     cardBrowserCopyAddress,
     cardBrowserCrewmateCannotSee,
@@ -352948,6 +354053,7 @@ var PhoneCardCatalog = (function(exports) {
     cardBrowserManage,
     cardBrowserMore,
     cardBrowserNone,
+    cardBrowserNotNow,
     cardBrowserNotRead,
     cardBrowserNotSecure,
     cardBrowserNumber1,
@@ -352966,6 +354072,7 @@ var PhoneCardCatalog = (function(exports) {
     cardBrowserNumber7,
     cardBrowserNumber8,
     cardBrowserNumber9,
+    cardBrowserOpenAgain,
     cardBrowserOpenAgainCaption,
     cardBrowserOpenFailed,
     cardBrowserOpenOverHttp,
@@ -352980,14 +354087,34 @@ var PhoneCardCatalog = (function(exports) {
     cardBrowserRecord,
     cardBrowserReload,
     cardBrowserReport,
+    cardBrowserReturnControl,
+    cardBrowserReturnNotice,
     cardBrowserReturnWordsTooLong,
+    cardBrowserRuleAsk,
+    cardBrowserRuleAutomatic,
+    cardBrowserRuleLegend,
+    cardBrowserShowChrome,
     cardBrowserSignInChanged,
+    cardBrowserStaleReplaced,
+    cardBrowserStaleRestarted,
     cardBrowserStop,
+    cardBrowserStoppedCaptain,
+    cardBrowserStoppedCrewmate,
+    cardBrowserStoppedGone,
+    cardBrowserStoppedIdle,
+    cardBrowserStoppedKept,
+    cardBrowserStoppedTaskClosed,
+    cardBrowserStoppedTaskClosedDetail,
     cardBrowserSurface,
+    cardBrowserTakeControl,
+    cardBrowserTaking,
     cardBrowserToldApp,
+    cardBrowserToldElsewhere,
+    cardBrowserToldEngine,
     cardBrowserUnansweredAsked,
     cardBrowserUnansweredStarting,
     cardBrowserUnansweredWorking,
+    cardBrowserUsePasskey,
     cardBrowserWord,
     cardCaptainStepsLead,
     cardCarefulConfirm,
@@ -362071,6 +363198,14 @@ var PhoneCardCatalog = (function(exports) {
     "cardBrowserAddressPrivate": ["site"],
     "cardBrowserAddressUpdate": [],
     "cardBrowserAddressWords": [],
+    "cardBrowserAllowOnce": [],
+    "cardBrowserAskCamera": ["site"],
+    "cardBrowserAskCameraMicrophone": ["site"],
+    "cardBrowserAskClipboard": ["site"],
+    "cardBrowserAskMicrophone": ["site"],
+    "cardBrowserAskNotifications": ["site"],
+    "cardBrowserAskPasskey": ["site"],
+    "cardBrowserAskPasskeyShown": ["site"],
     "cardBrowserBack": [],
     "cardBrowserBackToCard": [],
     "cardBrowserBlockedInsecure": ["site"],
@@ -362079,6 +363214,7 @@ var PhoneCardCatalog = (function(exports) {
     "cardBrowserBlockedLocalHeld": ["site"],
     "cardBrowserBlockedPolicy": ["site"],
     "cardBrowserBlockedPrivate": ["site"],
+    "cardBrowserClosePage": [],
     "cardBrowserControlName": ["action", "holder"],
     "cardBrowserCopyAddress": [],
     "cardBrowserCrewmateCannotSee": [],
@@ -362106,6 +363242,7 @@ var PhoneCardCatalog = (function(exports) {
     "cardBrowserManage": [],
     "cardBrowserMore": [],
     "cardBrowserNone": ["place"],
+    "cardBrowserNotNow": [],
     "cardBrowserNotRead": [],
     "cardBrowserNotSecure": [],
     "cardBrowserNumber1": [],
@@ -362124,6 +363261,7 @@ var PhoneCardCatalog = (function(exports) {
     "cardBrowserNumber7": [],
     "cardBrowserNumber8": [],
     "cardBrowserNumber9": [],
+    "cardBrowserOpenAgain": [],
     "cardBrowserOpenAgainCaption": [],
     "cardBrowserOpenFailed": ["place"],
     "cardBrowserOpenOverHttp": [],
@@ -362138,14 +363276,34 @@ var PhoneCardCatalog = (function(exports) {
     "cardBrowserRecord": [],
     "cardBrowserReload": [],
     "cardBrowserReport": [],
+    "cardBrowserReturnControl": [],
+    "cardBrowserReturnNotice": [],
     "cardBrowserReturnWordsTooLong": [],
+    "cardBrowserRuleAsk": [],
+    "cardBrowserRuleAutomatic": [],
+    "cardBrowserRuleLegend": ["place", "site"],
+    "cardBrowserShowChrome": [],
     "cardBrowserSignInChanged": [],
+    "cardBrowserStaleReplaced": [],
+    "cardBrowserStaleRestarted": [],
     "cardBrowserStop": [],
+    "cardBrowserStoppedCaptain": [],
+    "cardBrowserStoppedCrewmate": [],
+    "cardBrowserStoppedGone": [],
+    "cardBrowserStoppedIdle": [],
+    "cardBrowserStoppedKept": [],
+    "cardBrowserStoppedTaskClosed": [],
+    "cardBrowserStoppedTaskClosedDetail": [],
     "cardBrowserSurface": [],
+    "cardBrowserTakeControl": [],
+    "cardBrowserTaking": [],
     "cardBrowserToldApp": ["site"],
+    "cardBrowserToldElsewhere": ["site"],
+    "cardBrowserToldEngine": ["site"],
     "cardBrowserUnansweredAsked": ["site"],
     "cardBrowserUnansweredStarting": ["site"],
     "cardBrowserUnansweredWorking": ["site"],
+    "cardBrowserUsePasskey": [],
     "cardBrowserWord": [],
     "cardCaptainStepsLead": [],
     "cardCarefulConfirm": ["handle"],
@@ -371234,6 +372392,14 @@ var PhoneCardCatalog = (function(exports) {
     cardBrowserAddressPrivate,
     cardBrowserAddressUpdate,
     cardBrowserAddressWords,
+    cardBrowserAllowOnce,
+    cardBrowserAskCamera,
+    cardBrowserAskCameraMicrophone,
+    cardBrowserAskClipboard,
+    cardBrowserAskMicrophone,
+    cardBrowserAskNotifications,
+    cardBrowserAskPasskey,
+    cardBrowserAskPasskeyShown,
     cardBrowserBack,
     cardBrowserBackToCard,
     cardBrowserBlockedInsecure,
@@ -371242,6 +372408,7 @@ var PhoneCardCatalog = (function(exports) {
     cardBrowserBlockedLocalHeld,
     cardBrowserBlockedPolicy,
     cardBrowserBlockedPrivate,
+    cardBrowserClosePage,
     cardBrowserControlName,
     cardBrowserCopyAddress,
     cardBrowserCrewmateCannotSee,
@@ -371269,6 +372436,7 @@ var PhoneCardCatalog = (function(exports) {
     cardBrowserManage,
     cardBrowserMore,
     cardBrowserNone,
+    cardBrowserNotNow,
     cardBrowserNotRead,
     cardBrowserNotSecure,
     cardBrowserNumber1,
@@ -371287,6 +372455,7 @@ var PhoneCardCatalog = (function(exports) {
     cardBrowserNumber7,
     cardBrowserNumber8,
     cardBrowserNumber9,
+    cardBrowserOpenAgain,
     cardBrowserOpenAgainCaption,
     cardBrowserOpenFailed,
     cardBrowserOpenOverHttp,
@@ -371301,14 +372470,34 @@ var PhoneCardCatalog = (function(exports) {
     cardBrowserRecord,
     cardBrowserReload,
     cardBrowserReport,
+    cardBrowserReturnControl,
+    cardBrowserReturnNotice,
     cardBrowserReturnWordsTooLong,
+    cardBrowserRuleAsk,
+    cardBrowserRuleAutomatic,
+    cardBrowserRuleLegend,
+    cardBrowserShowChrome,
     cardBrowserSignInChanged,
+    cardBrowserStaleReplaced,
+    cardBrowserStaleRestarted,
     cardBrowserStop,
+    cardBrowserStoppedCaptain,
+    cardBrowserStoppedCrewmate,
+    cardBrowserStoppedGone,
+    cardBrowserStoppedIdle,
+    cardBrowserStoppedKept,
+    cardBrowserStoppedTaskClosed,
+    cardBrowserStoppedTaskClosedDetail,
     cardBrowserSurface,
+    cardBrowserTakeControl,
+    cardBrowserTaking,
     cardBrowserToldApp,
+    cardBrowserToldElsewhere,
+    cardBrowserToldEngine,
     cardBrowserUnansweredAsked,
     cardBrowserUnansweredStarting,
     cardBrowserUnansweredWorking,
+    cardBrowserUsePasskey,
     cardBrowserWord,
     cardCaptainStepsLead,
     cardCarefulConfirm,

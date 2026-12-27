@@ -230,7 +230,9 @@ extension PhoneJourney {
                       app.debugDescription)
         let browser = app.buttons["card-action-browser"]
         reveal(browser); tapOnPhone(browser)
-        XCTAssertTrue(app.staticTexts["Do this on Test Mac mini."].waitForPresence(timeout: 10))
+        // Outside request #1382: its press takes a page, so this phone, which has no passcode, refuses before sending it.
+        XCTAssertTrue(app.staticTexts["Set a passcode on this phone or tablet before you take control of a task's browser."].waitForPresence(timeout: 10),
+                      app.debugDescription)
 
         _ = try await home("offline")
         outOfReach()

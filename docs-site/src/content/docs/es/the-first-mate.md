@@ -90,7 +90,7 @@ Un botón que espera tu clic, como una fusión, necesita tu sí: tu primer ofici
 Cualquier otra cosa entre medias, como que otra tarjeta pase al frente o que la tarjeta cambie, apaga la luz y no pulsa nada.
 Algunos botones siguen siendo tu propio clic incluso así: permitir siempre o hacer permanente un sí, una fusión saltándose las reglas de la rama, un paso que ejecutas en Terminal, guardar o traer secretos y los botones que abren Ajustes.
 Con los modelos en vivo de Gemini y Nova Sonic, que no marcan dónde empiezan tus turnos de habla, un botón que espera tu clic sigue siendo tu clic.
-En una llamada desde un teléfono, los botones que abren Ajustes, te pasan el navegador de una tarea o deciden una solicitud de secretos esperan tu clic en el ordenador.
+En una llamada desde un teléfono, los botones que abren Ajustes o deciden una solicitud de secretos esperan tu clic en el ordenador, y el que te pasa el navegador de una tarea espera tu toque en el teléfono.
 Una tarjeta que pides por su título pasa al frente esté donde esté, aunque la hayas apartado o se muestre dentro de la tarjeta de una automatización.
 No hace falta que digas el título exacto: nombra la tarjeta con tus propias palabras, por su tarea, la clave de su tarea o dónde está.
 Si tus palabras encajan con más de una tarjeta, te pregunta cuál quieres, y si no encaja ninguna, te lo dice y nombra la más parecida.

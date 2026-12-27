@@ -105,7 +105,7 @@ try {
   // JSX in the head), so these name only the shapes this reading takes from them.
   const { taskTabFactsOf, taskTabsOf } = await runner.import<{
     taskTabFactsOf: (task: TaskDetail) => unknown;
-    taskTabsOf: (browser: null, facts: unknown) => Array<{ kind: string; label: string; count?: number }>;
+    taskTabsOf: (browser: TaskDetail["browser"], facts: unknown) => Array<{ kind: string; label: string; count?: number }>;
   }>(join(REPO_ROOT, "src/renderer/src/cards/taskTabs.ts"));
   const { taskFilesOf } = await runner.import<typeof import("../src/shared/taskFiles.ts")>(join(REPO_ROOT, "src/shared/taskFiles.ts"));
   const { TASK_TIME_LANES, taskTimeOf } = await runner.import<typeof import("../src/shared/taskTime.ts")>(join(REPO_ROOT, "src/shared/taskTime.ts"));
@@ -1097,7 +1097,8 @@ try {
       const question = end && !refusal ? dropQuestionOf(row.key, end, effects) : null;
       return { name, row, live: live ? { text: "", since: live.since } : null, bar, pillTone: recordPillToneOf(row),
         status: { mark: read.mark, word: read.word, reason }, notice: start.notice,
-        tabs: taskTabsOf(null, taskTabFactsOf(row)).map((tab) => ({ kind: tab.kind, label: tab.label, count: tab.count })),
+        // The phone draws one tab named Browser for every page, so its pages and titles stay out of the reading.
+        tabs: taskTabsOf(row.browser?.state === "stopped" ? row.browser : row.browser && { ...row.browser, title: "", pages: undefined }, taskTabFactsOf(row)).map((tab) => ({ kind: tab.kind, label: tab.label, count: tab.count })),
         files: filesReading(row),
         crew: crewStateOf(row, live ? { taskId: row.id, text: "", since: live.since } : null),
         attention: recordAttentionOf(row, now),

@@ -603,14 +603,24 @@ On the back a sent reply's notes take the same row with a quiet bar, naming what
 A lit part, on the Mac and the phone alike, is a rounded tint reaching 4 points past its words inside the body's own inset, and a queued part's bar sits in that inset where its words start, on the right in a right-to-left language.
 A link in the body, an address written as words among them (`docs/card-authoring.md`), opens in the device's default browser, and a draft button puts its words at the start of the message box, unsent.
 A block of text to take out shows the bridge's Copy in its corner (`docs/card-authoring.md`, "Text to take out"); a tap copies its shown text through the web view, and where WebKit refuses the copy the page hands the text to `UIPasteboard` inside the captain's own tap (`copy` in `cardHost.ts`, `CardWebView`).
-A crewmate's browser on its card is a strip naming Browser, the page's site and who is driving, read from its task's record; its button names the computer.
+A crewmate's browser on its card is a strip naming Browser, the page's site and who is driving, read from its task's record; its button opens the browser on the phone ("A task's browser" below).
 Its line wraps and is never cut: the button goes under it, and then the label above it, where sharing the row would leave the line less than 200 points at the default Text Size, as beside Open browser on an upright iPhone (`PhoneBrowserRow`, `PhoneBrowserRowTests`).
-A request to take over a crewmate's browser stays on Home with its thread while the captain holds its page on a computer, as it stays docked beside the page there (`docs/task-browser.md`, "The request beside the page"): its strip reads you have control, its open-browser choice names the computer and sends nothing, and a reply from its field rides the card's thread, so it shows in the column beside the page and reaches the crewmate with the fact that the captain holds its browser (`browserHeld` on `thread-reply`).
+A request to take over a crewmate's browser stays on Home with its thread while the captain holds its page on a computer,
+as it stays docked beside the page there (`docs/task-browser.md`,
+"The request beside the page"):
+its strip reads you have control,
+its open-browser choice opens the page again,
+and a reply from its field rides the card's thread,
+so it shows in the column beside the page and reaches the crewmate with the fact that the captain holds its browser (`browserHeld` on `thread-reply`).
 The strip reads its task's record again whenever the board row's turn or last write moves (`PhoneRecord.browserLineRead`), since the computer notes each take and return of the browser on the record while the crewmate's turn stays as it was.
 It reads it again each time the computer comes in reach too, because the cards that draw it can land before reach, when a record's read is refused, and the board can land before reach or come back unchanged.
 `PhoneBrowserStripTests` holds the computer's answer to the feed read until the board has landed, then checks the line gets its words once the phone is in reach.
 A lone or marked card stays; an ordinary reply with another card declares its departure to the core.
-Settings and browser doors name the computer where they must be used and send no action, and so do a Secrets card's own choices, which need the computer's confirmation, except a bring's Don't bring and Read it, which hand nothing out and are sent like any other choice.
+Settings doors name the computer where they must be used and send no action,
+and so do a Secrets card's own choices,
+which need the computer's confirmation,
+except a bring's Don't bring and Read it,
+which hand nothing out and are sent like any other choice.
 A Secrets use's approval card instead shows the phone's own Only this time and Not now,
 and Allow for this task when the home's `formats` lists the task kind and every use on the card can take it;
 a card that gives a secret to a connection or a key field shows its one Allow instead of both;
@@ -1466,6 +1476,41 @@ Stop ends a running turn and keeps its task steerable; Continue is offered only 
 Unlike the Mac's, the record stays open after Start, Start again, Drop task and Stop, since it already shows their result.
 Tool results open on demand through their published read.
 Tags shows the tags the task carries, or No tags, once its project has tags or it carries one, as the Mac's record does; the phone offers no Edit tags.
+
+### A task's browser
+
+The phone shows a task's browser and takes it over (`docs/task-browser.md`, "From a phone").
+`PhoneBrowserPage` in the shared package holds the page's fact, its newest picture and every ask; `PhoneBrowserScreen` and `PhoneBrowserSurface` draw it.
+
+It opens three ways, each over the whole app, and all of them show one page:
+
+- **A request card's open-browser choice** asks for Face ID, a fingerprint or the passcode, then sends the card's ordinary press, which takes the page.
+  A swipe never throws it (`PhoneSwipeToDecide.opensBrowser`), since the press opens a page rather than answers.
+- **A card's strip** opens the page to watch.
+- **The record's Browser tab**, shown while the task has a browser or one that stopped, draws the page in the record with Take control and a way to the whole screen.
+
+The screen's top holds the site, which opens the address field while the captain holds the page, and a menu with Back, Forward, Reload, Copy page address, each open page and Stop browser.
+Under it sits at most one line of what the desktop's view says there: a site's ask with its answers, an address the browser refused, Open over http, or The crewmate cannot see this page.
+The page's own dialog comes up as the desktop's does, and a request card's steps and its reply field sit behind one line under the page.
+Return control opens a sheet with the desktop's question about later tasks, Hide this page when the page offers it, and the return notice.
+
+One finger scrolls the page, a pinch zooms the picture and two fingers move a zoomed one; a tap presses there, and a long press offers iOS's own Copy, Paste and Select All.
+A focused field raises a hidden text field whose content type follows the field's kind,
+so iOS offers saved passwords and texted codes;
+it neither corrects nor predicts,
+and an iPad's or a paired keyboard's keys go to the page as the desktop's view sends them.
+The page keeps its size while the keyboard is up, and the picture moves so the field stays in sight (`PhoneBrowserGlass`).
+
+While the app is not in front, a cover hides the page from the app switcher, the watch stops and the picture is dropped; control stays with the captain.
+Nothing of a page or of what is typed is written to disk, the log or a report.
+
+`PhoneBrowserTests` holds the rules:
+no take without a fresh confirmation,
+in every order of five answers;
+no input to a page the captain does not hold or is not looking at;
+and a touch on the drawn page landing on that same place of the page at any zoom.
+The `browser` part (`PhoneJourney`) signs in to a local test site with a password and a code in an installed Chrome, returns control and checks the crewmate was woken once.
+
 ### The computer by its name
 
 Once the phone has joined a computer, the phone's own words name that computer by the name its welcome gave (`ReadOnlySession.mac.name`) instead of "your computer" or "this computer": out of reach, refused, a change that failed, the update line, Settings' capability and conversation lines, Forget and Leave, a panel file's wait, swiping, a recording that failed and an approval still waiting.

@@ -28,6 +28,8 @@ extension EnvironmentValues {
     var restoring: String?
     /// INF-1524: a task key pressed on a card, for Tasks to open its record.
     var openTask: String?
+    /// A task's browser over the whole app, which a card's press or strip opened.
+    var browser: PhoneBrowserOpening?
     /// INF-2935: a closed card a task record's Cards row read again, for Home to show as a past card.
     var pastCard: String?
     /// A record tab a call's voice asked for, which the task's record shows once Tasks opens it (`openTask`).
@@ -634,6 +636,9 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         }
         .sheet(item: Binding(get: { messageContext.linkInput }, set: { messageContext.linkInput = $0 })) { opening in
             PhoneLinkInputSheet(session: session, opening: opening).environment(messageContext)
+        }
+        .fullScreenCover(item: Binding(get: { messageContext.browser }, set: { messageContext.browser = $0 })) { opening in
+            PhoneBrowserScreen(opening: opening, session: session) { messageContext.browser = nil }
         }
         .modifier(PhoneCardMenus(home: PhoneHomeMenus(session: session, context: messageContext)))
         // The first reading is the layout the workspace opens in, so the bar starts there.

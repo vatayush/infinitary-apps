@@ -121,6 +121,4 @@ export const PHONE_VOICE_MOVE_REFUSALS = {
   noTask: "The card in front belongs to no task, so it has no tabs",
   // i18n-exempt: served to the call's voice, a model, never shown
   noTab: "The card's task has no such tab on the phone",
-  // i18n-exempt: served to the call's voice, a model, never shown
-  noBrowserTab: "The phone has no Browser tab; the task's browser shows on the computer",
 } as const;

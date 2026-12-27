@@ -53,8 +53,6 @@ extension PhoneCards {
             guard !aside.isEmpty else { return .refused(No.nothingPutAside) }
             for id in aside { Task { try? await session.change(.bringBack(card: id), .minimize, [.string(id), .bool(false)]) } }
             return await landed { !session.cards.contains { aside.contains($0.id) && $0.minimized } }
-        case "cards.show-browser":
-            return voiceFront == nil ? .refused(No.noCard) : .refused(No.noBrowserTab)
         case "cards.next-tab", "cards.previous-tab":
             return recordTab { record in
                 let at = record.tabs.firstIndex(of: record.tab) ?? 0

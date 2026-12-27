@@ -210,3 +210,22 @@ Vous le regardez et en prenez le contrôle depuis n’importe quelle fenêtre, c
 Cet ordinateur garde ses propres sites connectés, et la liste des [sites privés](#private-sites) s’y applique aussi.
 Une page là-bas qui demande un fichier pendant que vous avez le contrôle attend l’équipier, car le sélecteur de fichiers d’Infinitary ne peut pas joindre cet ordinateur.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/).
+
+## Depuis votre téléphone ou votre tablette {#from-your-phone-or-tablet}
+
+Les apps Infinitary pour iPhone, iPad et Android affichent aussi le navigateur d’une tâche : vous pouvez donc vous connecter à un site avec votre seul téléphone sous la main.
+Appuyez sur le bouton d’une carte de demande, comme « Ouvrir le navigateur et se connecter », ou sur **Ouvrir le navigateur** sur une carte, ou choisissez **Navigateur** dans le dossier de la tâche.
+
+Chaque fois que vous prenez le contrôle, votre téléphone demande d’abord Face ID, votre empreinte ou votre code.
+La page s’adapte ensuite à votre téléphone :
+
+- touchez pour appuyer, faites glisser un doigt pour défiler et pincez pour agrandir l’image ;
+- touchez un champ pour écrire, avec le clavier et les mots de passe enregistrés de votre téléphone ;
+- gardez un doigt sur la page pour copier et coller.
+
+**Rendre le contrôle** demande ce que les tâches suivantes peuvent faire, comme sur votre ordinateur, et l’équipier continue.
+
+Si vous quittez l’app, vous gardez le contrôle, et chacune de vos fenêtres peut le rendre.
+Le sélecteur d’apps ne montre pas la page, et votre téléphone n’enregistre ni les images de la page ni ce que vous tapez.
+Pour utiliser une clé d’accès ou donner un fichier à la page, prenez le contrôle depuis un ordinateur.
+Si un site permet aussi de se connecter avec un code court, l’équipier peut vous le proposer sur sa carte.

@@ -215,7 +215,7 @@ struct PhoneAfterMerge: View {
 }
 
 /// INF-1524 piece 4: a crewmate's browser on its card, as the Mac's strip names it: Browser, the page's site and who is
-/// driving, read from its task's record. The browser itself stays on the computer. INF-4578 piece 2: a request stays up
+/// driving, read from its task's record. Its button shows the page over the app. INF-4578 piece 2: a request stays up
 /// while the captain holds its page there, so the line reads the record again as the take and the return land, and each
 /// time the computer comes in reach (INF-14068).
 struct PhoneBrowserStrip: View {
@@ -249,13 +249,7 @@ struct PhoneBrowserStrip: View {
         if fact["state"].text == "stopped" {
             line = (site, PhoneCardWords.stopLineWords[fact["stopped"].text ?? ""] ?? ""); return
         }
-        // The Mac's browserDriverOf: who holds it, else the crewmate while its turn runs, else nobody.
-        let driver: String
-        if let control = fact["control"].text { driver = control }
-        else if detail["workPosture"] != .null {
-            driver = detail["workPosture"]["state"].text == "active" && detail["workPosture"]["reason"].text == "turn" ? "crewmate" : "nobody"
-        } else { driver = ["running", "starting"].contains(detail["activity"].text ?? "") ? "crewmate" : "nobody" }
-        line = (site, PhoneCardWords.driverWords[driver] ?? "")
+        line = (site, PhoneCardWords.driverWords[PhoneBrowserFact.driver(detail)] ?? "")
     }
 }
 

@@ -240,6 +240,7 @@ object PhoneRecord {
         data class files(val number: Int) : Tab
         data object activity : Tab
         data object crewmate : Tab
+        data object browser : Tab
 
         val label: String
             get() = when (this) {
@@ -249,6 +250,7 @@ object PhoneRecord {
                 is files -> PhoneMessages.taskTabFiles()
                 activity -> PhoneRecordWords.activity
                 crewmate -> PhoneRecordWords.crewmate
+                browser -> PhoneMessages.phoneCardBrowser()
             }
         val id: String
             get() = when (this) {
@@ -258,6 +260,7 @@ object PhoneRecord {
                 is files -> "files"
                 activity -> "activity"
                 crewmate -> "crewmate"
+                browser -> "browser"
             }
         /** The number beside a tab's name: Cards' and Files'. */
         val count: Int?
@@ -271,10 +274,10 @@ object PhoneRecord {
     /**
      * Info, then Timeline once the record has an Activity line and the computer sent where its time went, Cards with its
      * count once the task showed one, Files with its count once a card held a file, picture, recording or sound clip,
-     * Activity once it has a line, Crewmate once a crewmate ran it; none while there is only Info. The captain placed
-     * Files on INF-9315: "Info, Cards, Files, Activity, Crewmate, Browser", and Timeline next to Info on the plan for
-     * outside request #457. A computer on an older app sends no time, so its records show no Timeline. `files` is the
-     * Files tab's count, `PhoneTaskFiles.list(task.cards).count`.
+     * Activity once it has a line, Crewmate once a crewmate ran it, Browser once its crewmate opened one; none while there
+     * is only Info. The captain placed Files on INF-9315: "Info, Cards, Files, Activity, Crewmate, Browser", and Timeline
+     * next to Info on the plan for outside request #457. A computer on an older app sends no time, so its records show no
+     * Timeline. `files` is the Files tab's count, `PhoneTaskFiles.list(task.cards).count`.
      */
     fun tabs(task: PhoneTask, files: Int): List<Tab> {
         val tabs = mutableListOf<Tab>(Tab.info)
@@ -285,6 +288,7 @@ object PhoneRecord {
         if (files > 0) tabs += Tab.files(files)
         if (activity) tabs += Tab.activity
         if (task.startedAt != null) tabs += Tab.crewmate
+        if (task.browser != null) tabs += Tab.browser
         return if (tabs.size > 1) tabs else emptyList()
     }
 
@@ -647,12 +651,7 @@ object PhoneRecord {
         if (fact.isNull || fact["session"] != attachment["session"] || fact["generation"] != attachment["generation"]) return BrowserLine.Stale
         val site = fact["site"].text
         if (fact["state"].text == "stopped") return BrowserLine.Stopped(site, fact["stopped"].text ?: "")
-        val posture = detail["workPosture"]
-        val driver = fact["control"].text
-            ?: if (!posture.isNull) {
-                if (posture["state"].text == "active" && posture["reason"].text == "turn") "crewmate" else "nobody"
-            } else if (detail["activity"].text == "running" || detail["activity"].text == "starting") "crewmate" else "nobody"
-        return BrowserLine.Driven(site, driver)
+        return BrowserLine.Driven(site, PhoneBrowserFact.driver(detail))
     }
 
     // MARK: The Crewmate tab

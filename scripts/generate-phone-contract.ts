@@ -81,6 +81,10 @@ const requests = {
   // INF-10525: the phone answers a move's reach check the home asks it by `inf:view:ask` (docs/ios.md, "Moving the first mate").
   viewAnswer: "inf:view:answer",
   devicesAddedAddressAdd: "inf:devices:added-address:add",
+  // A task's browser, watched and driven from the phone (docs/task-browser.md, "From a phone").
+  browserWatch: "inf:browser:watch", browserUnwatch: "inf:browser:unwatch", browserSize: "inf:browser:size",
+  browserInput: "inf:browser:input", browserTake: "inf:browser:take", browserReturn: "inf:browser:return",
+  browserAsk: "inf:browser:ask", browserStop: "inf:browser:stop", browserReopen: "inf:browser:reopen",
   // A Report sheet's facts and its Send (docs/sharing.md, "A report of a model's words").
   reportPreview: "inf:settings:sharing:report-preview", report: "inf:settings:sharing:report",
   // A card shared as a link (docs/card-links.md, "Sharing from a phone"): the first mate's computer builds, seals and
@@ -230,6 +234,22 @@ try {
       : `    public static let ${name} = ${JSON.stringify(words)}`).join("\n")}\n}\n`;
   const callLive = "inf:call:live";
   if (!contract.pushes[callLive]) throw new Error(`The home pushes no ${callLive}`);
+  // The phone asks for pictures at its own pace only of a home that lists the first, and lists the second itself, so
+  // its home holds a page's dialog for the person's answer.
+  const browserPicturesChange = "paced-browser-pictures";
+  const browserDialogsChange = "browser-page-dialogs";
+  for (const change of [browserPicturesChange, browserDialogsChange])
+    if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${change}.md`))) throw new Error(`No contract change ${change}`);
+  const browserFrame = "inf:browser:frame";
+  if (!contract.pushes[browserFrame]) throw new Error(`The home pushes no ${browserFrame}`);
+  const browserOwner = await runner.import<typeof import("../src/shared/taskBrowser.ts")>(join(REPO_ROOT, "src/shared/taskBrowser.ts"));
+  const browserFacts = {
+    browserPictures: browserPicturesChange, browserDialogs: browserDialogsChange, browserFrame,
+    browserPictureGapMs: browserOwner.TASK_BROWSER_PICTURE_GAP_MIN_MS, browserPasteMax: browserOwner.TASK_BROWSER_PASTE_MAX,
+    browserPageMinWidth: browserOwner.TASK_BROWSER_PAGE_MIN.width, browserPageMinHeight: browserOwner.TASK_BROWSER_PAGE_MIN.height,
+    browserPageMaxWidth: browserOwner.TASK_BROWSER_PAGE_MAX.width, browserPageMaxHeight: browserOwner.TASK_BROWSER_PAGE_MAX.height,
+    browserDialogTextMax: browserOwner.TASK_BROWSER_DIALOG_TEXT_MAX,
+  };
   const { CALL_AUDIO_IN_RATE, CALL_AUDIO_OUT_RATE } = await runner.import<typeof import("../src/shared/liveVoice.ts")>(join(REPO_ROOT, "src/shared/liveVoice.ts"));
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${callsOfferedChange}.md`))) throw new Error(`No contract change ${callsOfferedChange}`);
   // INF-6763's plan, part 3: the phone offers the revert icon and Edit only to a home that lists this change, and
@@ -424,6 +444,7 @@ public enum PhoneContract {
     public static let callOutput = ${JSON.stringify(callOutputChange)}
     public static let callBetweenParts = ${JSON.stringify(callBetweenPartsChange)}
     public static let callLive = ${JSON.stringify(callLive)}
+${Object.entries(browserFacts).map(([name, value]) => `    public static let ${name} = ${JSON.stringify(value)}`).join("\n")}
     public static let callAudioInRate = ${CALL_AUDIO_IN_RATE}
     public static let callAudioOutRate = ${CALL_AUDIO_OUT_RATE}
     public static let takeBackMessage = ${JSON.stringify(takeBackChange)}
@@ -696,6 +717,7 @@ public enum PhoneContract {
     }).map(([name, value]) => ktConst(name, value)),
     `    val googlePlayPage: String? = ${GOOGLE_PLAY_PAGE === null ? "null" : JSON.stringify(GOOGLE_PLAY_PAGE)}`,
     ktConst("homeUpdateFolded", HOME_UPDATE_FOLDED),
+    ...Object.entries(browserFacts).map(([name, value]) => ktConst(name, value)),
     ktConst("homeUpdateSaveMinutes", UPDATE_SAVE_LIMIT_MS / 60_000),
     ktConst("connectionPort", CONNECTION_PORT),
     ...Object.entries({

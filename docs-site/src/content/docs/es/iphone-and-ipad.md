@@ -62,6 +62,7 @@ Con dos proyectos o más, **Filtro** a la derecha de la barra superior centra el
 
 - **Inicio** muestra tus tarjetas, una a la vez; desliza para pasar a la siguiente.
   Responde una tarjeta en el teléfono como lo harías en tu computadora.
+  Cuando una tarjeta te pide iniciar sesión en el navegador de una tarea, también puedes hacerlo en el teléfono; consulta [Desde tu teléfono o tableta](/es/the-crews-browser/#from-your-phone-or-tablet).
 - **Tareas** enumera tus tareas en los mismos grupos que tu computadora, como **Esperándote**, **Trabajando** y **En cola**.
   Toca una tarea para abrir su tarjeta o su registro, donde puedes iniciarla o continuarla.
 - **Actividad** muestra lo que pasó, lo más reciente abajo.

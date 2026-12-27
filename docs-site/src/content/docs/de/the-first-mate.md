@@ -90,7 +90,7 @@ Eine Schaltfläche, die auf deinen Klick wartet, etwa ein Merge, braucht dein Ja
 Alles andere dazwischen, etwa eine andere Karte vorne oder eine geänderte Karte, löscht die Hervorhebung und drückt nichts.
 Einige Schaltflächen bleiben auch dann dein eigener Klick: immer erlauben oder ein Ja dauerhaft machen, ein Merge an den Branch-Regeln vorbei, ein Schritt, den du im Terminal ausführst, Geheimnisse speichern oder hereinholen und Schaltflächen, die die Einstellungen öffnen.
 Mit den Live-Modellen von Gemini und Nova Sonic, die nicht markieren, wo deine Redebeiträge beginnen, bleibt eine Schaltfläche, die auf deinen Klick wartet, dein Klick.
-Bei einem Anruf vom Telefon warten Schaltflächen, die die Einstellungen öffnen, dir den Browser einer Aufgabe übergeben oder über eine Anfrage zu Geheimnissen entscheiden, auf deinen Klick am Computer.
+Bei einem Anruf vom Telefon warten Schaltflächen, die die Einstellungen öffnen oder über eine Anfrage zu Geheimnissen entscheiden, auf deinen Klick am Computer, und eine, die dir den Browser einer Aufgabe übergibt, wartet auf deinen Tipp am Telefon.
 Eine Karte, die du nach ihrem Titel nennst, kommt nach vorn, wo immer sie ist, auch wenn du sie beiseitegelegt hast oder sie in der Karte einer Automatisierung gezeigt wird.
 Du musst den Titel nicht genau sagen: Nenn die Karte mit deinen eigenen Worten, nach ihrer Aufgabe, dem Kürzel ihrer Aufgabe oder danach, wo sie liegt.
 Passen deine Worte zu mehr als einer Karte, fragt er, welche du meinst, und passt keine, sagt er das und nennt die nächstliegende.

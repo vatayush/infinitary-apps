@@ -122,7 +122,6 @@ internal class PhoneVoiceMover(private val session: PhoneSession, private val sc
                 for (id in aside) scope.launch { runCatching { session.bringBack(id) } }
                 landed { session.cards.value.none { it.id in aside && it.minimized } }
             }
-            "cards.show-browser" -> PhoneVoiceMoved.Refused(if (front() == null) no.noCard else no.noBrowserTab)
             "cards.next-tab", "cards.previous-tab" -> recordTab { record ->
                 val at = record.tabs.indexOf(record.tab).coerceAtLeast(0)
                 val step = if (move.move == "cards.next-tab") 1 else -1

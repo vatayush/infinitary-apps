@@ -775,6 +775,14 @@ public enum PhoneMessages {
     public static func `cardBrowserAddressPrivate`(`site`: String) -> String { PhoneWords.format("cardBrowserAddressPrivate", [`site`]) }
     public static func `cardBrowserAddressUpdate`() -> String { PhoneWords.format("cardBrowserAddressUpdate", []) }
     public static func `cardBrowserAddressWords`() -> String { PhoneWords.format("cardBrowserAddressWords", []) }
+    public static func `cardBrowserAllowOnce`() -> String { PhoneWords.format("cardBrowserAllowOnce", []) }
+    public static func `cardBrowserAskCamera`(`site`: String) -> String { PhoneWords.format("cardBrowserAskCamera", [`site`]) }
+    public static func `cardBrowserAskCameraMicrophone`(`site`: String) -> String { PhoneWords.format("cardBrowserAskCameraMicrophone", [`site`]) }
+    public static func `cardBrowserAskClipboard`(`site`: String) -> String { PhoneWords.format("cardBrowserAskClipboard", [`site`]) }
+    public static func `cardBrowserAskMicrophone`(`site`: String) -> String { PhoneWords.format("cardBrowserAskMicrophone", [`site`]) }
+    public static func `cardBrowserAskNotifications`(`site`: String) -> String { PhoneWords.format("cardBrowserAskNotifications", [`site`]) }
+    public static func `cardBrowserAskPasskey`(`site`: String) -> String { PhoneWords.format("cardBrowserAskPasskey", [`site`]) }
+    public static func `cardBrowserAskPasskeyShown`(`site`: String) -> String { PhoneWords.format("cardBrowserAskPasskeyShown", [`site`]) }
     public static func `cardBrowserBack`() -> String { PhoneWords.format("cardBrowserBack", []) }
     public static func `cardBrowserBackToCard`() -> String { PhoneWords.format("cardBrowserBackToCard", []) }
     public static func `cardBrowserBlockedInsecure`(`site`: String) -> String { PhoneWords.format("cardBrowserBlockedInsecure", [`site`]) }
@@ -783,6 +791,7 @@ public enum PhoneMessages {
     public static func `cardBrowserBlockedLocalHeld`(`site`: String) -> String { PhoneWords.format("cardBrowserBlockedLocalHeld", [`site`]) }
     public static func `cardBrowserBlockedPolicy`(`site`: String) -> String { PhoneWords.format("cardBrowserBlockedPolicy", [`site`]) }
     public static func `cardBrowserBlockedPrivate`(`site`: String) -> String { PhoneWords.format("cardBrowserBlockedPrivate", [`site`]) }
+    public static func `cardBrowserClosePage`() -> String { PhoneWords.format("cardBrowserClosePage", []) }
     public static func `cardBrowserControlName`(`action`: String, `holder`: String) -> String { PhoneWords.format("cardBrowserControlName", [`action`, `holder`]) }
     public static func `cardBrowserCopyAddress`() -> String { PhoneWords.format("cardBrowserCopyAddress", []) }
     public static func `cardBrowserCrewmateCannotSee`() -> String { PhoneWords.format("cardBrowserCrewmateCannotSee", []) }
@@ -810,6 +819,7 @@ public enum PhoneMessages {
     public static func `cardBrowserManage`() -> String { PhoneWords.format("cardBrowserManage", []) }
     public static func `cardBrowserMore`() -> String { PhoneWords.format("cardBrowserMore", []) }
     public static func `cardBrowserNone`(`place`: String) -> String { PhoneWords.format("cardBrowserNone", [`place`]) }
+    public static func `cardBrowserNotNow`() -> String { PhoneWords.format("cardBrowserNotNow", []) }
     public static func `cardBrowserNotRead`() -> String { PhoneWords.format("cardBrowserNotRead", []) }
     public static func `cardBrowserNotSecure`() -> String { PhoneWords.format("cardBrowserNotSecure", []) }
     public static func `cardBrowserNumber1`() -> String { PhoneWords.format("cardBrowserNumber1", []) }
@@ -828,6 +838,7 @@ public enum PhoneMessages {
     public static func `cardBrowserNumber7`() -> String { PhoneWords.format("cardBrowserNumber7", []) }
     public static func `cardBrowserNumber8`() -> String { PhoneWords.format("cardBrowserNumber8", []) }
     public static func `cardBrowserNumber9`() -> String { PhoneWords.format("cardBrowserNumber9", []) }
+    public static func `cardBrowserOpenAgain`() -> String { PhoneWords.format("cardBrowserOpenAgain", []) }
     public static func `cardBrowserOpenAgainCaption`() -> String { PhoneWords.format("cardBrowserOpenAgainCaption", []) }
     public static func `cardBrowserOpenFailed`(`place`: String) -> String { PhoneWords.format("cardBrowserOpenFailed", [`place`]) }
     public static func `cardBrowserOpenOverHttp`() -> String { PhoneWords.format("cardBrowserOpenOverHttp", []) }
@@ -842,14 +853,34 @@ public enum PhoneMessages {
     public static func `cardBrowserRecord`() -> String { PhoneWords.format("cardBrowserRecord", []) }
     public static func `cardBrowserReload`() -> String { PhoneWords.format("cardBrowserReload", []) }
     public static func `cardBrowserReport`() -> String { PhoneWords.format("cardBrowserReport", []) }
+    public static func `cardBrowserReturnControl`() -> String { PhoneWords.format("cardBrowserReturnControl", []) }
+    public static func `cardBrowserReturnNotice`() -> String { PhoneWords.format("cardBrowserReturnNotice", []) }
     public static func `cardBrowserReturnWordsTooLong`() -> String { PhoneWords.format("cardBrowserReturnWordsTooLong", []) }
+    public static func `cardBrowserRuleAsk`() -> String { PhoneWords.format("cardBrowserRuleAsk", []) }
+    public static func `cardBrowserRuleAutomatic`() -> String { PhoneWords.format("cardBrowserRuleAutomatic", []) }
+    public static func `cardBrowserRuleLegend`(`place`: String, `site`: String) -> String { PhoneWords.format("cardBrowserRuleLegend", [`place`, `site`]) }
+    public static func `cardBrowserShowChrome`() -> String { PhoneWords.format("cardBrowserShowChrome", []) }
     public static func `cardBrowserSignInChanged`() -> String { PhoneWords.format("cardBrowserSignInChanged", []) }
+    public static func `cardBrowserStaleReplaced`() -> String { PhoneWords.format("cardBrowserStaleReplaced", []) }
+    public static func `cardBrowserStaleRestarted`() -> String { PhoneWords.format("cardBrowserStaleRestarted", []) }
     public static func `cardBrowserStop`() -> String { PhoneWords.format("cardBrowserStop", []) }
+    public static func `cardBrowserStoppedCaptain`() -> String { PhoneWords.format("cardBrowserStoppedCaptain", []) }
+    public static func `cardBrowserStoppedCrewmate`() -> String { PhoneWords.format("cardBrowserStoppedCrewmate", []) }
+    public static func `cardBrowserStoppedGone`() -> String { PhoneWords.format("cardBrowserStoppedGone", []) }
+    public static func `cardBrowserStoppedIdle`() -> String { PhoneWords.format("cardBrowserStoppedIdle", []) }
+    public static func `cardBrowserStoppedKept`() -> String { PhoneWords.format("cardBrowserStoppedKept", []) }
+    public static func `cardBrowserStoppedTaskClosed`() -> String { PhoneWords.format("cardBrowserStoppedTaskClosed", []) }
+    public static func `cardBrowserStoppedTaskClosedDetail`() -> String { PhoneWords.format("cardBrowserStoppedTaskClosedDetail", []) }
     public static func `cardBrowserSurface`() -> String { PhoneWords.format("cardBrowserSurface", []) }
+    public static func `cardBrowserTakeControl`() -> String { PhoneWords.format("cardBrowserTakeControl", []) }
+    public static func `cardBrowserTaking`() -> String { PhoneWords.format("cardBrowserTaking", []) }
     public static func `cardBrowserToldApp`(`site`: String) -> String { PhoneWords.format("cardBrowserToldApp", [`site`]) }
+    public static func `cardBrowserToldElsewhere`(`site`: String) -> String { PhoneWords.format("cardBrowserToldElsewhere", [`site`]) }
+    public static func `cardBrowserToldEngine`(`site`: String) -> String { PhoneWords.format("cardBrowserToldEngine", [`site`]) }
     public static func `cardBrowserUnansweredAsked`(`site`: String) -> String { PhoneWords.format("cardBrowserUnansweredAsked", [`site`]) }
     public static func `cardBrowserUnansweredStarting`(`site`: String) -> String { PhoneWords.format("cardBrowserUnansweredStarting", [`site`]) }
     public static func `cardBrowserUnansweredWorking`(`site`: String) -> String { PhoneWords.format("cardBrowserUnansweredWorking", [`site`]) }
+    public static func `cardBrowserUsePasskey`() -> String { PhoneWords.format("cardBrowserUsePasskey", []) }
     public static func `cardBrowserWord`() -> String { PhoneWords.format("cardBrowserWord", []) }
     public static func `cardCaptainStepsLead`() -> String { PhoneWords.format("cardCaptainStepsLead", []) }
     public static func `cardCarefulConfirm`(`handle`: String) -> String { PhoneWords.format("cardCarefulConfirm", [`handle`]) }
@@ -4040,6 +4071,12 @@ public enum PhoneMessages {
     public static func `phoneAskedReplied`() -> String { PhoneWords.format("phoneAskedReplied", []) }
     public static func `phoneAskedRepliedOn`(`card`: String) -> String { PhoneWords.format("phoneAskedRepliedOn", [`card`]) }
     public static func `phoneAskedSaid`() -> String { PhoneWords.format("phoneAskedSaid", []) }
+    public static func `phoneBrowserConfirm`() -> String { PhoneWords.format("phoneBrowserConfirm", []) }
+    public static func `phoneBrowserNoLock`() -> String { PhoneWords.format("phoneBrowserNoLock", []) }
+    public static func `phoneBrowserNotConfirmed`() -> String { PhoneWords.format("phoneBrowserNotConfirmed", []) }
+    public static func `phoneBrowserOutOfReach`(`computer`: String) -> String { PhoneWords.format("phoneBrowserOutOfReach", [`computer`]) }
+    public static func `phoneBrowserShowKeyboard`() -> String { PhoneWords.format("phoneBrowserShowKeyboard", []) }
+    public static func `phoneBrowserUpdateThere`(`computer`: String) -> String { PhoneWords.format("phoneBrowserUpdateThere", [`computer`]) }
     public static func `phoneCallAgain`() -> String { PhoneWords.format("phoneCallAgain", []) }
     public static func `phoneCallBusy`() -> String { PhoneWords.format("phoneCallBusy", []) }
     public static func `phoneCallConnecting`() -> String { PhoneWords.format("phoneCallConnecting", []) }
@@ -11344,6 +11381,14 @@ extension PhoneWords {
         "cardBrowserAddressPrivate": ["site"],
         "cardBrowserAddressUpdate": [],
         "cardBrowserAddressWords": [],
+        "cardBrowserAllowOnce": [],
+        "cardBrowserAskCamera": ["site"],
+        "cardBrowserAskCameraMicrophone": ["site"],
+        "cardBrowserAskClipboard": ["site"],
+        "cardBrowserAskMicrophone": ["site"],
+        "cardBrowserAskNotifications": ["site"],
+        "cardBrowserAskPasskey": ["site"],
+        "cardBrowserAskPasskeyShown": ["site"],
         "cardBrowserBack": [],
         "cardBrowserBackToCard": [],
         "cardBrowserBlockedInsecure": ["site"],
@@ -11352,6 +11397,7 @@ extension PhoneWords {
         "cardBrowserBlockedLocalHeld": ["site"],
         "cardBrowserBlockedPolicy": ["site"],
         "cardBrowserBlockedPrivate": ["site"],
+        "cardBrowserClosePage": [],
         "cardBrowserControlName": ["action", "holder"],
         "cardBrowserCopyAddress": [],
         "cardBrowserCrewmateCannotSee": [],
@@ -11379,6 +11425,7 @@ extension PhoneWords {
         "cardBrowserManage": [],
         "cardBrowserMore": [],
         "cardBrowserNone": ["place"],
+        "cardBrowserNotNow": [],
         "cardBrowserNotRead": [],
         "cardBrowserNotSecure": [],
         "cardBrowserNumber1": [],
@@ -11397,6 +11444,7 @@ extension PhoneWords {
         "cardBrowserNumber7": [],
         "cardBrowserNumber8": [],
         "cardBrowserNumber9": [],
+        "cardBrowserOpenAgain": [],
         "cardBrowserOpenAgainCaption": [],
         "cardBrowserOpenFailed": ["place"],
         "cardBrowserOpenOverHttp": [],
@@ -11411,14 +11459,34 @@ extension PhoneWords {
         "cardBrowserRecord": [],
         "cardBrowserReload": [],
         "cardBrowserReport": [],
+        "cardBrowserReturnControl": [],
+        "cardBrowserReturnNotice": [],
         "cardBrowserReturnWordsTooLong": [],
+        "cardBrowserRuleAsk": [],
+        "cardBrowserRuleAutomatic": [],
+        "cardBrowserRuleLegend": ["place", "site"],
+        "cardBrowserShowChrome": [],
         "cardBrowserSignInChanged": [],
+        "cardBrowserStaleReplaced": [],
+        "cardBrowserStaleRestarted": [],
         "cardBrowserStop": [],
+        "cardBrowserStoppedCaptain": [],
+        "cardBrowserStoppedCrewmate": [],
+        "cardBrowserStoppedGone": [],
+        "cardBrowserStoppedIdle": [],
+        "cardBrowserStoppedKept": [],
+        "cardBrowserStoppedTaskClosed": [],
+        "cardBrowserStoppedTaskClosedDetail": [],
         "cardBrowserSurface": [],
+        "cardBrowserTakeControl": [],
+        "cardBrowserTaking": [],
         "cardBrowserToldApp": ["site"],
+        "cardBrowserToldElsewhere": ["site"],
+        "cardBrowserToldEngine": ["site"],
         "cardBrowserUnansweredAsked": ["site"],
         "cardBrowserUnansweredStarting": ["site"],
         "cardBrowserUnansweredWorking": ["site"],
+        "cardBrowserUsePasskey": [],
         "cardBrowserWord": [],
         "cardCaptainStepsLead": [],
         "cardCarefulConfirm": ["handle"],
@@ -14609,6 +14677,12 @@ extension PhoneWords {
         "phoneAskedReplied": [],
         "phoneAskedRepliedOn": ["card"],
         "phoneAskedSaid": [],
+        "phoneBrowserConfirm": [],
+        "phoneBrowserNoLock": [],
+        "phoneBrowserNotConfirmed": [],
+        "phoneBrowserOutOfReach": ["computer"],
+        "phoneBrowserShowKeyboard": [],
+        "phoneBrowserUpdateThere": ["computer"],
         "phoneCallAgain": [],
         "phoneCallBusy": [],
         "phoneCallConnecting": [],

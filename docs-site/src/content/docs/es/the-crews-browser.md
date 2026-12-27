@@ -210,3 +210,22 @@ Lo miras y tomas el control desde cualquier ventana, como harías con un navegad
 Esa computadora conserva sus propios sitios con sesión iniciada, y la lista de [sitios privados](#private-sites) también se aplica ahí.
 Una página ahí que pide un archivo mientras tienes el control espera al tripulante, ya que el selector de archivos de Infinitary no puede alcanzar esa computadora.
 Consulta [Tus otras computadoras](/es/your-other-computers/).
+
+## Desde tu teléfono o tableta {#from-your-phone-or-tablet}
+
+Las apps de Infinitary para iPhone, iPad y Android también muestran el navegador de una tarea, así que puedes iniciar sesión en un sitio con solo tu teléfono a mano.
+Presiona el botón de una tarjeta que te pide ayuda, como «Abrir el navegador e iniciar sesión», o **Abrir navegador** en una tarjeta, o elige **Navegador** en el registro de la tarea.
+
+Cada vez que tomas el control, tu teléfono te pide antes Face ID, tu huella o tu código.
+Después la página se adapta a tu teléfono:
+
+- toca para presionar, arrastra con un dedo para desplazarte y pellizca para ampliar la imagen;
+- toca un campo para escribir, con el teclado y las contraseñas guardadas de tu teléfono;
+- mantén un dedo sobre la página para copiar y pegar.
+
+**Devolver el control** pregunta qué pueden hacer las tareas posteriores, como en tu computadora, y el tripulante continúa.
+
+Si sales de la app, conservas el control, y cualquiera de tus ventanas puede devolverlo.
+El selector de apps no muestra la página, y tu teléfono no guarda las imágenes de la página ni lo que escribes.
+Para usar una llave de acceso o darle un archivo a la página, toma el control desde una computadora.
+Si un sitio también permite iniciar sesión con un código corto, el tripulante puede ofrecértelo en su tarjeta.
