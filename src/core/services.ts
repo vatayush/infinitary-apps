@@ -555,12 +555,11 @@ async function buildServices(
   });
   startTimings.mark("devices");
   const { pairedBrowsers, browserPushes, stopPairedBrowsers } = startPairedBrowsers({
-    userData: paths.userData,
+    home: { userData: paths.userData, computer: homeDevices.computer },
     packaged: host.app.packaged,
     standIns,
     policy,
     localYes: yesAtHome.localYes,
-    computer: homeDevices.computer,
     emit,
   });
   const {

@@ -12,19 +12,19 @@ import { tailscaleAppCommand } from "./tailscaleApp";
  * view as any other, kept apart from the devices, whose list it never joins.
  */
 export function startPairedBrowsers(input: {
-  userData: string;
+  /** Where this computer keeps its browsers, and how the paired phones' record names it. */
+  home: { userData: string; computer: string | null };
   packaged: boolean;
   standIns: StandIns;
   policy: Pick<ManagedPolicyOwner, "current" | "subscribe" | "remoteAccessSignal">;
   localYes: { holds(id: string): boolean };
-  computer: string | null;
   emit: CoreEventSink;
 }) {
   const { standIns, policy, emit } = input;
   const windowsAllowed = () => remoteAllowed(policy.current().effective, "computer-windows");
   const pairedBrowsers = new HomeBrowserDoor({
-    dir: join(input.userData, "browsers"),
-    computer: input.computer,
+    dir: join(input.home.userData, "browsers"),
+    computer: input.home.computer,
     tailscaleCommand: tailscaleAppCommand(input.packaged, process.env),
     ...(standIns.browserDoorPort !== undefined ? { port: standIns.browserDoorPort } : {}),
     ...(standIns.browserPushService ? { pushService: standIns.browserPushService } : {}),
