@@ -210,3 +210,22 @@ Você a acompanha e assume o controle de qualquer janela, como faria com um nave
 Aquele computador guarda os próprios sites com login feito, e a lista de [sites privados](#private-sites) também vale lá.
 Uma página de lá que pede um arquivo enquanto você tem o controle espera pelo tripulante, já que o seletor de arquivos do Infinitary não alcança aquele computador.
 Veja [Seus outros computadores](/pt-br/your-other-computers/).
+
+## Do seu celular ou tablet {#from-your-phone-or-tablet}
+
+Os apps do Infinitary para iPhone, iPad e Android também mostram o navegador de uma tarefa, então você pode fazer login em um site só com o celular à mão.
+Aperte o botão de um cartão de pedido, como “Abrir o navegador e fazer login”, ou **Abrir navegador** em um cartão, ou escolha **Navegador** no registro da tarefa.
+
+Cada vez que você assume o controle, o celular pede antes o Face ID, a sua digital ou o seu código.
+Depois a página se ajusta ao seu celular:
+
+- toque para apertar, arraste com um dedo para rolar e faça o movimento de pinça para ampliar a imagem;
+- toque em um campo para digitar, com o teclado e as senhas salvas do seu celular;
+- mantenha um dedo na página para copiar e colar.
+
+**Devolver o controle** pergunta o que as próximas tarefas podem fazer, como no seu computador, e o tripulante continua.
+
+Se você sair do app, o controle continua com você, e qualquer uma das suas janelas pode devolvê-lo.
+O seletor de apps não mostra a página, e o seu celular não salva as imagens da página nem o que você digita.
+Para usar uma chave de acesso ou dar um arquivo à página, assuma o controle em um computador.
+Se um site também aceita login com um código curto, o tripulante pode oferecer isso no cartão dele.

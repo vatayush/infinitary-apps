@@ -280,6 +280,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | tablet | tableta | An iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | tag | Kept as Git says it, masculine ("un tag"), so it never reads as a task's "etiqueta". |
 | tag (a project's name for a kind of task) | etiqueta | The app's own word ("Etiquetas", "Por etiqueta"), the usual Spanish for a label that sorts things; feminine, plural "etiquetas"; the verb is "etiquetar" and a task "lleva" a tag ("las tareas que la llevan"). |
+| Take control / Return control (a task's browser) | Tomar el control / Devolver el control | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | task | tarea | Feminine, so feed lines agree: "Iniciada", "Terminada", "Fusionada". |
 | task board / its lanes | tablero de tareas / Esperándote, Pendientes, En cola, Trabajando, Terminadas · 7 d | |
 | task status (Backlog / Queued / Starting / Working / Idle / Interrupted / Waiting on you / Done / Dropped) | Pendientes / En cola / Iniciándose / Trabajando / En reposo / Interrumpida / Esperándote / Hecha / Abandonada | The word beside a task's status mark, on the desktop and the phone alike. |

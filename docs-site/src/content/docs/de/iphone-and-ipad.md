@@ -62,6 +62,7 @@ Ab zwei Projekten konzentriert **Filter** rechts in der oberen Leiste das Telefo
 
 - **Übersicht** zeigt deine Karten, eine nach der anderen; wisch zur nächsten.
   Beantworte eine Karte auf dem Telefon, wie du es auf deinem Computer tun würdest.
+  Wenn eine Karte dich bittet, dich im Browser einer Aufgabe anzumelden, geht auch das auf dem Telefon; siehe [Auf deinem Telefon oder Tablet](/de/the-crews-browser/#from-your-phone-or-tablet).
 - **Aufgaben** listet deine Aufgaben in denselben Gruppen wie dein Computer auf, etwa **Wartet auf dich**, **Arbeitet** und **Eingereiht**.
   Tipp auf eine Aufgabe, um ihre Karte oder ihr Protokoll zu öffnen, wo du sie starten oder fortsetzen kannst.
 - **Aktivität** zeigt, was passiert ist, das Neueste unten.

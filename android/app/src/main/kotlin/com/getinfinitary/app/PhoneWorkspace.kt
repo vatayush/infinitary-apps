@@ -211,6 +211,8 @@ fun PhoneWorkspace(
     // A record a crewmate's summary opened on a compact window's Home: it covers the window, as the iPhone's sheet over
     // the scene does, and closing it goes back to the scene. A wide window opens it in the sidebar instead.
     var sceneRecord by rememberSaveable { mutableStateOf<String?>(null) }
+    // The task's browser a card opened over the app.
+    var browser by rememberSaveable(stateSaver = PhoneBrowserOpening.Saved) { mutableStateOf<PhoneBrowserOpening?>(null) }
     // The task whose record is on screen, which a related key may have moved from `record`; null while no record shows.
     // Only a send and a call read it, outside composition, so a record opening or closing recomposes nothing here.
     var recordTask by remember { mutableStateOf<String?>(null) }
@@ -621,7 +623,7 @@ fun PhoneWorkspace(
         // The same object for as long as the workspace shows, since every card's page reads it.
         val openScene by rememberUpdatedState<(String) -> Unit> { id -> openFromScene(id) }
         val cardOpeners = remember(session, focus, draft) {
-            CardOpeners(task = { id -> openScene(id) }, card = { id -> openCardOnHome(id, session, focus, scope) }, quote = draft::quote)
+            CardOpeners(task = { id -> openScene(id) }, card = { id -> openCardOnHome(id, session, focus, scope) }, quote = draft::quote, browser = { browser = it })
         }
         fun openConversation() { conversation.afresh(); sheet = PhoneSheet.Conversation }
 
@@ -829,6 +831,8 @@ fun PhoneWorkspace(
             RecordPane(session, id, focus, onClose = { sceneRecord = null }, shows = { recordTask = it }, Modifier.fillMaxSize().background(palette.background).safeDrawingPadding())
         }
     }
+
+    browser?.let { opening -> PhoneBrowserScreen(opening, session) { browser = null } }
 
     when (sheet) {
         PhoneSheet.None -> {}

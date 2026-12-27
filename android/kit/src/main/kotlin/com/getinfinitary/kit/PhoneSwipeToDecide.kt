@@ -188,9 +188,18 @@ object PhoneSwipeDecision {
     fun onMac(action: JsonElement, card: PhoneCard): Boolean {
         val effect = action["effect"]
         val kind = effect["kind"].text
-        return (kind == "open" && !(effect["target"].text == "browser" && effect["savedSignIn"].flag)) ||
+        return (kind == "open" && effect["target"].text != "browser") ||
             (kind == "host" && effect["op"].text == "restore-account") ||
             PhoneSecrets.onComputer(action, card)
+    }
+
+    /**
+     * Whether an action opens the task's browser for the person, which this phone shows (docs/android/task-browser.md). Its press takes control after the phone's own check, so no throw presses it. A saved sign-in's press takes
+     * nothing.
+     */
+    fun opensBrowser(action: JsonElement): Boolean {
+        val effect = action["effect"]
+        return effect["kind"].text == "open" && effect["target"].text == "browser" && !effect["savedSignIn"].flag
     }
 
     fun isDanger(action: JsonElement): Boolean = action["danger"].flag || action["variant"].text == "danger"
@@ -257,7 +266,7 @@ object PhoneSwipeDecision {
             PhoneSwipeSide.TowardMain -> {
                 val main = ordered.firstOrNull { it["default"].flag } ?: return PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.TakesATap)
                 when {
-                    isDanger(main) || isSecretAction(main, state.isSecretsApproval) -> PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.TakesATap)
+                    isDanger(main) || opensBrowser(main) || isSecretAction(main, state.isSecretsApproval) -> PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.TakesATap)
                     onMac(main, card) -> PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.OnComputer)
                     state.requiredUnanswered -> PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.AnswerFirst)
                     else -> PhoneSwipeOutcome.PressAction(main)
@@ -267,7 +276,7 @@ object PhoneSwipeDecision {
                 val others = ordered.filter { !it["default"].flag }
                 if (others.isEmpty()) return PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.TakesATap)
                 val only = others.singleOrNull()
-                if (only != null && !isDanger(only) && !onMac(only, card) && !isSecretAction(only, state.isSecretsApproval)) {
+                if (only != null && !isDanger(only) && !onMac(only, card) && !opensBrowser(only) && !isSecretAction(only, state.isSecretsApproval)) {
                     PhoneSwipeOutcome.PressAction(only)
                 } else PhoneSwipeOutcome.OpenMenu(menuRows(others, card))
             }

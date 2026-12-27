@@ -47,6 +47,16 @@ public enum PhoneContract {
     public static let callOutput = "call-output"
     public static let callBetweenParts = "call-between-parts"
     public static let callLive = "inf:call:live"
+    public static let browserPictures = "paced-browser-pictures"
+    public static let browserDialogs = "browser-page-dialogs"
+    public static let browserFrame = "inf:browser:frame"
+    public static let browserPictureGapMs = 100
+    public static let browserPasteMax = 8388608
+    public static let browserPageMinWidth = 320
+    public static let browserPageMinHeight = 240
+    public static let browserPageMaxWidth = 3840
+    public static let browserPageMaxHeight = 2400
+    public static let browserDialogTextMax = 4000
     public static let callAudioInRate = 16000
     public static let callAudioOutRate = 24000
     public static let takeBackMessage = "take-back-message"
@@ -190,6 +200,15 @@ public enum PhoneRequest: String, Sendable {
     case firstRun = "inf:app:first-run"
     case viewAnswer = "inf:view:answer"
     case devicesAddedAddressAdd = "inf:devices:added-address:add"
+    case browserWatch = "inf:browser:watch"
+    case browserUnwatch = "inf:browser:unwatch"
+    case browserSize = "inf:browser:size"
+    case browserInput = "inf:browser:input"
+    case browserTake = "inf:browser:take"
+    case browserReturn = "inf:browser:return"
+    case browserAsk = "inf:browser:ask"
+    case browserStop = "inf:browser:stop"
+    case browserReopen = "inf:browser:reopen"
     case reportPreview = "inf:settings:sharing:report-preview"
     case report = "inf:settings:sharing:report"
     case cardLinks = "inf:card-links:get"
@@ -203,7 +222,7 @@ public enum PhoneRequest: String, Sendable {
     case cardLinkInput = "inf:card-link-input:card"
     case cardLinkRemove = "inf:card-link-input:remove"
     public var changes: Bool {
-        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .otherAccount, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .runbookApply, .homeUpdateInstall, .homeUpdateLater, .homeUpdateCheck, .devicesPush, .takeBack, .callStart, .callAudio, .callCard, .callEnd, .callMoved, .callOutput, .viewAnswer, .devicesAddedAddressAdd, .report, .cardLinkCreate, .cardLinkUpdate, .cardLinkEnd, .cardLinkDecision, .cardLinkRemove: true; default: false }
+        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .otherAccount, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .runbookApply, .homeUpdateInstall, .homeUpdateLater, .homeUpdateCheck, .devicesPush, .takeBack, .callStart, .callAudio, .callCard, .callEnd, .callMoved, .callOutput, .viewAnswer, .devicesAddedAddressAdd, .browserSize, .browserInput, .browserTake, .browserReturn, .browserAsk, .browserStop, .browserReopen, .report, .cardLinkCreate, .cardLinkUpdate, .cardLinkEnd, .cardLinkDecision, .cardLinkRemove: true; default: false }
     }
 }
 
@@ -223,7 +242,6 @@ public enum PhoneVoiceMoveRefusal {
     public static let noThread = "The card in front has no thread to turn to"
     public static let noTask = "The card in front belongs to no task, so it has no tabs"
     public static let noTab = "The card's task has no such tab on the phone"
-    public static let noBrowserTab = "The phone has no Browser tab; the task's browser shows on the computer"
 }
 
 public enum PhoneLimits {

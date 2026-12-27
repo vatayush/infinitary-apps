@@ -293,6 +293,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | tablet | 平板電腦 | An iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | 標籤 | Git's word in GitHub's Traditional Chinese; the sentence names a pattern or the work it holds, which keeps it apart from a task's tag. |
 | tag (a project's name for a kind of task) | 標籤 | The catalog's word, as in 新增標籤 and 依標籤; Taiwan's everyday word for a label. A tab stays 分頁. Counter 個. |
+| Take control / Return control (a task's browser) | 取得控制權 / 交還控制 | The browser's two buttons, and the words around them, on a computer and on a phone. |
 | take over (another computer's first mate) | 接手 | The Devices button and its confirm say the same. |
 | task | 任務 | Counter 項, as in 另一項任務. |
 | task board | 任務看板 | 看板 alone for the Board view. |

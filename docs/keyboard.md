@@ -488,6 +488,15 @@ The main process's own commands, the size keys, are never refused by the page.
   Android opens the reply's Report with the context-menu key or Shift+F10 on the strip's round (`docs/android.md`, "Reporting a model's words").
 - On the iPhone and iPad, Share card as a link and Show what came in from the link are View menu commands with no key, which open the shown card's Share sheet or From the link; in either sheet Tab walks its controls, Return in Words to hide hides what is typed and Escape closes (`docs/card-links.md`, "Sharing from a phone").
   On Android the card's ⋯ menu and its count are buttons in the card's top bar that Tab reaches and Enter or Space presses.
+- On the iPhone and iPad,
+  a task's browser over the app takes ⌘W to close it,
+  ⌘L for its address,
+  and ⌘[, ⌘] and ⌘R for Back,
+  Forward and Reload;
+  ⌘Return sends the request's reply,
+  and every other key goes to the page while the captain holds it (`docs/ios.md`,
+  "A task's browser").
+  On Android the same keys take Ctrl or Meta, and Back closes the page (`docs/android/task-browser.md`).
 - On the iPhone and iPad, Tab in the message box, a card's field or a task's steer box goes to its first photo waiting to be sent; Tab and the arrows move between them, Return or Space opens one full screen, and Escape closes it, or goes back to the field from the row (`docs/ios.md`, "Talk and tasks").
 - While Keyboard settings records a key every shell command refuses ("Settings is recording a key"), after the dictation key's pick.
 

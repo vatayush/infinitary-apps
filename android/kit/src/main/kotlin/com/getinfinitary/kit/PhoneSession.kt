@@ -23,6 +23,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.lang.ref.WeakReference
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.math.min
@@ -272,6 +273,14 @@ class PhoneSession(
      * Send waits.
      */
     val homeTakesReports: StateFlow<Boolean> = _homeTakesReports.asStateFlow()
+    private val _homePacesBrowsers = MutableStateFlow(false)
+    /**
+     * The computer paces a task's browser for this phone (docs/android/task-browser.md); without it the phone says
+     * to update it.
+     */
+    val homePacesBrowsers: StateFlow<Boolean> = _homePacesBrowsers.asStateFlow()
+    /** The browser pages shown now, one for each task, which hear its pictures; a page no screen holds goes. */
+    private val browserPages = mutableMapOf<String, WeakReference<PhoneBrowserPage>>()
     private val _cardLinks = MutableStateFlow<PhoneCardLinks.View?>(null)
     /**
      * The computer's card links (`card-links`): null while it lists no such change or has not answered, so no card offers
@@ -848,6 +857,7 @@ class PhoneSession(
             "live" -> when (frame["channel"].text) {
                 PhoneContract.callLive -> PhoneCallLive.read(frame["payload"])?.let { (id, live) -> call.heard(id, live) }
                 "inf:cards:draft" -> frame["payload"]?.let(PhoneCardDraft::read)?.let(drafts::heard)
+                PhoneContract.browserFrame -> decoded.browserPicture?.let { browserPages[it.taskId]?.get()?.heard(it) }
                 // The computers that keep a copy, and the routes, as the home now lists them.
                 PhoneStandbyContract.routes -> PhoneTakeOver.routed(_mac.value, frame["payload"])?.let(::updateMac)
                 // The home checks a move's addresses from this phone before the move (`home-move-reach-phone`).
@@ -919,6 +929,7 @@ class PhoneSession(
         _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
         _homeTakesBack.value = PhoneContract.takeBackMessage in changes
         _homeTakesReports.value = PhoneContract.outputReport in changes
+        _homePacesBrowsers.value = PhoneContract.browserPictures in changes
         homeSharesCards = PhoneContract.cardLinks in changes && !isSample
         homeCountsLinkInput = PhoneContract.cardLinkInput in changes && !isSample
         if (!homeSharesCards) _cardLinks.value = null
@@ -1282,6 +1293,27 @@ class PhoneSession(
      */
     suspend fun ask(channel: PhoneRequest, args: List<JsonElement> = emptyList(), waits: Boolean = true): JsonElement =
         invoke(channel.raw, changes = channel.changes, args, waits)
+
+    private val browsers = PhoneSessionBrowser(this)
+
+    /** The one page of a task's browser on this phone, which the record's tab and the full screen both show. */
+    fun browserPage(task: String, gate: PhoneBrowserGate): PhoneBrowserPage {
+        browserPages[task]?.get()?.let { return it }
+        browserPages.values.removeAll { it.get() == null }
+        return PhoneBrowserPage(task, browsers, gate, scope).also { browserPages[task] = WeakReference(it) }
+    }
+
+    /**
+     * A request card's open-browser press: it takes control on the computer and leaves the card up until Return control,
+     * so it shows no choice made. The gate runs first, since the press is the take. Answers the task whose page to show,
+     * or null when that browser was gone and the press answered the card instead.
+     */
+    suspend fun pressOpenBrowser(args: List<JsonElement>, gate: PhoneBrowserGate): String? {
+        val answer = gate.pass { change(PhoneCardRequest.`act`, args) }
+        answer["refusal"].text?.let { throw PhoneError.Refused(it) }
+        val effect = answer["effect"]
+        return if (effect["target"].text == "browser") effect["browser"]["taskId"].text else null
+    }
 
     /**
      * A change shown at the tap: `kind` is drawn over the computer's snapshot at once and kept until the computer's own

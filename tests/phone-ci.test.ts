@@ -197,8 +197,10 @@ const TAILSCALE_BUILD_STEPS = [
   "Provision Go for the embedded Tailscale build",
   "Build the phone app with embedded libtailscale (unsigned)",
 ];
-// The steps a plain branch request skips when the tailscale part is not selected.
-const SKIPPED_STEPS: string[] = [...TAILSCALE_BUILD_STEPS];
+// Outside request #1382: the browser part's Google Chrome, which a phone Mac starts without.
+const CHROME_STEP = "Install Google Chrome for the browser part";
+// The steps a plain branch request skips when neither the tailscale nor the browser part is selected.
+const SKIPPED_STEPS: string[] = [...TAILSCALE_BUILD_STEPS, CHROME_STEP];
 const names = (steps: Step[]) => steps.map((step) => step.name ?? step.uses ?? "");
 const isGate = (step: Step) => step.name === BOTH;
 
@@ -1450,5 +1452,23 @@ describe("the unsigned embedded Tailscale CI build", () => {
       expect(holds(condition(step), job1)).toBe(false);
       expect(holds(condition(step), job2)).toBe(true);
     }
+  });
+});
+
+// Source: outside request #1382. Without Chrome on the Mac the browser part opens no page.
+describe("Google Chrome for the browser part", () => {
+  const steps = workflow.jobs[NATIVE_JOB].steps as Step[];
+  const chrome = steps.filter((step) => step.name === CHROME_STEP);
+  const job = (parts: string[]) => ({
+    steps: { scope: { outputs: { gate: "true" } } },
+    inputs: { source_commit: "", parts: "" },
+    matrix: { key: "job-2", passes: [{ device: "iphone", parts }] },
+  });
+
+  it("is installed before the gate on the job holding the browser part, and on no other", () => {
+    expect(chrome).toHaveLength(1);
+    expect(holds(condition(chrome[0]!), job(["join-read"]))).toBe(false);
+    expect(holds(condition(chrome[0]!), job(["browser"]))).toBe(true);
+    expect(steps.indexOf(chrome[0]!)).toBeLessThan(steps.findIndex(isGate));
   });
 });

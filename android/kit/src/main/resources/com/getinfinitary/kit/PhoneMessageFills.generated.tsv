@@ -769,6 +769,14 @@ cardBrowserAddressPolicy	site
 cardBrowserAddressPrivate	site	
 cardBrowserAddressUpdate		
 cardBrowserAddressWords		
+cardBrowserAllowOnce		
+cardBrowserAskCamera	site	
+cardBrowserAskCameraMicrophone	site	
+cardBrowserAskClipboard	site	
+cardBrowserAskMicrophone	site	
+cardBrowserAskNotifications	site	
+cardBrowserAskPasskey	site	
+cardBrowserAskPasskeyShown	site	
 cardBrowserBack		
 cardBrowserBackToCard		
 cardBrowserBlockedInsecure	site	
@@ -777,6 +785,7 @@ cardBrowserBlockedLocal	site
 cardBrowserBlockedLocalHeld	site	
 cardBrowserBlockedPolicy	site	
 cardBrowserBlockedPrivate	site	
+cardBrowserClosePage		
 cardBrowserControlName	action,holder	
 cardBrowserCopyAddress		
 cardBrowserCrewmateCannotSee		
@@ -804,6 +813,7 @@ cardBrowserHttpUpdate
 cardBrowserManage		
 cardBrowserMore		
 cardBrowserNone	place	
+cardBrowserNotNow		
 cardBrowserNotRead		
 cardBrowserNotSecure		
 cardBrowserNumber1		
@@ -822,6 +832,7 @@ cardBrowserNumber6
 cardBrowserNumber7		
 cardBrowserNumber8		
 cardBrowserNumber9		
+cardBrowserOpenAgain		
 cardBrowserOpenAgainCaption		
 cardBrowserOpenFailed	place	
 cardBrowserOpenOverHttp		
@@ -836,14 +847,34 @@ cardBrowserReachPort	port,site
 cardBrowserRecord		
 cardBrowserReload		
 cardBrowserReport		
+cardBrowserReturnControl		
+cardBrowserReturnNotice		
 cardBrowserReturnWordsTooLong		
+cardBrowserRuleAsk		
+cardBrowserRuleAutomatic		
+cardBrowserRuleLegend	place,site	
+cardBrowserShowChrome		
 cardBrowserSignInChanged		
+cardBrowserStaleReplaced		
+cardBrowserStaleRestarted		
 cardBrowserStop		
+cardBrowserStoppedCaptain		
+cardBrowserStoppedCrewmate		
+cardBrowserStoppedGone		
+cardBrowserStoppedIdle		
+cardBrowserStoppedKept		
+cardBrowserStoppedTaskClosed		
+cardBrowserStoppedTaskClosedDetail		
 cardBrowserSurface		
+cardBrowserTakeControl		
+cardBrowserTaking		
 cardBrowserToldApp	site	
+cardBrowserToldElsewhere	site	
+cardBrowserToldEngine	site	
 cardBrowserUnansweredAsked	site	
 cardBrowserUnansweredStarting	site	
 cardBrowserUnansweredWorking	site	
+cardBrowserUsePasskey		
 cardBrowserWord		
 cardCaptainStepsLead		
 cardCarefulConfirm	handle	
@@ -4034,6 +4065,12 @@ phoneAskedPicture
 phoneAskedReplied		
 phoneAskedRepliedOn	card	
 phoneAskedSaid		
+phoneBrowserConfirm		
+phoneBrowserNoLock		
+phoneBrowserNotConfirmed		
+phoneBrowserOutOfReach	computer	
+phoneBrowserShowKeyboard		
+phoneBrowserUpdateThere	computer	
 phoneCallAgain		
 phoneCallBusy		
 phoneCallConnecting		

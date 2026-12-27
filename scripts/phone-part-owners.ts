@@ -278,7 +278,6 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/CardWebView.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardCarry.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardNotes.swift",
-    "ios/Infinitary/InfinitaryApp/PhoneCardParts.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/CardValues.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCardDeparture.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneChoiceCarry.swift",
@@ -286,6 +285,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSecretAsk.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSecretBring.swift",
   ] },
+  // Every card's bottom buttons, its browser button among them.
+  { parts: [...family("cards"), "browser"], files: ["ios/Infinitary/InfinitaryApp/PhoneCardParts.swift"] },
   // INF-5531 piece 2: the reads a card's page and a panel's page run, and the test home's live card.
   { parts: [...family("cards"), ...family("panels")], files: ["ios/Infinitary/CardRuntime/phoneReads.ts"] },
   // INF-6926: the reveal that keeps a typing text box in view, in a card's body (the body-field part) and in a panel's
@@ -381,6 +382,15 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneMoveReach.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+MoveReach.swift",
     "tests/helpers/phoneMoveReach.ts",
+  ] },
+  // Outside request #1382: a task's browser on the phone. Its page and rules are the kit's own tests' too.
+  { parts: ["browser"], files: [
+    "ios/Infinitary/InfinitaryApp/PhoneBrowserScreen.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneBrowserSurface.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneBrowser.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneBrowserPage.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+Browser.swift",
+    "tests/helpers/phoneBrowser.ts",
   ] },
   { parts: family("take"), files: [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTakeOver.swift",

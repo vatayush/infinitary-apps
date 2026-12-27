@@ -834,7 +834,7 @@ Both are core requests every view may ask.
 ### Pictures for a small view
 
 A small view, such as a phone, gives its watch options (`paced-browser-pictures`, `src/shared/contract-changes/`), and its pictures come paced, with the focused field's kind and a sharp still.
-No phone app asks for them yet.
+The iPhone, iPad and Android apps ask for them ("From a phone" below).
 A watch without options, as every window's is, gets the page's stream as it comes, with neither.
 
 - `everyMs` is the shortest time between two pictures, at least 100 (`TASK_BROWSER_PICTURE_GAP_MIN_MS`), so at most ten a second.
@@ -867,6 +867,44 @@ A watch without options, as every window's is, gets the page's stream as it come
 One page serves every watch: the shortest interval any of them asked for and a still when any wants one, then each viewer's own pace (`BrowserViews`).
 A view that asks again changes its options, keeps the room it gave the page, and is sent the page as it is now.
 A shorter interval counts at once, from the last picture sent.
+
+### From a phone
+
+The iPhone,
+iPad and Android apps show a task's browser and take it over with the same core requests as a window (`PhoneBrowserPage` in each kit;
+the screens are in [`ios.md`](ios.md),
+"A task's browser",
+and [`android.md`](android.md),
+"A task's browser").
+It opens from a request card's open-browser action, a card's door and the Browser tab of the task's record.
+
+- **Watching** asks for paced pictures, at most one every 150 ms, and draws the page at the size the crewmate works at, fitted, with a pinch to zoom the picture alone.
+- **Taking control** first asks for Face ID, a fingerprint or the device's passcode, afresh each time (the captain's choice `confirm_control` on INF-18544's plan).
+  The check runs before Take control and before a request card's press, since that press itself takes the page (`PhoneBrowserGate`); a no, or a device with no lock, sends nothing.
+  The check is the device's own: the computer hears only the take.
+- **While the captain holds it**,
+  the page is laid out for the phone's room (`inf:browser:size`),
+  and again each time the app comes back to the front;
+  the keyboard covers part of the picture and never resizes the page,
+  so the picture moves to keep the focused field in sight.
+  A return gives the page back its own size.
+- **Input** is the view's own:
+  a tap is a move,
+  a press and a release at that point of the page,
+  one finger scrolls as a wheel,
+  and words the keyboard commits go as the paste command with the words on it (`clipboard`),
+  so no key event spells them;
+  Return,
+  Tab and Backspace go as keys.
+  Nothing is sent unless the captain holds the page and the screen shows it.
+- **The keyboard** opens for the focused field with the content type of its kind (`field` above),
+  so the device offers its saved passwords and the code a message brought;
+  it neither corrects nor learns what is typed there.
+- **Leaving the app** stops the watch, drops the picture and covers the app switcher's own picture of the app; control stays with the captain, and any window can return it.
+  Pictures and typed words are held in memory alone, and no log names them.
+- **A first mate without `paced-browser-pictures`** shows "Update Infinitary on <computer> to show this task's browser here." in place of the page, and the phone asks it for nothing.
+
+A phone has no passkey for the page, no Point at on it and no file to give it; the page's words for a passkey say to look for another way, as on another computer.
 
 ## From a card
 

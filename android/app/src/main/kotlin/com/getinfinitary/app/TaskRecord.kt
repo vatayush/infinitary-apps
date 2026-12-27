@@ -45,6 +45,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -156,6 +157,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
     var busy by remember { mutableStateOf<String?>(null) }
     var dropping by remember { mutableStateOf(false) }
     var tab by rememberSaveable(opened) { mutableStateOf("info") }
+    var browser by rememberSaveable(opened) { mutableStateOf(false) }
     // Compose hands keys only to the focused node and its ancestors, so the record takes focus as it opens and as its
     // tab changes, unless focus already sits inside it: requestFocus on the record would take it from the pressed tab
     // or the steer box. The workspace leaves focus to an open record (PhoneWorkspace), and Ctrl+C and Escape reach it.
@@ -206,6 +208,8 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
             now = System.currentTimeMillis().toDouble()
         }
     }
+
+    if (browser) PhoneBrowserScreen(PhoneBrowserOpening(opened), session) { browser = false }
 
     fun change(kind: PhoneIntent.Kind, args: List<JsonElement>, control: String, channel: PhoneRequest = PhoneRequest.`run`, restore: (() -> Unit)? = null) {
         if (busy != null || !session.canChange) return
@@ -318,6 +322,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
                 "files" -> TaskFilesContent(session, task, thumbnails, ::showCard)
                 "activity" -> ActivityContent(task, now, openKey)
                 "timeline" -> task.timeRead?.let { TimelineContent(it) }
+                "browser" -> key(task.id) { PhoneBrowserTab(session, task.id, covered = browser) { browser = true } }
                 else -> InfoContent(session, task, now, openKey)
             }
             Spacer(Modifier.size(PhoneTheme.space4))

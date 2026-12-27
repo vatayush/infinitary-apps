@@ -443,7 +443,7 @@ private fun DetailRow(detail: PhoneCardLinks.Detail, onShow: (Boolean) -> Unit) 
 
 /** A row the whole of which turns its switch, as Settings' Swipe to decide, so a tap or Enter on its words does too. */
 @Composable
-private fun SwitchRow(words: String, label: String, on: Boolean, tag: String, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(words: String, label: String, on: Boolean, tag: String, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .toggleable(value = on, enabled = enabled, role = Role.Switch, onValueChange = onChange).semantics { contentDescription = label }

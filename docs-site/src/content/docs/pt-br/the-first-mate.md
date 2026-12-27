@@ -90,7 +90,7 @@ Um botão que espera o seu clique, como um merge, precisa do seu sim: o seu imed
 Qualquer outra coisa no meio, como outro cartão vindo para a frente ou o cartão mudando, apaga a luz e não aperta nada.
 Alguns botões continuam sendo o seu próprio clique mesmo assim: permitir sempre ou tornar um sim permanente, um merge passando por cima das regras do branch, um passo que você roda no Terminal, guardar ou trazer segredos e botões que abrem os Ajustes.
 Com os modelos ao vivo do Gemini e o Nova Sonic, que não marcam onde começam as suas falas, um botão que espera o seu clique continua sendo o seu clique.
-Numa chamada de um telefone, os botões que abrem os Ajustes, entregam a você o navegador de uma tarefa ou decidem um pedido de segredos esperam o seu clique no computador.
+Numa chamada de um telefone, os botões que abrem os Ajustes ou decidem um pedido de segredos esperam o seu clique no computador, e o que entrega a você o navegador de uma tarefa espera o seu toque no telefone.
 Um cartão que você pede pelo título vem para a frente onde quer que esteja, mesmo que você o tenha deixado de lado ou que ele apareça dentro do cartão de uma automação.
 Você não precisa dizer o título exato: diga o cartão com suas próprias palavras, pela tarefa, pela chave da tarefa ou por onde ele está.
 Se as suas palavras servirem para mais de um cartão, ele pergunta qual você quer, e se nenhum servir, ele avisa e diz o mais próximo.
