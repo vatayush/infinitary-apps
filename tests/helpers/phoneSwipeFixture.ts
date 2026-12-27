@@ -1,3 +1,4 @@
+import { readFileSync, writeFileSync } from "node:fs";
 import type { Core } from "@core/index";
 import { keepPlanShown, planCritiqueOf, withPlanCritique } from "@core/orchestrator/planCritiques";
 import {
@@ -18,13 +19,38 @@ const seededCardIds = new WeakMap<Core, Map<string, string>>();
 /** The review buttons' presses as the computer took them: each action's id, with the model picked on its menu, else none. */
 const reviewPresses = new WeakMap<Core, Record<string, unknown>>();
 
+const SIGNED_IN_PROVIDER = "openrouter";
+
 /**
- * The computer's one model at the level a review button's menu lists it under, and a record of each press's pick as it
- * reaches the computer's own handler, which then takes the press as ever. Answers the words and rows a phone's menu shows.
+ * Signs the test home in to one account that serves the stand-in's model. Only an account's model can take a level, and
+ * the home's own provider belongs to none. OpenRouter, since the app reads no allowance for it and `PI_OFFLINE` stops its
+ * model list, so with its address moved to the stand-in no request leaves this process.
  */
-function reviewMenu(core: Core): Record<string, string> {
-  const key = `${MOCK_PROVIDER_ID}/${MOCK_MODEL_ID}`;
-  core.services.slots.setSlotMembership(key, "high", true);
+async function signInOnce(core: Core): Promise<void> {
+  const { vault } = core.services;
+  if (vault.list(SIGNED_IN_PROVIDER).length > 0) return;
+  const { modelsPath } = core.paths;
+  const config = JSON.parse(readFileSync(modelsPath, "utf8"));
+  config.providers[SIGNED_IN_PROVIDER] = config.providers[MOCK_PROVIDER_ID];
+  writeFileSync(modelsPath, JSON.stringify(config));
+  await vault.add(SIGNED_IN_PROVIDER, "api_key", {
+    prompt: async () => "disposable-key",
+    notify: () => {},
+    openExternal: async () => {},
+  });
+}
+
+/**
+ * One model at the level a review button's menu lists it under, and a record of each press's pick as it reaches the
+ * computer's own handler, which then takes the press as ever. Answers the words and rows a phone's menu shows.
+ */
+async function reviewMenu(core: Core): Promise<Record<string, string>> {
+  await signInOnce(core);
+  const key = `${SIGNED_IN_PROVIDER}/${MOCK_MODEL_ID}`;
+  const { slots } = core.services;
+  slots.setSlotMembership(key, "high", true);
+  if (!slots.slotsOf({ provider: SIGNED_IN_PROVIDER, id: MOCK_MODEL_ID }).includes("high"))
+    throw new Error("The test home could not place its model at a level");
   if (!reviewPresses.has(core)) {
     const taken: Record<string, unknown> = {};
     reviewPresses.set(core, taken);
@@ -366,7 +392,7 @@ export async function seedSwipePlanFixture(core: Core): Promise<Record<string, s
   cards.closeOut({ kind: "crewmate", taskId: planner.id }, "idle");
   cards.closeOut({ kind: "firstmate" }, "turn-end");
   cards.flushBroadcast();
-  return { plan: planner.title, behind: planner.behind.title, ...reviewMenu(core) };
+  return { plan: planner.title, behind: planner.behind.title, ...(await reviewMenu(core)) };
 }
 
 const reviewer = {
@@ -433,7 +459,7 @@ async function seedSwipeFindingFixture(core: Core): Promise<Record<string, strin
   cards.closeOut({ kind: "crewmate", taskId: reviewer.id }, "idle");
   cards.closeOut({ kind: "firstmate" }, "turn-end");
   cards.flushBroadcast();
-  return { finding: reviewer.title, behind: reviewer.behind.title, ...reviewMenu(core) };
+  return { finding: reviewer.title, behind: reviewer.behind.title, ...(await reviewMenu(core)) };
 }
 
 /** A merge card with Review carefully, worded as the host words it, since this task has no project to name its care (INF-562). */
@@ -462,7 +488,7 @@ async function seedSwipeCarefulFixture(core: Core): Promise<Record<string, strin
   seededCardIds.set(core, new Map([["swipe-careful", id]]));
   cards.closeOut({ kind: "crewmate", taskId: task.id }, "idle");
   cards.flushBroadcast();
-  return { title, ...reviewMenu(core) };
+  return { title, ...(await reviewMenu(core)) };
 }
 
 /** A note whose script loops as it loads, so its body never draws and the phone offers Retry in its place. */
