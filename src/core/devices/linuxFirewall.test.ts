@@ -34,8 +34,13 @@ const ubuntuWithUfw: LinuxComputer = {
   exists: () => false,
 };
 
-/** firewalld answering as `firewall-cmd` does: `yes` and 0 for an open port, `no` and 1 for a closed one. */
-function firewalld(zone: string, open: readonly number[]): LinuxComputer {
+/**
+ * firewalld answering as `firewall-cmd` does: `yes` and 0 for an open port, `no` and 1 for a closed one.
+ * With `prompts` it follows the server policy, as firewalld 2.1.1 did in a login session on Ubuntu 24.04:
+ * each query raised a password prompt, listed there, and once dismissed it named no port.
+ * `pkcheck` tells the two policies apart without a prompt.
+ */
+function firewalld(zone: string, open: readonly number[], prompts?: string[]): LinuxComputer {
   return {
     readFile: () => null,
     which: (name) => `/usr/bin/${name}`,
@@ -44,7 +49,15 @@ function firewalld(zone: string, open: readonly number[]): LinuxComputer {
       const asked = args.join(" ");
       if (program === "/usr/bin/systemctl")
         return { ok: asked === "is-active --quiet firewalld.service", output: "" };
+      if (program === "/usr/bin/pkcheck") {
+        const reads = `--action-id org.fedoraproject.FirewallD1.config.info --process ${process.pid}`;
+        return { ok: asked === reads && !prompts, output: "" };
+      }
       if (asked === "--get-default-zone") return { ok: true, output: zone };
+      if (prompts) {
+        prompts.push(asked);
+        return { ok: false, output: "" };
+      }
       const port = Number(/^--query-port=(\d+)\/tcp$/.exec(asked)?.[1]);
       return open.includes(port) ? { ok: true, output: "yes" } : { ok: false, output: "no" };
     },
@@ -98,6 +111,17 @@ describe("a Linux home's firewall at the browser door's port", () => {
     const nothing = { connection: null, browsers: null, way: null };
     expect(await said(firewalld("public", [47623, 47624]))).toEqual(nothing);
     expect(await said(firewalld("FedoraWorkstation", []))).toEqual(nothing);
+  });
+
+  // docs/devices.md, "A home's firewall": the look never asks for a password.
+  it("raises no password prompt where firewalld asks for one before it names its ports", async () => {
+    const prompts: string[] = [];
+    expect(await said(firewalld("public", [47623, 47624], prompts))).toEqual({
+      connection: { name: "firewalld", port: 47623 },
+      browsers: { name: "firewalld", port: 47624 },
+      way: "sudo firewall-cmd --permanent --add-port=47623/tcp --add-port=47624/tcp && sudo firewall-cmd --reload",
+    });
+    expect(prompts).toEqual([]);
   });
 
   it("opens both ports with one command where ufw is on, whose rules no user may read", async () => {

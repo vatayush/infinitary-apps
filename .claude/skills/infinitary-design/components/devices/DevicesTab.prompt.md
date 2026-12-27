@@ -594,7 +594,7 @@ A Linux desktop or a Windows PC may turn on a firewall that drops a computer dia
 A Linux or Windows home looks at its own firewall, reading only what any user may read and never asking for a password, and when it may keep devices out the tab says so in one place, as one `--text-sm` line in `--warn` with the way to let them in under it in a mono `--text-xs` box on `--bg-0`, the panel's own box:
 - ufw on, whose rules only an administrator may read: "The firewall on this computer may keep your other computers out.
   To let them in, run this once in a terminal:" over `sudo ufw allow 47623/tcp`.
-- firewalld running, unless it answers that the port is open or its zone is Fedora Workstation's own, which lets every port from 1025 in: "The firewall on this computer may keep your other computers out.
+- firewalld running, unless it answers that the port is open, which it is asked only where that raises no password prompt, or its zone is Fedora Workstation's own, which lets every port from 1025 in: "The firewall on this computer may keep your other computers out.
   To let them in, run this once in a terminal:" over `sudo firewall-cmd --permanent --add-port=47623/tcp && sudo firewall-cmd --reload`.
 - NixOS's own firewall on, with either backend, unless its rules accept the port on every interface: "The firewall on this computer may keep your other computers out.
   To let them in, add this to your NixOS configuration and rebuild it:" over `networking.firewall.allowedTCPPorts = [ 47623 ];`.

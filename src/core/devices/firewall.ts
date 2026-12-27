@@ -20,9 +20,9 @@ import { findOnPath } from "../userBin";
  *   `ENABLED=yes`. Its rules are root's to read, so while it is on the port
  *   may be closed, and the home says so.
  * - **firewalld** (Fedora): running while its service is active, and open
- *   when `firewall-cmd --query-port` finds the port open, which firewalld
- *   answers someone at the desktop; with no answer, open only in Fedora
- *   Workstation's own zone, which lets every port from 1025 in.
+ *   when `firewall-cmd --query-port` finds the port open, asked only where
+ *   polkit lets this user read it without a password; with no answer, open
+ *   only in Fedora Workstation's own zone, which lets every port from 1025 in.
  * - **NixOS's own firewall**: its rules are files in the Nix store, which
  *   any user may read. With its iptables backend, the `firewall` service
  *   runs the start script its unit names; with its nftables backend, the
@@ -58,6 +58,19 @@ const NIXOS_UNITS = "/etc/systemd/system";
 const NIXOS_TABLE = /^\s*table\s+inet\s+nixos-fw\s*\{/;
 /** Fedora Workstation's own zone, which lets every port from 1025 in. */
 const OPEN_ZONE = "FedoraWorkstation";
+/**
+ * What `pkcheck` is asked before firewalld is: whether this user may read its
+ * ports. firewalld puts the same question to polkit in the mode that may raise
+ * the desktop's password prompt, and under its server policy, which Ubuntu
+ * ships, every query raised one. `pkcheck` answers without a prompt unless
+ * `--allow-user-interaction` is given.
+ */
+const FIREWALLD_TELLS = [
+  "--action-id",
+  "org.fedoraproject.FirewallD1.config.info",
+  "--process",
+  String(process.pid),
+];
 
 /** The firewall that may keep devices out of this Linux computer, or null when none is known to. */
 export async function firewallKeepsOut(look: FirewallLook): Promise<DeviceFirewall | null> {
@@ -74,7 +87,9 @@ export async function firewallKeepsOut(look: FirewallLook): Promise<DeviceFirewa
     (await run(systemctl, ["is-active", "--quiet", service])).ok;
   const firewallCmd = which("firewall-cmd");
   if (firewallCmd && (await active("firewalld.service"))) {
-    if ((await run(firewallCmd, [`--query-port=${port}/tcp`])).ok) return null;
+    const pkcheck = which("pkcheck");
+    const tells = !pkcheck || (await run(pkcheck, FIREWALLD_TELLS)).ok;
+    if (tells && (await run(firewallCmd, [`--query-port=${port}/tcp`])).ok) return null;
     const zone = await run(firewallCmd, ["--get-default-zone"]);
     return zone.ok && zone.output === OPEN_ZONE ? null : { name: "firewalld", port };
   }

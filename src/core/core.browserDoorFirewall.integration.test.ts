@@ -39,7 +39,12 @@ function firewalldOnPath(): void {
   *) echo no; exit 1 ;;
 esac`,
   );
-  vi.stubEnv("PATH", [dirname(systemctl), dirname(firewallCmd), process.env.PATH].join(delimiter));
+  // Without it, a computer's own polkit answers for its own firewall.
+  const pkcheck = shellStandIn("pkcheck", `[ "$2" = org.fedoraproject.FirewallD1.config.info ]`);
+  vi.stubEnv(
+    "PATH",
+    [dirname(systemctl), dirname(firewallCmd), dirname(pkcheck), process.env.PATH].join(delimiter),
+  );
 }
 
 /** The Tailscale app running, with a certificate for the computer's name for whoever asks. */

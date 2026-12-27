@@ -15,6 +15,17 @@
       "provenance": {
         "origin": "change"
       }
+    },
+    {
+      "id": "linux-firewall-look-no-password",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Looking at a Linux firewall no longer asks for your password",
+      "body": "On a Linux computer whose firewall asks for a password before it says which ports are open, as firewalld does on Ubuntu, Settings -> Devices could raise a password prompt each time it looked. Infinitary now checks first and never raises one. It cannot read the ports there, so its line that the firewall may keep your devices out stays even after you open them.",
+      "noPicture": "The fix is a password prompt that no longer appears; Settings itself looks the same.",
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []
