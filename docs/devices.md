@@ -2489,7 +2489,7 @@ so while Tailscale's are on neither firewall is asked about it.
 Under those two the home names the door's port only where Tailscale's own setting says its rules are off (`tailscale set --netfilter-mode=off`),
 and says nothing of browsers where it cannot read the setting (`tailscaleRulesOff`, `src/core/browsers/tailscaleApp.ts`: `NetfilterMode` 0 in `tailscale debug prefs`, which any user may read).
 Tailscale's third mode, `nodivert`, leaves its rules for the person to put in the chain, so it is not off.
-firewalld and NixOS's nftables rules sit in tables of their own, which judge the traffic whatever Tailscale's took in, so the setting changes nothing there.
+The rules of firewalld, and NixOS's nftables rules, sit in tables of their own, which judge the traffic whatever Tailscale's took in, so the setting changes nothing there.
 A Windows home does not look at the browser door's port, so it does not follow the door: its one line opens the connection's port alone.
 
 Settings -> Devices then says, in `--warn`, "The firewall on this computer may keep your other computers out." and "To let them in, run this once in a terminal:" over `sudo ufw allow 47623/tcp`, or `sudo firewall-cmd --permanent --add-port=47623/tcp && sudo firewall-cmd --reload`; for NixOS, "To let them in, add this to your NixOS configuration and rebuild it:" over `networking.firewall.allowedTCPPorts = [ 47623 ];` (`firewallWords`, `src/shared/homeAddresses.ts`; design skill `components/devices/DevicesTab`, "A home's firewall").
