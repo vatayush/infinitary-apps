@@ -1,7 +1,9 @@
 # An iPhone pass kept over worked-out values
 
-Repo rule: a rebuilt change keeps its last iPhone pass when its own edits are the same as at that pass and only values worked out from merged code differ (the captain's approved "keep an iPhone pass over worked-out values").
-`workedOutHosts` in `scripts/phone-worked-out.ts` decides it for the phone chooser, after `editsSince` has read the change's own edits since the pass ("The phone check on request" in `docs/testing.md`).
+Repo rule:
+a rebuilt change keeps its last iPhone pass when its own edits are the same as at that pass and only values worked out from merged code differ (the captain's approved "keep an iPhone pass over worked-out values").
+`workedOutHosts` in `scripts/phone-worked-out.ts` decides it for the phone chooser,
+after `editsSince` has read the change's own edits since the pass ("The phone check on request" in `docs/testing.md`).
 
 ## What is worked out
 
