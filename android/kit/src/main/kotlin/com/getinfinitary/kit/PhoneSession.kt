@@ -189,7 +189,7 @@ class PhoneSession(
     /** The one soft tap, on the iPhone's moments: a footer choice or reply the computer accepted, and a return after the words said out of reach. */
     val taps: SharedFlow<Unit> = _taps.asSharedFlow()
 
-    /** Each open card's unsent answers, words and notes, shared through a computer that keeps drafts. */
+    /** Each open card's unsent answers, words, notes and model pick, shared through a computer that keeps drafts. */
     val drafts = PhoneCardDrafts(
         send = { card, draft -> change(PhoneCardRequest.`draft`, listOf(JsonPrimitive(card), draft)) },
         canSend = { canChange },
@@ -907,6 +907,7 @@ class PhoneSession(
         homeHoldsTranscripts = PhoneContract.crewmateTranscriptHeld in changes
         homeReadsSkips = PhoneContract.cardAnswerSkipped in changes
         homeKeepsDrafts = PhoneContract.cardDrafts in changes
+        drafts.readsReviewModels(PhoneContract.reviewModelMenu in changes)
         homeStampsFeed = PhoneContract.feedPushStamp in changes
         homeHearsShown = PhoneContract.catchUpShown in changes
         homeTakesSceneLevel = PhoneContract.androidSystem in changes && PhoneContract.phoneSceneLevel in changes

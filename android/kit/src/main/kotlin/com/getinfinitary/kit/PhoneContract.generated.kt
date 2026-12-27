@@ -23,6 +23,7 @@ object PhoneContract {
     const val cardAnsweredByCrewmate = "card-answered-by-crewmate"
     const val settingsCurrent = "settings-current"
     const val cardDrafts = "card-drafts"
+    const val reviewModelMenu = "review-model-menu"
     const val feedPushStamp = "feed-push-stamp"
     const val choiceAttachments = "choice-attachments"
     const val catchUpShown = "catch-up-shown"
@@ -116,6 +117,7 @@ enum class PhoneCardRequest(val raw: String) {
     `noteDone`("inf:cards:note-done"),
     `drafts`("inf:cards:drafts"),
     `draft`("inf:cards:draft"),
+    `reviewModels`("inf:cards:review-models"),
     `file`("inf:cards:file"),
     `show`("inf:cards:show"),
     ;

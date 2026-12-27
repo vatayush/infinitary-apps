@@ -21,6 +21,7 @@ public enum PhoneContract {
     public static let cardAnsweredByCrewmate = "card-answered-by-crewmate"
     public static let settingsCurrent = "settings-current"
     public static let cardDrafts = "card-drafts"
+    public static let reviewModelMenu = "review-model-menu"
     public static let feedPushStamp = "feed-push-stamp"
     public static let choiceAttachments = "choice-attachments"
     public static let catchUpShown = "catch-up-shown"
@@ -111,6 +112,7 @@ public enum PhoneCardRequest: String, Sendable {
     case `noteDone` = "inf:cards:note-done"
     case `drafts` = "inf:cards:drafts"
     case `draft` = "inf:cards:draft"
+    case `reviewModels` = "inf:cards:review-models"
     case `file` = "inf:cards:file"
     case `show` = "inf:cards:show"
     public var changes: Bool {
