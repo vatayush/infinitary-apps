@@ -566,7 +566,11 @@ A named model runs as named, with no reviewer question; a level routes at that l
 A picked model the menu no longer lists as able to take the run starts nothing:
 the Critique or Advice line says it did not run on that model and why,
 and Review carefully undoes the press as any start it cannot carry out.
-A phone, and a window controlling a first mate's computer on an older version, draw no chevron and press as Auto.
+On iPhone, iPad and Android the same three buttons carry the chevron,
+and holding the button's words opens the menu too;
+the levels, picks and press are the same (`docs/ios.md`,
+"The review button's model menu").
+A window or phone controlling a first mate's computer on an older version draws no chevron and presses as Auto.
 
 ## The evidence contract
 

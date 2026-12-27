@@ -8,10 +8,40 @@ import {
 import { seedTask } from "@core/tasks/seedTask";
 import { textOf } from "@shared/cardHeadings";
 import { ADVICE_LINE, CRITIQUE_LINE } from "@shared/quietRevision";
+import { REVIEW_CAREFULLY_WORDS } from "@shared/vocabulary";
 import { parseDocument } from "htmlparser2";
+import { MOCK_MODEL_ID, MOCK_MODEL_LABEL, MOCK_PROVIDER_ID } from "../e2e/mockModels";
 import { clearPhoneCards } from "./phoneCrewCards";
 
 const seededCardIds = new WeakMap<Core, Map<string, string>>();
+
+/** The review buttons' presses as the computer took them: each action's id, with the model picked on its menu, else none. */
+const reviewPresses = new WeakMap<Core, Record<string, unknown>>();
+
+/**
+ * The computer's one model at the level a review button's menu lists it under, and a record of each press's pick as it
+ * reaches the computer's own handler, which then takes the press as ever. Answers the words and rows a phone's menu shows.
+ */
+function reviewMenu(core: Core): Record<string, string> {
+  const key = `${MOCK_PROVIDER_ID}/${MOCK_MODEL_ID}`;
+  core.services.slots.setSlotMembership(key, "high", true);
+  if (!reviewPresses.has(core)) {
+    const taken: Record<string, unknown> = {};
+    reviewPresses.set(core, taken);
+    const actions = core.services.supervisor.cardActions;
+    const act = actions.act.bind(actions);
+    actions.act = (cardId, actionId, source, value, submission) => {
+      taken[actionId] = (value as { reviewModel?: unknown } | undefined)?.reviewModel ?? null;
+      return act(cardId, actionId, source, value, submission);
+    };
+  }
+  return {
+    model: MOCK_MODEL_LABEL,
+    modelKey: key,
+    levelRow: "review-model-level-high",
+    modelRow: `review-model-model:high:${key}`,
+  };
+}
 
 /** INF-9611: seeds six real cards for the `cards-swipe` phone journey part. */
 export async function seedSwipeDecideFixture(core: Core): Promise<Record<string, string>> {
@@ -336,7 +366,7 @@ export async function seedSwipePlanFixture(core: Core): Promise<Record<string, s
   cards.closeOut({ kind: "crewmate", taskId: planner.id }, "idle");
   cards.closeOut({ kind: "firstmate" }, "turn-end");
   cards.flushBroadcast();
-  return { plan: planner.title, behind: planner.behind.title };
+  return { plan: planner.title, behind: planner.behind.title, ...reviewMenu(core) };
 }
 
 const reviewer = {
@@ -403,7 +433,36 @@ async function seedSwipeFindingFixture(core: Core): Promise<Record<string, strin
   cards.closeOut({ kind: "crewmate", taskId: reviewer.id }, "idle");
   cards.closeOut({ kind: "firstmate" }, "turn-end");
   cards.flushBroadcast();
-  return { finding: reviewer.title, behind: reviewer.behind.title };
+  return { finding: reviewer.title, behind: reviewer.behind.title, ...reviewMenu(core) };
+}
+
+/** A merge card with Review carefully, worded as the host words it, since this task has no project to name its care (INF-562). */
+async function seedSwipeCarefulFixture(core: Core): Promise<Record<string, string>> {
+  await clearPhoneCards(core);
+  const task = seedTask(core.services.tasks, {
+    id: "phone-depth-chart",
+    title: "Redraw the depth chart",
+    status: "idle",
+  });
+  const cards = core.services.supervisor.cards;
+  const title = "The depth chart is redrawn";
+  const id = cards.emitCrewmateCard(
+    task.id,
+    {
+      id: "swipe-careful",
+      title,
+      body: "<p>The chart shows the depths measured this month.</p>",
+      actions: [
+        { id: "review-carefully", label: REVIEW_CAREFULLY_WORDS, care: "reviewed" },
+        { id: "merge", label: "Merge", default: true, effect: { kind: "merge", after: "close" } },
+      ],
+    },
+    task.title,
+  );
+  seededCardIds.set(core, new Map([["swipe-careful", id]]));
+  cards.closeOut({ kind: "crewmate", taskId: task.id }, "idle");
+  cards.flushBroadcast();
+  return { title, ...reviewMenu(core) };
 }
 
 /** A note whose script loops as it loads, so its body never draws and the phone offers Retry in its place. */
@@ -467,7 +526,7 @@ function swipePlanCritique(core: Core): { critique: string | null; line: string 
 /**
  * Handles `POST swipe-decide-fixture`, `POST swipe-deck-order-fixture`, `POST swipe-held-deck-fixture`,
  * `POST swipe-held-arrival`, `POST swipe-held-change`, `POST swipe-plan-fixture`, `GET swipe-plan-critique`,
- * `POST swipe-finding-fixture`, `GET swipe-finding-advice`,
+ * `POST swipe-finding-fixture`, `GET swipe-finding-advice`, `POST swipe-careful-fixture`, `GET swipe-review-presses`,
  * `POST swipe-stopped-note-fixture` and `GET swipe-decide-state` for the `cards-swipe` journey part.
  */
 export async function phoneSwipeCommand(core: Core, route: string): Promise<unknown> {
@@ -525,6 +584,8 @@ export async function phoneSwipeCommand(core: Core, route: string): Promise<unkn
   if (route === "GET swipe-plan-critique") return swipePlanCritique(core);
   if (route === "POST swipe-finding-fixture") return await seedSwipeFindingFixture(core);
   if (route === "GET swipe-finding-advice") return swipeFindingAdvice(core);
+  if (route === "POST swipe-careful-fixture") return await seedSwipeCarefulFixture(core);
+  if (route === "GET swipe-review-presses") return reviewPresses.get(core) ?? {};
   if (route === "GET swipe-decide-state") {
     const cards = core.services.supervisor.cards;
     const ids = seededCardIds.get(core) ?? new Map<string, string>();

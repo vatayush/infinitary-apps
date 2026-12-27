@@ -802,6 +802,27 @@ Its hello lists the `card-drafts` change; a computer whose welcome does not list
 - A part changed while the computer is out of reach keeps the revision the phone had then, in memory only, so it goes on return unless another screen changed the same part meanwhile; a draft is never written to the phone's saved connection file, so a phone that quits first loses what it had not sent.
 - A change refused as `closed` lets the card's draft go, and one refused as `too-large` goes again only once it changes, as on the Mac.
 
+### The review button's model menu
+
+Critique, Advise and Review carefully carry the model menu the Mac's buttons do (`docs/delivery-rigor.md`,
+"Choosing the model that reviews"),
+on Android too,
+while the computer's welcome lists `review-model-menu`;
+with an older computer they are plain buttons and press as Auto.
+
+- `PhoneReviewSplit` draws one pill whose border wraps the words and a chevron.
+  A tap on the words presses the button.
+  A tap on the chevron, or a long press on the words, opens the menu: Auto, then each level, which opens its own Auto and its models.
+- The levels are read from the computer (`inf:cards:review-models`) each time the menu opens, and `PhoneReviewModels.listing` in the kit words them for both the row and what stands under it.
+  A model that cannot take the run is dim with its reason, and a menu the computer cannot list says why in the levels' place.
+- A pick starts nothing: it shows in the button, "Critique with" and the model's name in the accent color, and Auto clears it.
+  It is a part of the card's draft beside the answers ("Unsent picks on the phone" above), so it shows on every other screen a moment later and goes with the card.
+- The press carries it as `reviewModel` beside the answers (`PhoneReviewModels.pick`), only when it was made on that button and the computer reads picks.
+- The menu is a UIKit one (`PhoneMenuPress`), since SwiftUI rebuilds an open menu with the views around it.
+  With an iPad's keyboard ⌥⌘2 opens the shown card's menu.
+
+The `cards-swipe` part picks a model on each of the three buttons and reads the pick on the computer.
+
 ### Text size
 
 Infinitary's words on the phone follow the device's Text Size, cards and panels included, with no size of its own (the captain's Approve and build on INF-4713).
