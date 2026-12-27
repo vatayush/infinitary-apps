@@ -41875,7 +41875,7 @@
       }
     },
     "inf:browsers:push-key": {
-      "effect": "read",
+      "effect": "change",
       "reach": "views",
       "request": {
         "type": "array",

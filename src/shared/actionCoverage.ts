@@ -412,6 +412,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "window",
     "A paired browser's own window closing a card or panel it drew; nothing is set",
   ],
+  "inf:browsers:push-key": [
+    "window",
+    "A paired browser's own page asking the computer's public push key before it subscribes",
+  ],
   "inf:browsers:push": [
     "consent",
     "The browser's own answer after the captain allowed or stopped its notifications there",

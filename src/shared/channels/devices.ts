@@ -1184,10 +1184,10 @@ export const deviceChannels = {
     response: okSchema,
   },
   // A paired browser's notifications, each asked on that browser's own connection
-  // (docs/browser-door.md, "Notifications"): the computer's public push key, then
-  // the browser's subscription, or null once it has none.
+  // (docs/browser-door.md, "Notifications"): the computer's public push key,
+  // made and saved the first time, then the browser's subscription, or null once it has none.
   "inf:browsers:push-key": {
-    effect: "read",
+    effect: "change",
     surface: "core",
     reach: "views",
     request: z.tuple([]),
