@@ -64,7 +64,9 @@ Nothing falls back to the default branch.
 A failed fetch of a branch this machine has already seen uses that last-seen commit and says so.
 A pull request whose call names another base stays a stacked change, and a batch carries it only once that base is already in.
 `github_write` refuses moving or deleting the working branch with the same refusal as the default branch.
-The crew prompt names the working branch in the rebase sentence and the no-shell-merge rule while it is set, and names the default branch while it is not.
+The crew prompt has a crewmate bring its branch up to date the way the project's instructions, a standing direction or its brief says, and with a rebase only where none says.
+So a project that asks for merge commits gets merges, with no setting to change; an answer task leaves its branch alone.
+That rebase and the no-shell-merge rule name the working branch while it is set, and the default branch while it is not.
 Fork-contribution routing and the record that a project runs no checks are unchanged.
 An independent review measures the change from where it meets the working branch: its changed-file list, counted lines and change reading, on this Mac and on a paired computer, and the reviewer's own diff.
 A repository's own `.infinitary/settings.json` can set the working branch instead, and then wins over the project's own setting (`docs/project-files.md`, "Settings").
@@ -79,7 +81,7 @@ Without a checker wired to the tool, `into` is refused rather than kept unchecke
 `branch_from` still sets only where the work starts.
 
 One resolver answers every reader (`branchWorkGoesInto` and `taskWorkBranch` in `src/shared/workingBranch.ts`): the task's `into`, else the project's working branch, else the host's default branch.
-The start, the brief and the crew prompt's rebase and no-push sentences, the pull request's target, the commit range, the red-check evidence and the write guard all read it.
+The start, the brief and the crew prompt's branch update and no-push sentences, the pull request's target, the commit range, the red-check evidence and the write guard all read it.
 The review's changed files, counted lines and change reading, the pre-change effect check and whether a named commit is on the main line measure from it through `WorkspaceService.taskReviewBase` and the task's id.
 The brief names the task's own pull request only where its delivery opens one where the project lives.
 Every change's commit range runs from its merge base with the branch it goes onto, an explicit or stacked `open_change` base included.
