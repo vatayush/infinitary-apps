@@ -34,8 +34,10 @@ The passes a failed request leaves its next one are kept by the same rule.
 ## What the record names
 
 The request's summary and `phone-placement` (`workedOut`) name the files kept and the run their pass came from.
-That run passed the parts the files reach, or, after two rebuilds in a row, kept them from the run its own summary names.
+That run passed the parts the files reached then, or, after two rebuilds in a row, kept them from the run its own summary names.
 
 ## What it gives up
 
 A break that only two changes' card code makes together shows at the daily run on main (`docs/testing/daily-phone-run.md`), not on the rebuilt change.
+So does a break in a part main gave the kept files since the pass, which the named run never had.
+After a failed request such a part starts, since the request holds no pass of it.
