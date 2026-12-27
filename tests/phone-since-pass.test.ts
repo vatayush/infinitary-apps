@@ -102,7 +102,7 @@ describe("a phone request finding its last pass", () => {
     });
   });
 
-  // The captain's approved "a carried pass names the run it came from" (docs/testing.md, "The phone check on request").
+  // The captain's approved "a carried pass names the run it came from" (docs/testing/worked-out-phone-values.md).
   it("names the run a request's own last pass came from, and none for a version no run passed", () => {
     expect(lastPass(runs, 47020608648, "9f74931a814210031e75483074bfb30113b22f1d")).toEqual({
       commit: "9f74931a814210031e75483074bfb30113b22f1d",

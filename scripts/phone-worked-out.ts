@@ -1,6 +1,6 @@
 /**
  * Which of the phone's card and panel hosts differ since a change's last pass only by what merged code made of them
- * (docs/testing.md, "The phone check on request"): the captain's approved "keep an iPhone pass over worked-out values",
+ * (docs/testing/worked-out-phone-values.md): the captain's approved "keep an iPhone pass over worked-out values",
  * from the question why a change left out of a batch takes so long to rejoin.
  *
  * A host is a bundle its build writes from its sources, so it is worked out when no file it is built from holds an edit
