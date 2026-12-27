@@ -20712,7 +20712,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     /**
      * The refs, outside the project's branches, where the app published a
      * practice version for a crewmate to rebuild on, until it deletes each
-     * once no told rebuild names it.
+     * once no told rebuild names it, and the one the waiting batch's commits
+     * are sent to ahead of its start, until no change waits.
      */
     practiced: array(string()).optional(),
     /** What the last check of the line read, written after each change's try. An older app ignores it. */

@@ -428,6 +428,7 @@
         "!src/core/batches/practice.behind.test.ts",
         "!src/core/batches/practice.moves.bounded.test.ts",
         "!src/core/batches/tip.test.ts",
+        "!src/core/batches/sentAhead.test.ts",
         "!src/core/batches/ownEdits.bounded.test.ts",
         "!src/core/batches/rebuild.excluded.test.ts",
         "!src/core/orchestrator/baseFollow.test.ts",

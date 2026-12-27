@@ -42,6 +42,7 @@ import { freeOf, goesBehind, without } from "./lineBehind";
 import { OwnEdits } from "./ownEdits";
 import { tellStackMain } from "./rebuild";
 import { trialStands } from "./repairSet";
+import { forgetAhead } from "./sentAhead";
 import {
   type PracticeReads,
   practiceBatchKey,
@@ -152,6 +153,10 @@ export type PracticeOwner = {
   tellOpen: (repoId: string, change: BatchChange, reason: string) => void;
   /** Notify listeners when a project's waiting-line practice reading changed. */
   onPracticed?: (repoId: string) => void;
+  /** Every waiting change was tried and `tip` holds those that fit: once for each tip. */
+  fitted?: (repo: RepoView, tip: WaitingTip) => void;
+  /** A ref among `BatchRecord.practiced` that stays though no told rebuild names it. */
+  kept?: (repo: RepoView) => string | undefined;
   /**
    * One short turn at a project's record, in line with its passes and writes; absent, nothing
    * else writes it. No git and no host is read inside one.
@@ -218,7 +223,7 @@ type State = {
  * One that clashes has its crewmate told once to rebuild it (docs/forge.md, "A change rebuilt
  * while it waits"): on the default branch for a clash with it alone while no batch is open, on
  * the open batch's version while the tip holds nothing more, and otherwise on the tip, which the
- * app publishes only then, under a ref that is no branch (`PRACTICE_REF_PREFIX`), and deletes
+ * app publishes for it under a ref that is no branch (`PRACTICE_REF_PREFIX`), and deletes
  * once no told rebuild names it. A batch forms from the tip (`form`).
  */
 export class BatchPractice {
@@ -604,7 +609,7 @@ export class BatchPractice {
     if (!known || known.changed || stood !== moved || state.setting !== setting) state.epoch += 1;
     state.setting = setting;
     state.tip = next;
-    state.kept ??= tip;
+    if (!read) state.kept = tip;
     return state;
   }
 
@@ -1177,6 +1182,7 @@ export class BatchPractice {
     if (ended && state.kept !== tip && state.tip === tip) {
       await keepTip(repo.path, tip);
       state.kept = tip;
+      if (tip.members.length) this.host.fitted?.(repo, tip);
     }
     return ended;
   }
@@ -1301,20 +1307,25 @@ export class BatchPractice {
     this.host.onPracticed?.(repoId);
   }
 
-  /** Delete each published practice version no told rebuild names any more. */
+  /** Delete each published practice version no told rebuild names any more, less one kept in use. */
   private async deleteUnnamed(repo: RepoView): Promise<void> {
     const record = this.host.record(repo.id);
-    const named = new Set((record.rebuilds ?? []).map((told) => told.branch));
+    const named = new Set([
+      ...(record.rebuilds ?? []).map((told) => told.branch),
+      this.host.kept?.(repo),
+    ]);
     const unnamed = (record.practiced ?? []).filter((ref) => !named.has(ref));
     if (unnamed.length === 0) return;
     const remote = repo.origin ? { remote: repo.origin } : {};
     const deleted: string[] = [];
     for (const ref of unnamed)
-      await deleteRef({ repoDir: repo.path, ref, ...remote }).then(
-        () => deleted.push(ref),
-        // The host cannot be reached now: the next pass tries again.
-        () => {},
-      );
+      await forgetAhead(repo.path, ref)
+        .then(() => deleteRef({ repoDir: repo.path, ref, ...remote }))
+        .then(
+          () => deleted.push(ref),
+          // The host cannot be reached now: the next pass tries again.
+          () => {},
+        );
     if (deleted.length === 0) return;
     await this.turn(repo, () => {
       const now = this.host.record(repo.id);

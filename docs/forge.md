@@ -2591,7 +2591,12 @@ Once its base merged:
   It stops before the first waiting change that would wait for this one, such as a part built on it, since each would then wait for the other (`freeOf`, `src/core/batches/lineBehind.ts`).
   A version rebuilt on a batch is told why by the first change ahead it clashes with (`LEFT_OUT_WORDS.aheadInLine`); with none, when the version it is told onto is not the open batch's own, by what it no longer combines with beneath them, the open batch's changes (`LEFT_OUT_WORDS.clashesBatch`) or the branch work goes into (`LEFT_OUT_WORDS.conflict`), rather than by its batch reason, which asks for a rebuild on the batch's version and would send its crewmate onto a version without the changes ahead (INF-10344).
 
-That practice version is published only then, at a ref that is no branch or tag (`refs/infinitary/practice/…`, `PRACTICE_REF_PREFIX`), the captain's choice: a host's push triggers watch branches and tags alone, so it starts no check run on any project and shows in no branch list.
+That practice version is published at its own ref only then,
+one that is no branch or tag (`refs/infinitary/practice/…`,
+`PRACTICE_REF_PREFIX`),
+the captain's choice:
+a host's push triggers watch branches and tags alone,
+so it starts no check run on any project and shows in no branch list.
 The crewmate fetches it by that ref; a host that refuses the push tells nothing, and the change is left out as the batch forms.
 The record keeps each published ref (`BatchRecord.practiced`), and a pass deletes it with a push once no told rebuild names it, a ref already gone counting as deleted, so a task that closes or is told again leaves none behind.
 Every clashing change is told as soon as its own try ends,
@@ -2697,7 +2702,12 @@ When the version beneath moves, `movedOnto` decides:
 - any other move carries all of them over the same way (`carriedTrees`, `merge-tree --stdin`).
   While the new version holds the old one, the kinds named above are carried too.
 
-A batch forms from the tip: the tip's changes with approvals that stand, combined with nothing again (`BatchPractice.form`), so a due time or Start now takes a fetch, a push and the pull request.
+A batch forms from the tip:
+the tip's changes with approvals that stand,
+combined with nothing again (`BatchPractice.form`),
+so a due time or Start now takes a fetch,
+a push and the pull request,
+and most of what those send went up before ("Sent ahead of a start" below).
 Pressed while a change is tried or the tip is built again, it takes what the tip holds then, and the rest wait for the next batch.
 After the default branch moved it takes the changes up to the first that no longer goes along.
 A change its last try left out for a reason other than a clash,
@@ -2730,6 +2740,73 @@ one started after the default branch moved,
 and an approval, a withdrawal and Pause saved while a change is tried),
 the journey `tests/e2e/batch-start-from-fit.spec.ts` (two clashing changes told together and Start now opening a batch at the waiting batch's own commit),
 `halved.test.ts` (six reads for 60 changes) and `tests/scale-check.test.ts` (one more approval starts no more git processes behind 60 waiting changes than behind 15).
+
+### Sent ahead of a start
+
+While changes wait,
+the app sends where the project lives what their batch will need there,
+so a start sends its branch and its pull request's words and little else (INF-19449).
+Each time the tip moved and every waiting change was tried,
+it sends two things in the background:
+
+- the tip's commits,
+  to one ref a project that is no branch or tag (`refs/infinitary/waiting/…`,
+  `SentAhead`,
+  `src/core/batches/sentAhead.ts`),
+  so it starts no check run;
+- the pictures and recordings of each waiting change's story,
+  one story after another and each file once (`BatchStories.sendAhead`).
+  A story confirmed again while its change waits sends what is new in it.
+
+A start waits for neither.
+Commits not up yet go with the batch's branch,
+as for a change approved just before,
+and pictures not up yet go as its pull request opens,
+which takes those already on their way once they are up.
+A picture the host refused goes again then,
+or with the next change that fits.
+One whose answer never came,
+as when the app closed or the connection dropped meanwhile,
+may be there already,
+so it is never sent again by itself:
+the pull request opens without that change's story and Activity names it,
+until the story is confirmed again without that picture or with it taken anew.
+
+The ref names a kept commit: the tip's version,
+with every commit that version replaced named behind it,
+up to 400.
+What a host holds is read from the commits git is told of,
+so when the tip's commits are written again,
+as when the batch ahead merged,
+their files would all go up again without those names.
+A start whose own commits were just written again sends the kept commit in the same push as the branch,
+and sends the branch alone when that push is refused (`SentAhead.beside`).
+That kept commit is the batch's version,
+which holds none of the changes waiting behind the batch,
+so the next one names again what it named (`replacedBy`).
+
+The record keeps the ref beside the practice versions' (`BatchRecord.practiced`),
+and the pass that finds no change waiting deletes it.
+The clone keeps the same ref at what the host last took ([saved-data note](saved-data/sent-ahead-of-a-start.md)).
+A host that refuses the ref twice in a row is sent nothing more ahead until the app starts again,
+and its batches start as they would without it.
+A waiting change that is withdrawn leaves its pictures where the project lives,
+as one sent back from an open batch does.
+
+A crewmate's own story operation waits for its story's files to be up rather than being refused over them (`ChangePresentations.batchRegion`).
+
+Evidence:
+`src/core/batches/sentAhead.test.ts` (real git,
+the host writing down what each push holds:
+each waiting change's file sent once and a start that sends no object,
+the same after a change ahead left,
+after the default branch moved,
+after the open batch ahead was combined again and after a restart,
+no picture sent once the project's address moved,
+the ref deleted once nothing waits,
+also where the last change left while it was still being sent,
+and a start on a host that refuses the ref) and `src/core/orchestrator/changePresentations.batch.test.ts` (pictures sent once,
+and a crewmate's story that waits for them).
 
 ### Words to a change's crewmate
 
