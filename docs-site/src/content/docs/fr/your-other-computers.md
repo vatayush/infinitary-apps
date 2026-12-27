@@ -132,7 +132,7 @@ Un navigateur peut vous avertir des nouvelles cartes et des réponses à vos mes
 Dans ce navigateur, ouvrez Réglages → **Appareils**, appuyez sur **Activer les notifications** et autorisez-les quand le navigateur le demande.
 La ligne de chaque navigateur indique si ses notifications sont activées et quand la dernière s’est affichée.
 Rien n’est envoyé tant que vous êtes devant un ordinateur ou une page qui montre votre second.
-Sur un iPhone ou un iPad, ajoutez d’abord la page à votre écran d’accueil depuis le menu **Partager** de Safari, puis associez-la là avec un nouveau lien de **+ Un navigateur**.
+Sur un iPhone ou un iPad, ajoutez d’abord la page à votre écran d’accueil depuis le menu **Partager** de Safari, puis associez-la là avec un nouveau lien de **Contrôler depuis un navigateur web**.
 
 Pour couper un navigateur, appuyez sur **Retirer** sur sa ligne ; tout onglet qu’il a ouvert s’arrête aussitôt.
 

@@ -9,7 +9,7 @@ export function onHomeScreen(): boolean {
   );
 }
 
-/** The one-use code in a link + A browser made, or null for any other words. */
+/** The one-use code in a link Control from a web browser made, or null for any other words. */
 export function codeOfLink(pasted: string): string | null {
   try {
     const link = new URL(pasted.trim());

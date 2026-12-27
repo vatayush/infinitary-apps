@@ -327,7 +327,7 @@ What it does not do:
 
 An iPhone or iPad notifies only for a page added to its Home Screen, and Settings -> Devices says so once a browser is paired.
 That page keeps its own storage, apart from Safari's, and no link opens it, so it holds no key until it pairs there:
-it asks for a link from + A browser, pasted (`src/web/homeScreen.ts`; `tests/e2e/browser-door-home-screen.spec.ts`).
+it asks for a link from Control from a web browser, pasted (`src/web/homeScreen.ts`; `tests/e2e/browser-door-home-screen.spec.ts`).
 Safari can stop notifications without telling anyone, which is why the row says when one last showed.
 Safari also forgets the storage of a page not on the Home Screen after seven days unvisited, and the browser then pairs again.
 

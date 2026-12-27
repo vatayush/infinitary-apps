@@ -132,7 +132,7 @@ Trình duyệt có thể thông báo cho bạn về thẻ mới và câu trả l
 Trong trình duyệt đó, mở Cài đặt → **Thiết bị**, nhấn **Bật thông báo** và cho phép khi trình duyệt hỏi.
 Hàng của mỗi trình duyệt cho biết thông báo của nó có đang bật không và lần gần nhất một thông báo hiển thị.
 Không có gì được gửi khi bạn đang dùng một máy tính hoặc trang hiển thị thuyền phó của bạn.
-Trên iPhone hoặc iPad, trước tiên thêm trang vào Màn hình chính từ menu **Chia sẻ** của Safari, rồi ghép nối trang ở đó bằng một liên kết mới từ **+ Một trình duyệt**.
+Trên iPhone hoặc iPad, trước tiên thêm trang vào Màn hình chính từ menu **Chia sẻ** của Safari, rồi ghép nối trang ở đó bằng một liên kết mới từ **Điều khiển từ trình duyệt web**.
 
 Để cắt một trình duyệt, nhấn **Gỡ bỏ** trên hàng của nó; mọi thẻ mục nó đang mở dừng ngay lập tức.
 

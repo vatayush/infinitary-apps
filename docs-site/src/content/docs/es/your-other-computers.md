@@ -132,7 +132,7 @@ Un navegador puede avisarte de tarjetas nuevas y de respuestas a tus mensajes, i
 En ese navegador, abre Configuración → **Dispositivos**, presiona **Activar notificaciones** y permítelas cuando el navegador pregunte.
 La fila de cada navegador dice si sus notificaciones están activadas y cuándo se mostró la última.
 No se envía nada mientras estás en una computadora o página que muestra a tu primer oficial.
-En un iPhone o iPad, primero agrega la página a tu pantalla de inicio desde el menú **Compartir** de Safari y luego vincúlala ahí con un enlace nuevo de **+ Un navegador**.
+En un iPhone o iPad, primero agrega la página a tu pantalla de inicio desde el menú **Compartir** de Safari y luego vincúlala ahí con un enlace nuevo de **Controlar desde un navegador web**.
 
 Para desconectar un navegador, presiona **Quitar** en su fila; cualquier pestaña que tenga abierta se detiene de inmediato.
 

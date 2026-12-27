@@ -75678,72 +75678,72 @@ var PhoneCardCatalog = (function(exports) {
   function devicesBrowserPageHomeScreen() {
     switch (currentLanguage()) {
       case "ar":
-        return `الصق رابطًا من + متصفح لإقران هذه الصفحة على شاشتك الرئيسية.`;
+        return `لإقران هذه الصفحة على شاشتك الرئيسية، اضغط «التحكم من متصفح ويب» في الإعدادات ← الأجهزة والصق رابطه هنا.`;
       case "cs":
-        return `Vložte odkaz z „+ Prohlížeč“ a spárujte tuto stránku na ploše.`;
+        return `Pokud chcete tuto stránku spárovat na ploše, stiskněte „Ovládat z webového prohlížeče“ v Nastavení → Zařízení a odkaz vložte sem.`;
       case "de":
-        return `Füge einen Link aus + Einen Browser ein, um diese Seite auf deinem Home-Bildschirm zu koppeln.`;
+        return `Um diese Seite auf deinem Home-Bildschirm zu koppeln, drücke „Über einen Webbrowser steuern“ in Einstellungen → Geräte und füge den Link hier ein.`;
       case "es":
-        return `Pega un enlace de + Un navegador para vincular esta página en tu pantalla de inicio.`;
+        return `Para vincular esta página en tu pantalla de inicio, pulsa «Controlar desde un navegador web» en Configuración → Dispositivos y pega su enlace aquí.`;
       case "fr":
-        return `Collez un lien de + Un navigateur pour associer cette page sur votre écran d’accueil.`;
+        return `Pour associer cette page sur votre écran d’accueil, appuyez sur « Contrôler depuis un navigateur web » dans Réglages → Appareils et collez son lien ici.`;
       case "ja":
-        return `ホーム画面のこのページをペアリングするには、「+ ブラウザ」のリンクを貼り付けてください。`;
+        return `ホーム画面のこのページをペアリングするには、「設定 → デバイス」で「Webブラウザから操作」を押し、そのリンクをここに貼り付けてください。`;
       case "ko":
-        return `홈 화면의 이 페이지를 페어링하려면 + 브라우저로 만든 링크를 붙여넣으세요.`;
+        return `홈 화면의 이 페이지를 페어링하려면 설정 → 기기에서 '웹 브라우저에서 조작'을 누르고 그 링크를 여기에 붙여넣으세요.`;
       case "pl":
-        return `Wklej link z „+ Przeglądarka”, aby sparować tę stronę na ekranie początkowym.`;
+        return `Aby sparować tę stronę na ekranie początkowym, naciśnij „Steruj z przeglądarki” w sekcji Ustawienia → Urządzenia i wklej link tutaj.`;
       case "pt-BR":
-        return `Cole um link de + Um navegador para parear esta página na sua Tela de Início.`;
+        return `Para parear esta página na sua Tela de Início, pressione “Controlar por um navegador web” em Ajustes → Dispositivos e cole o link aqui.`;
       case "ru":
-        return `Вставьте ссылку из «+ Браузер», чтобы выполнить сопряжение этой страницы на экране «Домой».`;
+        return `Чтобы выполнить сопряжение этой страницы на экране «Домой», нажмите «Управлять из веб-браузера» в разделе Настройки → Устройства и вставьте ссылку сюда.`;
       case "vi":
-        return `Dán một liên kết từ + Một trình duyệt để ghép nối trang này trên Màn hình chính của bạn.`;
+        return `Để ghép nối trang này trên Màn hình chính, hãy nhấn “Điều khiển từ trình duyệt web” trong Cài đặt → Thiết bị rồi dán liên kết vào đây.`;
       case "zh-Hans":
-        return `粘贴“+ 一个浏览器”给出的链接，以配对主屏幕上的本页面。`;
+        return `要配对主屏幕上的本页面，请在“设置 → 设备”中按“从网页浏览器控制”，然后把它的链接粘贴到这里。`;
       case "zh-Hant":
-        return `貼上「+ 瀏覽器」提供的連結，以配對主畫面上的本頁面。`;
+        return `要配對主畫面上的本頁面，請在「設定 → 裝置」中按「從網頁瀏覽器控制」，然後把它的連結貼到這裡。`;
       case "en-XA":
-        return `[Þášţé á ļîñķ ƒŕöɱ + Å ƀŕöŵšéŕ ţö þáîŕ ţĥîš þáĝé öñ ýöûŕ Ĥöɱé Šçŕééñ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţö þáîŕ ţĥîš þáĝé öñ ýöûŕ Ĥöɱé Šçŕééñ, þŕéšš Çöñţŕöļ ƒŕöɱ á ŵéƀ ƀŕöŵšéŕ îñ Šéţţîñĝš → Ðéṽîçéš áñð þášţé îţš ļîñķ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Paste a link from + A browser to pair this page on your Home Screen.‬`;
+        return `‮To pair this page on your Home Screen, press Control from a web browser in Settings → Devices and paste its link here.‬`;
     }
-    return `Paste a link from + A browser to pair this page on your Home Screen.`;
+    return `To pair this page on your Home Screen, press Control from a web browser in Settings → Devices and paste its link here.`;
   }
   function devicesBrowserPageLinkUnread() {
     switch (currentLanguage()) {
       case "ar":
-        return `هذا ليس رابطًا من + متصفح. انسخ الرابط كاملًا والصقه هنا.`;
+        return `هذا ليس رابطًا للمتصفح. انسخ الرابط كاملًا والصقه هنا.`;
       case "cs":
-        return `Tohle není odkaz z „+ Prohlížeč“. Zkopírujte celý odkaz a vložte ho sem.`;
+        return `Tohle není odkaz pro prohlížeč. Zkopírujte celý odkaz a vložte ho sem.`;
       case "de":
-        return `Das ist kein Link aus + Einen Browser. Kopiere den ganzen Link und füge ihn hier ein.`;
+        return `Das ist kein Browser-Link. Kopiere den ganzen Link und füge ihn hier ein.`;
       case "es":
-        return `Ese no es un enlace de + Un navegador. Copia el enlace completo y pégalo aquí.`;
+        return `Ese no es un enlace para navegador. Copia el enlace completo y pégalo aquí.`;
       case "fr":
-        return `Ce n’est pas un lien de + Un navigateur. Copiez le lien entier et collez-le ici.`;
+        return `Ce n’est pas un lien pour navigateur. Copiez le lien entier et collez-le ici.`;
       case "ja":
-        return `これは「+ ブラウザ」のリンクではありません。リンク全体をコピーして、ここに貼り付けてください。`;
+        return `これはブラウザ用リンクではありません。リンク全体をコピーして、ここに貼り付けてください。`;
       case "ko":
-        return `+ 브라우저로 만든 링크가 아니에요. 링크 전체를 복사해 여기에 붙여넣으세요.`;
+        return `브라우저 링크가 아니에요. 링크 전체를 복사해 여기에 붙여넣으세요.`;
       case "pl":
-        return `To nie jest link z „+ Przeglądarka”. Skopiuj cały link i wklej go tutaj.`;
+        return `To nie jest link dla przeglądarki. Skopiuj cały link i wklej go tutaj.`;
       case "pt-BR":
-        return `Esse não é um link de + Um navegador. Copie o link inteiro e cole-o aqui.`;
+        return `Esse não é um link para navegador. Copie o link inteiro e cole-o aqui.`;
       case "ru":
-        return `Это не ссылка из «+ Браузер». Скопируйте ссылку целиком и вставьте её сюда.`;
+        return `Это не ссылка для браузера. Скопируйте ссылку целиком и вставьте её сюда.`;
       case "vi":
-        return `Đó không phải là liên kết từ + Một trình duyệt. Hãy sao chép toàn bộ liên kết rồi dán vào đây.`;
+        return `Đó không phải là liên kết trình duyệt. Hãy sao chép toàn bộ liên kết rồi dán vào đây.`;
       case "zh-Hans":
-        return `这不是“+ 一个浏览器”给出的链接。请复制完整链接并粘贴到这里。`;
+        return `这不是浏览器链接。请复制完整链接并粘贴到这里。`;
       case "zh-Hant":
-        return `這不是「+ 瀏覽器」提供的連結。請複製完整連結並貼到這裡。`;
+        return `這不是瀏覽器連結。請複製完整連結並貼到這裡。`;
       case "en-XA":
-        return `[Ţĥáţ îš ñöţ á ļîñķ ƒŕöɱ + Å ƀŕöŵšéŕ. Çöþý ţĥé ŵĥöļé ļîñķ áñð þášţé îţ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥáţ îš ñöţ á ƀŕöŵšéŕ ļîñķ. Çöþý ţĥé ŵĥöļé ļîñķ áñð þášţé îţ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮That is not a link from + A browser. Copy the whole link and paste it here.‬`;
+        return `‮That is not a browser link. Copy the whole link and paste it here.‬`;
     }
-    return `That is not a link from + A browser. Copy the whole link and paste it here.`;
+    return `That is not a browser link. Copy the whole link and paste it here.`;
   }
   function devicesBrowserPageNoKeys() {
     switch (currentLanguage()) {

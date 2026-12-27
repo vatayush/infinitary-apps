@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { codeOfLink } from "./homeScreen";
 
 /**
- * A page on a Home Screen takes the link + A browser made, pasted
+ * A page on a Home Screen takes the link Control from a web browser made, pasted
  * (docs/browser-door.md, "On an iPhone or iPad"), from the approved plan for
  * notifications in a paired browser.
  */
