@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "idle-land-signer-argument-test",
+      "reason": "Brings one test up to date with the signed local merge, which hands the merge a third callback that says the person's signing program is about to be asked. Nothing in the app changes."
+    }
+  ]
+}
