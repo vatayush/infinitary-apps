@@ -269,13 +269,13 @@ class CardChoicesTest {
           {"key":"anthropic-claude/claude-sonnet-5-6","name":"Sonnet 5.6","provider":"Claude"}]}]}""")
 
     /** The plan's foot over a card's kept pick, as the card page draws it on a computer that reads picks. */
-    private fun planFoot(dark: Boolean = false, chosen: (JsonElement) -> Unit = {}): () -> PhoneReviewPick? {
+    private fun planFoot(dark: () -> Boolean = { false }, chosen: (JsonElement) -> Unit = {}): () -> PhoneReviewPick? {
         var kept by mutableStateOf<PhoneReviewPick?>(null)
         val review = ReviewModelChoices(
             pick = { PhoneReviewModels.pick(kept?.stored, it, homeTakes = true) }, read = { models }, choose = { kept = it },
         )
         compose.setContent {
-            PhoneLook(dark = dark) {
+            PhoneLook(dark = dark()) {
                 Box(Modifier.fillMaxSize().background(LocalPalette.current.raised), contentAlignment = Alignment.BottomCenter) {
                     CardChoices(plan, null, enabled = true, onChoose = chosen, onNoteDone = {}, review = review)
                 }
@@ -292,7 +292,8 @@ class CardChoicesTest {
      */
     @Test fun aModelPickedFromTheChevronShowsInTheButtonAndAutoClearsIt() {
         val pressed = mutableListOf<JsonElement>()
-        val kept = planFoot { pressed += it }
+        var dark by mutableStateOf(false)
+        val kept = planFoot({ dark }) { pressed += it }
         compose.onAllNodesWithTag("review-model-approve").assertCountEquals(0)
         captureScreenRoboImage(File(pictures, "review-model-rest.png").path)
 
@@ -313,6 +314,9 @@ class CardChoicesTest {
         compose.onNodeWithTag("review-model-auto").assertIsNotSelected()
         compose.onNodeWithTag("review-model-level-high").assertIsDisplayed()
         captureScreenRoboImage(File(pictures, "review-model-menu-picked.png").path)
+        dark = true
+        compose.waitForIdle()
+        captureScreenRoboImage(File(pictures, "review-model-menu-picked-dark.png").path)
         compose.onNodeWithTag("review-model-auto").performClick()
         compose.onNodeWithTag("card-action-critique").assertTextEquals("Critique")
         assertEquals(null, kept())
@@ -322,7 +326,7 @@ class CardChoicesTest {
     /** The plan: "Critique, Advise and Review carefully get a ▾ and a long-press that open a native menu". */
     @Test fun aLongPressOpensTheMenuAndATapStillPresses() {
         val pressed = mutableListOf<JsonElement>()
-        planFoot(dark = true) { pressed += it }
+        planFoot(dark = { true }) { pressed += it }
 
         compose.onNodeWithTag("card-action-critique").performTouchInput { longClick() }
         compose.onNodeWithTag("review-model-level-medium").performClick()
