@@ -138,7 +138,8 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   await page.viewport(SMALLEST_WINDOW.width - 1, SMALLEST_WINDOW.height);
   await expect.element(tab(m.phoneTabHome())).toBeVisible();
   await page.viewport(SMALLEST_WINDOW.width, SMALLEST_WINDOW.height);
+  // Both layouts name a Settings button the same, so the tabs' going is what says the layout turned.
+  await expect.poll(() => document.querySelector("[data-phone-tab]")).toBeNull();
   await expect.element(button(m.shellTopBarSettings())).toBeVisible();
-  expect(document.querySelector("[data-phone-tab]")).toBeNull();
   await expect.poll(cardTitle).toBe(TITLES[0]);
 });
