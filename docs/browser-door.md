@@ -49,7 +49,9 @@ as it does the connection port (`TailscaleService.listen`,
 `TailnetListener` in `src/core/connection/tailnetListener.ts`).
 The port is the device's, on the Tailscale network alone: nothing on this computer listens at 443, and no administrator is asked.
 The door answers such a connection with the same server, handlers and rules as one it accepted itself, so its name is one more of the door's own origins.
-It listens there only while the door is open and the device's certificate is kept, and again within ten seconds of the helper ending.
+It listens there only while the door is open, the device runs and its certificate is kept.
+A listen the device refused or ended is asked for again ten seconds later while the device still runs;
+once its helper has ended, the door listens there again when built-in Tailscale next runs.
 
 Beside each connection Tailscale says whose device it comes from.
 Settings -> Devices shows that name on the browser's row while the browser is open, and nothing reads it to let a browser in.

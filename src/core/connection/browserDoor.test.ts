@@ -8,6 +8,7 @@ import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { BrowserPairing } from "../browsers/browserPairing";
 import { HomeBrowserDoor } from "../browsers/homeBrowserDoor";
+import { createKeyIdentity } from "../devices/identity";
 import { type BrowserDoor, startBrowserDoor } from "./browserDoor";
 
 /**
@@ -321,5 +322,59 @@ describe("the browser door", () => {
       home.close();
       squatter.close();
     }
+  });
+
+  // The plan's built-in address keeps working while its device runs: a listen the device refused,
+  // or ended later, is asked for again, with nothing else changing that would make the door look.
+  it("listens at the built-in device again after a refused and an ended listen", async () => {
+    const root = scratchDir("browser-door-again-");
+    const name = "infinitary-studio.tail4f2a9c.ts.net";
+    const certificate = {
+      name,
+      ...createKeyIdentity(name),
+      validTo: Date.now() + 90 * 24 * 60 * 60_000,
+    };
+    const problems: string[] = [];
+    let taken = true;
+    let held = 0;
+    let end = () => {};
+    const browsers = new BrowserPairing({ dir: join(root, "browsers") });
+    pairing = browsers;
+    const made = startBrowserDoor({
+      browsers,
+      files: () => ({ renderer: join(root, "renderer"), web: join(root, "web") }),
+      accept: (_request, socket) => socket.destroy(),
+      allows: () => true,
+      tailscale: () => null,
+      tailnet: () => ({
+        certificate,
+        listen: async () => {
+          if (taken) throw new Error("the port is taken");
+          held += 1;
+          const ended = new Promise<void>((done) => {
+            end = done;
+          });
+          return { close: () => {}, ended };
+        },
+      }),
+      facts: () => ({ protocolVersion: "1.0.0", appVersion: "0.8.23" }),
+      port: await claimedPort(),
+      tailnetRetryMs: 20,
+      onProblem: (text) => problems.push(text),
+    });
+    door = made;
+    browsers.invite();
+    // The link and this follow both ask while the port is taken, so only the retry can find it free.
+    await made.reconcile();
+    expect(made.servesName(name)).toBe(false);
+    taken = false;
+    await expect.poll(() => made.servesName(name)).toBe(true);
+    expect(problems).toEqual([
+      "could not listen at the built-in Tailscale device: the port is taken",
+    ]);
+
+    end();
+    await expect.poll(() => held).toBe(2);
+    await expect.poll(() => made.servesName(name)).toBe(true);
   });
 });

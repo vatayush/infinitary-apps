@@ -2,7 +2,11 @@ import type { Server as NetServer, Socket } from "node:net";
 import type { TailnetDoor } from "../browsers/builtInTailscale";
 import type { DoorCertificate } from "../browsers/tailscaleApp";
 
-/** The helper restarts within seconds of ending; a listen it refused may be free by then. */
+/**
+ * How long until the door asks a device that refused or ended its listen
+ * again. An ended helper is not started again by this: the ask then finds no
+ * device, and the door listens once built-in Tailscale runs again.
+ */
 const RETRY_MS = 10_000;
 
 export type TailnetListenerOptions = {

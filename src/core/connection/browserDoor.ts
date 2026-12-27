@@ -98,7 +98,7 @@ export type BrowserDoorOptions = {
     details: { method: string; range: string | null },
   ) => Promise<Response | null>;
   port?: number;
-  /** How long the door waits before it asks a built-in device that dropped it again. */
+  /** How long the door waits before it asks again a built-in device that refused or ended its listen. */
   tailnetRetryMs?: number;
   onProblem?: (text: string) => void;
   now?: () => number;
