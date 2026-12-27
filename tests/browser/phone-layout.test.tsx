@@ -43,19 +43,28 @@ const tab = (name: string) => page.getByRole("tab", { name, exact: true });
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const cardTitle = () => shownEntry()?.querySelector("[data-card-title]")?.textContent;
 
-/** A finger across the shown card's title, in the touches a phone sends. */
-function swipe(dx: number): void {
+/**
+ * A finger across the shown card's title for `took` ms, in the touches a phone
+ * sends. The touches carry their own times: sent at once they would all be a
+ * flick, which turns a card however short its way.
+ */
+function swipe(dx: number, took: number): void {
   const from = shownEntry()?.querySelector<HTMLElement>("[data-card-title]");
   if (!from) throw new Error("The shown card drew no title");
   const box = from.getBoundingClientRect();
   const at = (x: number) =>
     new Touch({ identifier: 1, target: from, screenX: x, screenY: box.top, clientX: x });
-  const send = (type: string, touches: Touch[]) =>
-    from.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches }));
+  const since = performance.now();
+  const send = (type: string, touches: Touch[], after: number) => {
+    const event = new TouchEvent(type, { bubbles: true, cancelable: true, touches });
+    Object.defineProperty(event, "timeStamp", { value: since + after });
+    from.dispatchEvent(event);
+  };
   const start = PHONE.width / 2;
-  send("touchstart", [at(start)]);
-  for (let step = 1; step <= 5; step++) send("touchmove", [at(start + (dx * step) / 5)]);
-  send("touchend", []);
+  send("touchstart", [at(start)], 0);
+  for (let step = 1; step <= 5; step++)
+    send("touchmove", [at(start + (dx * step) / 5)], (took * step) / 5);
+  send("touchend", [], took);
 }
 
 test("a phone's browser draws the iPhone app's screens, and the desktop layout from 960 wide", {
@@ -81,8 +90,12 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   expect(card?.right).toBeLessThanOrEqual(PHONE.width);
   expect(document.activeElement).not.toBe(messageBox());
 
-  // Section: a swipe past a third of the card turns it, and the arrow turns it back.
-  swipe(-200);
+  // Section: a slow swipe turns the card only past a third of it, and the arrow turns it back.
+  swipe(-60, 1000);
+  await afterNextFrame();
+  await stageAtRest();
+  expect(cardTitle()).toBe(TITLES[0]);
+  swipe(-200, 1000);
   await expect.poll(cardTitle).toBe(TITLES[1]);
   await stageAtRest();
   await userEvent.click(button(m.uiCardStackPrevious()));
@@ -134,12 +147,12 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   await userEvent.keyboard("{Escape}");
   await expect.element(sheet).not.toBeInTheDocument();
 
-  // Section: one pixel under the desktop's smallest window is still the phone; at it, the desktop layout.
-  await page.viewport(SMALLEST_WINDOW.width - 1, SMALLEST_WINDOW.height);
-  await expect.element(tab(m.phoneTabHome())).toBeVisible();
+  // Section: at the desktop's smallest window, the desktop layout; one pixel under it, the phone again.
+  // Each width is read by what the one before it did not show, so the old layout never passes for the new.
   await page.viewport(SMALLEST_WINDOW.width, SMALLEST_WINDOW.height);
-  // Both layouts name a Settings button the same, so the tabs' going is what says the layout turned.
   await expect.poll(() => document.querySelector("[data-phone-tab]")).toBeNull();
   await expect.element(button(m.shellTopBarSettings())).toBeVisible();
   await expect.poll(cardTitle).toBe(TITLES[0]);
+  await page.viewport(SMALLEST_WINDOW.width - 1, SMALLEST_WINDOW.height);
+  await expect.element(tab(m.phoneTabHome())).toBeVisible();
 });
