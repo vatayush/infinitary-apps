@@ -1242,6 +1242,9 @@ describe("a phone request's last pass", () => {
     expect(steps.indexOf(find)).toBeLessThan(steps.indexOf(chooser));
     expect(chooser.env?.LAST_PASS).toBe("${{ steps.last-pass.outputs.commit }}");
     expect(find.env?.LAST_PASS).toBe("${{ inputs.last_pass }}");
+    // The captain's approved "a carried pass names the run it came from": without its run the chooser carries nothing.
+    expect(chooser.env?.LAST_PASS_RUN).toBe("${{ steps.last-pass.outputs.run }}");
+    expect(chooser.env?.FAILED_RUN).toBe("${{ steps.last-pass.outputs.failed_run }}");
   });
 });
 

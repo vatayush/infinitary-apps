@@ -11,7 +11,6 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { registerHooks, stripTypeScriptTypes } from "node:module";
 import { posix } from "node:path";
-import { pathToFileURL } from "node:url";
 
 /** The module that builds the bridge's script and pins its fingerprint. */
 const FRAME_SCRIPT = "src/shared/plugins/frameScript.ts";
@@ -26,7 +25,7 @@ const versions = process.argv.slice(2);
 const held = versions.map(
   (version) => new Set(git("ls-tree", "-r", "-z", "--name-only", "--full-tree", version, "--", "src/shared").split("\0")),
 );
-const here = pathToFileURL(`${process.cwd()}/`);
+const here = new URL("../", import.meta.url);
 
 registerHooks({
   resolve(specifier, context, next) {

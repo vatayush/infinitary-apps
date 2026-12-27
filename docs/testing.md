@@ -1782,6 +1782,12 @@ An edit that only reorders the change's own lines counts, since the pass never c
 The readers then read such a file's diff over the whole change, leaving out each hunk the change already held at that version as it stands now (`sinceDiff`); a hunk mixing such an edit with a newer one is kept whole.
 A hunk whose lines only stand in another order is kept too, whatever else in its file is newer; one git only draws from another line is left out, as above.
 When hunks traded places, each of them and any hunk between them is kept.
+A card or panel host (`CardHost.generated.js`, `PanelHost.generated.js`) that differs since the pass only by what merged code made of it keeps that pass, and so does `FRAME_BRIDGE_SHA256`, the fingerprint `src/shared/plugins/frameScript.ts` pins of the script it builds (`workedOutHosts` in `scripts/phone-worked-out.ts`; the captain's approved "keep an iPhone pass over worked-out values").
+A host qualifies when the change's own edits since the pass touch no module either version's host is built from, no script, lockfile, patch, compiler setting or `package.json` field but its commands.
+The fingerprint is the one edit allowed there: the line must be the file's only edit, and `scripts/frame-bridge-value.ts` must work out the same value from each version's own sources, so a value typed by hand counts as an edit.
+The summary and `phone-placement` (`workedOut`) name the files kept and the run their pass came from; a pass whose run is not known, a version that still commits the hosts, or a value that cannot be worked out keeps nothing.
+A break only two changes' card code makes together then shows at the daily run on `main` (`docs/testing/daily-phone-run.md`).
+The passes a failed request leaves its next one are kept over the same files by the same rule.
 The `request` job fetches that version by its id when bringing the branch up to date left it on no branch; a version it cannot read leaves the whole change compared, as before, and the summary and `phone-placement` (`since`, `ownEdits`) name the version and the files counted.
 This selection reuses `PART_OWNERS` and the Swift declaration reach reader, without a timing budget.
 Shared production inputs select the core set; unreadable comparisons or test changes retain conservative full coverage.
