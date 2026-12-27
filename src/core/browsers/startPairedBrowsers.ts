@@ -17,7 +17,7 @@ export function startPairedBrowsers(input: {
   standIns: StandIns;
   policy: Pick<ManagedPolicyOwner, "current" | "subscribe" | "remoteAccessSignal">;
   localYes: { holds(id: string): boolean };
-  computer: string;
+  computer: string | null;
   emit: CoreEventSink;
 }) {
   const { standIns, policy, emit } = input;
