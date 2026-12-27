@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { brotliDecompressSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
 import { editsSince, phoneDecision } from "../scripts/affected-phone";
-import { HOST_MODULES } from "../scripts/phone-card-modules";
 import { bridgeValues, workedOutHosts } from "../scripts/phone-worked-out";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -71,8 +70,7 @@ it("works out the fingerprint this project pins from the version's own sources",
 
 // The approved plan's own fixtures: the version of each real change whose iPhone check passed and the version it was
 // rebuilt as, each with its merge point. Of each version the fixture holds the bridge's module with every module it
-// imports, the record of the hosts' modules, package.json and the files edited since the pass outside docs-site/, as
-// git held them; a host stands as its blob id, since only whether it differs is read.
+// imports, package.json and the files edited since the pass outside docs-site/, as git held them; a host stands as its blob id, since only whether it differs is read.
 describe("the real rebuilds that lost a pass", () => {
   type Rebuild = Record<keyof Versions, { commit: string; files: Record<string, string> }>;
   const { changes, texts } = JSON.parse(
@@ -129,21 +127,22 @@ describe("the real rebuilds that lost a pass", () => {
 
 // Formal verification, bounded: a small project whose two hosts bundle the bridge as this project's do, over every set
 // of up to two of the edits below made since the pass, with and without main's own edit to the bridge. The rule, from
-// the captain's words: a host's pass is kept exactly when the change edited nothing that host is built from since the
-// pass, but for a fingerprint that is the one its sources give at both versions.
+// the captain's words: the hosts' pass is kept exactly when the change edited nothing since the pass that a host is
+// built from, but for a fingerprint that is the one its sources give at both versions.
 describe("every small set of edits since a pass", () => {
-  // Each edit, and whether it is one a card host or a panel host is built from.
+  // Each edit, and whether a host is built from what it changes.
   const EDITS = {
-    "another line of the bridge's file": { card: true, panel: true },
-    "a wrong fingerprint now": { card: true, panel: true },
-    "a wrong fingerprint at the pass": { card: true, panel: true },
-    "a piece the bridge splices in": { card: true, panel: true },
-    "a module only cards use": { card: true, panel: false },
-    "a setting of package.json": { card: true, panel: true },
-    "the lockfile": { card: true, panel: true },
-    "a generator": { card: true, panel: true },
-    "a command of package.json": { card: false, panel: false },
-    "a page nothing bundles": { card: false, panel: false },
+    "another line of the bridge's file": true,
+    "a wrong fingerprint now": true,
+    "a wrong fingerprint at the pass": true,
+    "a piece the bridge splices in": true,
+    "a module that only re-exports": true,
+    "a runbook's data file": true,
+    "a setting of package.json": true,
+    "the lockfile": true,
+    "a generator": true,
+    "a command of package.json": false,
+    "a page nothing bundles": false,
   } as const;
   type Edit = keyof typeof EDITS;
   const edits = Object.keys(EDITS) as Edit[];
@@ -172,19 +171,36 @@ describe("every small set of edits since a pass", () => {
       `export const FRAME_BRIDGE_SHA256 = "${pinned}";`,
       "",
     ].join("\n");
-    const card = has("a module only cards use") ? "card two" : change ? "card one" : "card";
+    const card = change ? "card one" : "card";
+    // The bundler leaves such a module out of the bundle, and so out of the modules recorded for it.
+    const reExports = `export { CARD } from "./card${has("a module that only re-exports") ? "Two" : ""}";\n`;
+    const runbook = `{ "version": ${has("a runbook's data file") ? 2 : 1} }\n`;
     const sideEffects = has("a setting of package.json");
     const lock = `zod${has("the lockfile") ? " patched" : ""}\n`;
     const generator = has("a generator") ? "// two\n" : "// one\n";
     // What the build writes: every input a host has shows in its text.
     const host = (...own: string[]) =>
-      [script, "", "", pinned, "", "", ...own, sideEffects, lock, generator].join("\n");
-    const bridge = [FRAME, "src/shared/plugins/frameMain.ts", "src/shared/plugins/frameOwn.ts"];
+      [
+        script,
+        "",
+        "",
+        pinned,
+        "",
+        "",
+        ...own,
+        reExports,
+        runbook,
+        sideEffects,
+        lock,
+        generator,
+      ].join("\n");
     return {
       [FRAME]: frame,
       "src/shared/plugins/frameMain.ts": `export const MAIN = "${mains}";\n`,
       "src/shared/plugins/frameOwn.ts": `export const OWN = "${own}";\n`,
       "src/renderer/src/cards/card.ts": `export const CARD = "${card}";\n`,
+      "src/renderer/src/cards/index.ts": reExports,
+      "resources/runbooks/batches/panel/manifest.json": runbook,
       "package.json": `${JSON.stringify(
         { scripts: { check: has("a command of package.json") ? "two" : "one" }, sideEffects },
         null,
@@ -193,10 +209,6 @@ describe("every small set of edits since a pass", () => {
       "pnpm-lock.yaml": lock,
       "scripts/generate-phone-cards.ts": generator,
       "docs/page.md": has("a page nothing bundles") ? "two\n" : "one\n",
-      [HOST_MODULES]: JSON.stringify({
-        "CardHost.generated.js": [...bridge, "src/renderer/src/cards/card.ts"],
-        "PanelHost.generated.js": bridge,
-      }),
       [CARD]: host(card),
       [PANEL]: host(),
     };
@@ -220,30 +232,22 @@ describe("every small set of edits since a pass", () => {
 
   it("keeps a differing host's pass exactly when nothing it is built from was edited since", () => {
     const read = results();
-    expect(read).toHaveLength(112);
+    expect(read).toHaveLength(134);
     const wrong = read.flatMap(({ main, since, found, kept }) =>
-      (
-        [
-          ["card", CARD],
-          ["panel", PANEL],
-        ] as const
-      )
-        .filter(([, host]) => found.includes(host))
-        .filter(([kind, host]) => kept.includes(host) === since.some((edit) => EDITS[edit][kind]))
-        .map(([kind]) => ({ main, since, kind })),
+      [CARD, PANEL]
+        .filter((host) => found.includes(host))
+        .filter((host) => kept.includes(host) === since.some((edit) => EDITS[edit]))
+        .map((host) => ({ main, since, host })),
     );
     expect(wrong).toEqual([]);
     // Main's edit to the bridge is what makes a rebuild pin a new value, so those cases hold the kept passes.
     const passes = read.filter((each) => each.kept.length);
     expect(passes.map(({ main, since }) => [main, ...since])).toEqual([
       ["two"],
-      ["two", "a module only cards use"],
       ["two", "a command of package.json"],
       ["two", "a page nothing bundles"],
-      ["two", "a module only cards use", "a command of package.json"],
-      ["two", "a module only cards use", "a page nothing bundles"],
       ["two", "a command of package.json", "a page nothing bundles"],
     ]);
-    for (const each of passes) expect(each.kept).toContain(FRAME);
+    for (const each of passes) expect(each.kept).toEqual([CARD, PANEL, FRAME]);
   });
 });

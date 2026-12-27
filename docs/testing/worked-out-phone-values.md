@@ -13,13 +13,18 @@ after `editsSince` has read the change's own edits since the pass ("The phone ch
 
 ## When the pass is kept
 
-A host that differs keeps its pass when the change's own edits since then touch none of these:
+The hosts that differ keep their pass when the change's own edits since then touch none of these:
 
-- a module either version's host is built from, as `scripts/phone-card-modules.generated.json` records them;
+- the app's code under `src/`, the card runtime in `ios/Infinitary/CardRuntime/`, and the folders that code imports from: `resources/`, `packaging/` and `.claude/skills/`;
 - a script, the lockfile, a patch or a compiler setting;
 - a field of `package.json` other than its commands.
 
-The fingerprint is the one edit allowed in those modules.
+Whole folders count because the modules `scripts/phone-card-modules.generated.json` records are only the ones left in a bundle:
+one that only re-exports,
+or whose constant was folded away,
+is not among them.
+
+The fingerprint is the one edit allowed in that code.
 Its line must be the file's only edit.
 `scripts/frame-bridge-value.ts` must also work out the pinned value from the sources of both versions, so a value typed by hand counts as an edit.
 
@@ -29,6 +34,7 @@ The passes a failed request leaves its next one are kept by the same rule.
 ## What the record names
 
 The request's summary and `phone-placement` (`workedOut`) name the files kept and the run their pass came from.
+That run passed the parts the files reach, or, after two rebuilds in a row, kept them from the run its own summary names.
 
 ## What it gives up
 
