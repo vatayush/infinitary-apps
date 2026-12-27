@@ -243,7 +243,7 @@ data class PhoneTask(
     val splitTime: JsonElement? = null,
 ) {
     /** The clock the Timeline tab draws, or null when there is none the phone can read. */
-    val timeRead: PhoneTaskTime? get() = PhoneTaskTime.read(splitTime) ?: PhoneTaskTime.read(time)
+    val timeRead: PhoneTaskTime? get() = PhoneTaskTime.read(time)
 
     data class QueueWait(val line: String, val since: Double?) {
         companion object {
