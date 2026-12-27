@@ -1,10 +1,11 @@
 import type { NetworkInterfaceInfo } from "node:os";
 import type { FoundTools } from "@shared/connection";
 import type { AbilityChoice } from "@shared/deviceAbilities";
-import type { DeviceFirewall, DeviceKind, DeviceView, HomeFirewall } from "@shared/devices";
+import type { DeviceKind, DeviceView, HomeFirewall } from "@shared/devices";
 import type { RemoteKind } from "@shared/remoteAccess";
 import type { Repeat } from "../restClock";
 import type { Locality } from "./locality";
+import type { BrowserFirewallLook } from "./pairingAddresses";
 
 /** The shapes `DevicePairing` is made with and keeps its links in (`./pairing.ts`). */
 
@@ -102,7 +103,7 @@ export type DevicePairingOptions = {
    */
   firewall?: () => Promise<HomeFirewall | null>;
   /** A Linux home's same look at the browser door's port (`ownBrowserFirewallLook`); none elsewhere. */
-  browserFirewall?: (port: number) => Promise<DeviceFirewall | null>;
+  browserFirewall?: BrowserFirewallLook;
   /**
    * False on a home that cannot set a computer up by its address (a Windows
    * PC, whose own ssh keeps no control connection): Devices and the first

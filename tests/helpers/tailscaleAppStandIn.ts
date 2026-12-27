@@ -37,6 +37,19 @@ export function tailscaleStatus(
   });
 }
 
+/** `tailscale debug prefs` as the Tailscale app 1.106 writes it on Linux, cut to the setting the door reads and a few beside it. */
+export function tailscalePrefs(setting: { NetfilterMode?: number }): string {
+  return JSON.stringify({
+    ControlURL: "https://controlplane.tailscale.com",
+    RouteAll: false,
+    WantRunning: true,
+    LoggedOut: false,
+    ShieldsUp: false,
+    NoSNAT: false,
+    ...setting,
+  });
+}
+
 /** An executable shell script of that name in a folder of its own, by its path. */
 export function shellStandIn(name: string, script: string): string {
   const path = join(scratchDir("shell-stand-in-"), name);

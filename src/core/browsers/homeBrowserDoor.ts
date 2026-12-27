@@ -16,6 +16,7 @@ import {
   keptCertificate,
   readTailscaleApp,
   type TailscaleAppReading,
+  tailscaleRulesOff,
 } from "./tailscaleApp";
 
 /** How often the Tailscale app is asked again whether this computer has a certificate name. */
@@ -134,6 +135,11 @@ export class HomeBrowserDoor {
   /** The port browsers on other devices dial: the door's, while it serves this computer's Tailscale name. */
   portElsewhere(): number | null {
     return this.options.allows() && this.doorTailscale() ? this.port : null;
+  }
+
+  /** Whether the Tailscale app's own packet rules are known to be turned off on this computer. */
+  async tailscaleRulesOff(): Promise<boolean> {
+    return tailscaleRulesOff(await this.options.tailscaleCommand);
   }
 
   /** The frames the door serves, from the home's own program; a run with no window serves none. */

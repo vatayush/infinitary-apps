@@ -8,6 +8,7 @@ import {
   TAILSCALE_NAME as NAME,
   shellStandIn,
   tailscaleStatus as status,
+  tailscalePrefs,
 } from "../../../tests/helpers/tailscaleAppStandIn";
 import { HomeBrowserDoor } from "./homeBrowserDoor";
 import {
@@ -109,7 +110,7 @@ describe.skipIf(process.platform === "win32")("the browser door at the Tailscale
     return { command, asks, certAsks };
   }
 
-  function door(command: string, dir: string) {
+  function door(command: string | null, dir: string) {
     const home = new HomeBrowserDoor({
       dir,
       tailscaleCommand: Promise.resolve(command),
@@ -154,6 +155,28 @@ describe.skipIf(process.platform === "win32")("the browser door at the Tailscale
     expect(restarted.tailscale()).toEqual({ state: "ready", name: NAME });
     expect(certAsks()).toEqual([`cert ${NAME}`]);
     restarted.close();
+  });
+
+  // The captain's answer to a code review: under ufw, name the door's port only when
+  // Tailscale's own setting says its rules are off, and say nothing when it cannot be read.
+  it("knows Tailscale's own rules are off only where its setting says so", async () => {
+    const rulesOff = async (command: string | null) => {
+      const home = door(command, scratchDir("browser-door-home-"));
+      const off = await home.tailscaleRulesOff();
+      home.close();
+      return off;
+    };
+    const saying = (prefs: string) =>
+      shellStandIn(
+        "tailscale",
+        `[ "$*" = "debug prefs" ] || exit 1\ncat <<'PREFS'\n${prefs}\nPREFS`,
+      );
+    expect(await rulesOff(saying(tailscalePrefs({ NetfilterMode: 0 })))).toBe(true);
+    expect(await rulesOff(saying(tailscalePrefs({ NetfilterMode: 1 })))).toBe(false);
+    expect(await rulesOff(saying(tailscalePrefs({ NetfilterMode: 2 })))).toBe(false);
+    expect(await rulesOff(saying(tailscalePrefs({})))).toBe(false);
+    expect(await rulesOff(shellStandIn("tailscale", "echo 'unknown' >&2; exit 1"))).toBe(false);
+    expect(await rulesOff(null)).toBe(false);
   });
 
   it("replaces the only open link with one at the Tailscale name, and the old code opens nothing", async () => {

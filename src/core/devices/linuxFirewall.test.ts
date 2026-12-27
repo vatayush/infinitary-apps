@@ -10,6 +10,9 @@ import { type FirewallLook, firewallKeepsOut } from "./firewall";
  * connection's (docs/devices.md, "A home's firewall"): a home whose firewall
  * let in the connection's port alone left a paired browser's link to time
  * out with nothing said, a gap found while the browser door was built.
+ * The captain's answer to this change's code review, which found the notice
+ * standing under ufw while browsers got in: under a firewall Tailscale's own
+ * rules come ahead of, name the door's port only once those are turned off.
  * nixosFirewall.test.ts owns what NixOS's own rules let in.
  */
 
@@ -78,10 +81,17 @@ function nixos(name: string): LinuxComputer {
   };
 }
 
-/** What the home finds at each port, and the one line that Settings gives for it. */
-async function said(computer: LinuxComputer) {
+/**
+ * What the home finds at each port, and the one line that Settings gives for it,
+ * with Tailscale's own rules on, as Tailscale sets them, or turned off.
+ */
+async function said(computer: LinuxComputer, tailscaleRules: "on" | "off" = "on") {
   const connection = await firewallKeepsOut({ ...computer, port: CONNECTION_PORT });
-  const browsers = await firewallKeepsOut({ ...computer, port: BROWSER_DOOR_PORT });
+  const browsers = await firewallKeepsOut({
+    ...computer,
+    port: BROWSER_DOOR_PORT,
+    tailscaleRulesOff: async () => tailscaleRules === "off",
+  });
   return { connection, browsers, way: wayOf(connection, browsers) };
 }
 
@@ -124,8 +134,13 @@ describe("a Linux home's firewall at the browser door's port", () => {
     expect(prompts).toEqual([]);
   });
 
-  it("opens both ports with one command where ufw is on, whose rules no user may read", async () => {
-    expect(await said(ubuntuWithUfw)).toEqual({
+  it("names the door's port under ufw only once Tailscale's own rules are turned off", async () => {
+    expect(await said(ubuntuWithUfw, "on")).toEqual({
+      connection: { name: "ufw", port: 47623 },
+      browsers: null,
+      way: "sudo ufw allow 47623/tcp",
+    });
+    expect(await said(ubuntuWithUfw, "off")).toEqual({
       connection: { name: "ufw", port: 47623 },
       browsers: { name: "ufw", port: 47624 },
       way: "sudo ufw allow 47623,47624/tcp",
@@ -139,6 +154,16 @@ describe("a Linux home's firewall at the browser door's port", () => {
       way: "networking.firewall.allowedTCPPorts = [ 47624 ];",
     });
     expect((await said(nixos("nft-closed"))).way).toBe(
+      "networking.firewall.allowedTCPPorts = [ 47623 47624 ];",
+    );
+  });
+
+  // nixpkgs' start script appends its chain to INPUT, where Tailscale puts its own first, as before ufw's.
+  it("names the door's port under NixOS's iptables rules only once Tailscale's own are turned off", async () => {
+    expect((await said(nixos("ipt-closed"), "on")).way).toBe(
+      "networking.firewall.allowedTCPPorts = [ 47623 ];",
+    );
+    expect((await said(nixos("ipt-closed"), "off")).way).toBe(
       "networking.firewall.allowedTCPPorts = [ 47623 47624 ];",
     );
   });

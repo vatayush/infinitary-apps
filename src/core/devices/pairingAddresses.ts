@@ -32,7 +32,7 @@ export interface PairingAddressesHost {
   readonly addsByAddress: boolean;
   readonly lookAtFirewall: (() => Promise<HomeFirewall | null>) | null;
   /** The same look at the browser door's port, on a Linux home. */
-  readonly lookAtBrowserFirewall: ((port: number) => Promise<DeviceFirewall | null>) | null;
+  readonly lookAtBrowserFirewall: BrowserFirewallLook | null;
   interfaces(): NodeJS.Dict<NetworkInterfaceInfo[]>;
   now(): number;
   /** Runs `run` every `ms` until the answer stops it. */
@@ -41,10 +41,18 @@ export interface PairingAddressesHost {
   changed(): void;
 }
 
+/** Looks at this computer's firewall at the browser door's port (`ownBrowserFirewallLook`). */
+export type BrowserFirewallLook = (
+  port: number,
+  tailscaleRulesOff: () => Promise<boolean>,
+) => Promise<DeviceFirewall | null>;
+
 /** The browser door, as the look at the firewall reads it (`HomeBrowserDoor`). */
 export interface BrowserDoorPort {
   /** The port browsers on other devices dial, or null while the door serves this computer alone. */
   portElsewhere(): number | null;
+  /** Whether Tailscale's own packet rules are known to be turned off here. */
+  tailscaleRulesOff(): Promise<boolean>;
   subscribe(listener: () => void): () => void;
 }
 
@@ -130,7 +138,8 @@ export class PairingAddresses {
   checkFirewall(): Promise<void> {
     const look = this.host.lookAtFirewall;
     if (!look) return Promise.resolve();
-    const door = this.browserDoor?.portElsewhere() ?? null;
+    const browserDoor = this.browserDoor;
+    const door = browserDoor?.portElsewhere() ?? null;
     const looking = this.firewallLooking;
     if (looking)
       return looking.door === door ? looking.done : looking.done.then(() => this.checkFirewall());
@@ -140,7 +149,9 @@ export class PairingAddresses {
     const lookAtDoor = this.host.lookAtBrowserFirewall;
     const done = Promise.all([
       look().catch(() => null),
-      door !== null && lookAtDoor ? lookAtDoor(door).catch(() => null) : null,
+      browserDoor && door !== null && lookAtDoor
+        ? lookAtDoor(door, () => browserDoor.tailscaleRulesOff()).catch(() => null)
+        : null,
     ])
       .then(([firewall, browserFirewall]) => {
         this.firewallSeen = { firewall, browserFirewall, door, at: this.host.now() };
@@ -157,12 +168,16 @@ export class PairingAddresses {
   /**
    * The browser door this home serves, whose port the look at the firewall
    * reads while browsers on other devices dial it. Pairing follows it, so a
-   * browser's new link says what may keep a browser out as it opens.
+   * browser's new link says what may keep a browser out as it opens. A home
+   * that never looks at the door's port, such as a Windows PC, does not.
    */
   offerBrowserDoor(door: BrowserDoorPort): void {
+    if (!this.host.lookAtBrowserFirewall) return;
     this.browserDoor = door;
     door.subscribe(() => {
-      if (door.portElsewhere() !== (this.firewallSeen?.door ?? null)) void this.checkFirewall();
+      // A look still running replaces what the last one saw, so the door is compared with it first.
+      const latest = this.firewallLooking ?? this.firewallSeen;
+      if (door.portElsewhere() !== (latest?.door ?? null)) void this.checkFirewall();
     });
   }
 

@@ -6,6 +6,7 @@ import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { encodedCommand, windowsPowerShell, windowsPowerShellEnv } from "../storage/ownerOnly";
 import { findOnPath } from "../userBin";
+import type { BrowserFirewallLook } from "./pairingAddresses";
 
 /**
  * Whether a Linux home's own firewall may keep its devices out
@@ -18,7 +19,8 @@ import { findOnPath } from "../userBin";
  *
  * - **ufw** (Ubuntu, Omarchy): on when its own settings file says
  *   `ENABLED=yes`. Its rules are root's to read, so while it is on the port
- *   may be closed, and the home says so.
+ *   may be closed, and the home says so unless Tailscale's own rules take the
+ *   port's traffic in first (`FirewallLook.tailscaleRulesOff`).
  * - **firewalld** (Fedora): running while its service is active, and open
  *   when `firewall-cmd --query-port` finds the port open, asked only where
  *   polkit lets this user read it without a password; with no answer, open
@@ -44,6 +46,15 @@ export type FirewallRun = (
 export type FirewallLook = {
   /** The connection's port, which a device dials, or the browser door's, which a browser does. */
   port: number;
+  /**
+   * Whether Tailscale's own packet rules are known to be turned off, given for a
+   * port dialed at this computer's Tailscale addresses alone. While they are on
+   * they take that traffic in at the head of the chain that ufw's rules and
+   * NixOS's iptables rules come last in, so neither is asked about it.
+   * firewalld and NixOS's nftables rules sit in tables of their own, which
+   * judge it whatever Tailscale's took in.
+   */
+  tailscaleRulesOff?: () => Promise<boolean>;
   /** Reads a file any user may read; null when it is not there or cannot be read. */
   readFile?: (path: string) => string | null;
   run?: FirewallRun;
@@ -78,9 +89,10 @@ export async function firewallKeepsOut(look: FirewallLook): Promise<DeviceFirewa
   const run = look.run ?? runProgram;
   const which = look.which ?? ((name: string) => findOnPath(name, hostEnv()));
   const exists = look.exists ?? existsSync;
-  const { port } = look;
+  const { port, tailscaleRulesOff } = look;
+  const tailscaleTakesIn = async () => !!tailscaleRulesOff && !(await tailscaleRulesOff());
   if (/^\s*ENABLED\s*=\s*yes\s*$/im.test(readFile(UFW_SETTINGS) ?? ""))
-    return { name: "ufw", port };
+    return (await tailscaleTakesIn()) ? null : { name: "ufw", port };
   const systemctl = which("systemctl");
   if (!systemctl) return null;
   const active = async (service: string) =>
@@ -101,7 +113,8 @@ export async function firewallKeepsOut(look: FirewallLook): Promise<DeviceFirewa
   if (await active("firewall.service")) {
     const [script] = await starts("firewall.service");
     const rules = script ? readFile(script) : null;
-    return rules !== null && nixosRulesTake(rules, port) ? null : { name: "nixos", port };
+    if (rules !== null && nixosRulesTake(rules, port)) return null;
+    return (await tailscaleTakesIn()) ? null : { name: "nixos", port };
   }
   if (await active("nftables.service")) {
     const rules = (await starts("nftables.service"))
@@ -369,8 +382,7 @@ export function ownFirewallLook(): (() => Promise<HomeFirewall | null>) | undefi
  * asks its person, nor on a Windows PC, whose one line to run
  * (`windowsFirewallWay`) opens the connection's port alone.
  */
-export function ownBrowserFirewallLook():
-  | ((port: number) => Promise<DeviceFirewall | null>)
-  | undefined {
-  return hostPlatform() === "linux" ? (port) => firewallKeepsOut({ port }) : undefined;
+export function ownBrowserFirewallLook(): BrowserFirewallLook | undefined {
+  if (hostPlatform() !== "linux") return undefined;
+  return (port, tailscaleRulesOff) => firewallKeepsOut({ port, tailscaleRulesOff });
 }
