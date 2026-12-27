@@ -3,19 +3,25 @@ package com.getinfinitary.app
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
@@ -91,6 +98,8 @@ internal fun ReviewModelButton(
     } ?: AnnotatedString(label)
     val chevronLabel = PhoneMessages.`cardReviewModelChevron`(label)
     val hairline = if (primary && !muted) palette.onAccent.copy(alpha = 0.35f) else palette.line
+    val wordsTouch = remember { MutableInteractionSource() }
+    val chevronTouch = remember { MutableInteractionSource() }
     Box(Modifier.sizeIn(minHeight = 48.dp), contentAlignment = Alignment.Center) {
         Row(
             Modifier.choiceFace(palette, primary, danger, muted, chosen = false, armed = armed, enabled = enabled)
@@ -98,30 +107,33 @@ internal fun ReviewModelButton(
                     val x = if (layoutDirection == LayoutDirection.Ltr) size.width - CHEVRON.toPx() else CHEVRON.toPx()
                     drawLine(hairline, Offset(x, HAIRLINE_INSET.toPx()), Offset(x, size.height - HAIRLINE_INSET.toPx()), 1.dp.toPx())
                 }
+                .clip(RoundedCornerShape(PhoneTheme.controlRadius)).height(IntrinsicSize.Min)
                 .clearAndSetSemantics {},
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(words, style = PhoneFonts.callout.ownDirection(), color = color, textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f, fill = false)
-                    .padding(start = PhoneTheme.space4, end = PhoneTheme.space3, top = PhoneTheme.space2, bottom = PhoneTheme.space2))
-            Box(Modifier.width(CHEVRON), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f, fill = false).fillMaxHeight().indication(wordsTouch, ripple()), contentAlignment = Alignment.Center) {
+                Text(words, style = PhoneFonts.callout.ownDirection(), color = color, textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(start = PhoneTheme.space4, end = PhoneTheme.space3, top = PhoneTheme.space2, bottom = PhoneTheme.space2))
+            }
+            Box(Modifier.width(CHEVRON).fillMaxHeight().indication(chevronTouch, ripple()), contentAlignment = Alignment.Center) {
                 Icon(PhoneIcons.chevronDown, contentDescription = null, tint = if (primary || danger || muted) color else palette.secondary, modifier = Modifier.size(16.dp))
             }
         }
-        // The touch halves stand over the drawn pill, each a button of its own to a finger, a keyboard and TalkBack.
+        // The touch halves stand over the drawn pill, each a button of its own to a finger, a keyboard and TalkBack. They are
+        // taller than the pill, so the pill's own halves draw their presses, inside its border.
         Row(Modifier.matchParentSize()) {
             Box(Modifier.weight(1f).fillMaxHeight().testTag("card-action-$id")
                 .semantics {
                     text = words
                     if (armed) stateDescription = PhoneMessages.`uiCallArmed`()
                 }
-                .combinedClickable(enabled = enabled, role = Role.Button, onLongClickLabel = chevronLabel, onLongClick = { open = true }, onClick = onPress))
+                .combinedClickable(wordsTouch, indication = null, enabled = enabled, role = Role.Button, onLongClickLabel = chevronLabel, onLongClick = { open = true }, onClick = onPress))
             Box(Modifier.width(CHEVRON_TOUCH).fillMaxHeight().testTag("review-model-$id")
                 .semantics {
                     contentDescription = chevronLabel
                     stateDescription = pick?.shown ?: PhoneMessages.`recordModelMenuAuto`()
                 }
-                .clickable(enabled = enabled, role = Role.DropdownList) { open = true })
+                .clickable(chevronTouch, indication = null, enabled = enabled, role = Role.DropdownList) { open = true })
         }
         if (open) ReviewModelMenu(id, label, choices, pick) { open = false }
     }

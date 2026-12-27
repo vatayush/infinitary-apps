@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
@@ -309,6 +310,8 @@ class CardChoicesTest {
         captureScreenRoboImage(File(pictures, "review-model-picked.png").path)
 
         compose.onNodeWithTag("review-model-critique").performClick()
+        compose.onNodeWithTag("review-model-auto").assertIsNotSelected()
+        compose.onNodeWithTag("review-model-level-high").assertIsDisplayed()
         captureScreenRoboImage(File(pictures, "review-model-menu-picked.png").path)
         compose.onNodeWithTag("review-model-auto").performClick()
         compose.onNodeWithTag("card-action-critique").assertTextEquals("Critique")
