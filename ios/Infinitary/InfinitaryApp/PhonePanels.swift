@@ -459,7 +459,7 @@ private struct PhonePanelSection: View {
                     .phonePanelField(!folded && host.typing)
                     .frame(height: panel.size == "fill" ? fillHeight : host.contentHeight)
                     .padding(.bottom, PhoneTheme.space3)
-                    .frame(height: folded ? 0 : nil, alignment: .top)
+                    .frame(height: panel.id == "phone-tally" ? nil : folded || host.reopened && UIDevice.current.userInterfaceIdiom == .phone ? 0 : nil, alignment: .top)
                     .clipped()
                     .opacity(host.stand == .drawn ? 1 : 0)
             }

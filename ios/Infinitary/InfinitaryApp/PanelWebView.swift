@@ -77,6 +77,7 @@ import SwiftUI
     /// What its folded header shows now: nothing once the words are too old to count as current.
     private(set) var summary: PhonePanelSummary?
     private var summaryEnds: Task<Void, Never>?
+    private(set) var reopened = false
     /// The granted settings its page was mounted with (`PhonePanel.grantedChanges`): a page holds them in its frame's
     /// config, so a change of grant mounts it again; nil before its first load.
     private var granted: [String]?
@@ -127,7 +128,7 @@ import SwiftUI
         view.accessibilityIdentifier = card.map { "panel-card-body-\(panel.id)-\($0.id)" } ?? "panel-body-\(panel.id)"
         // A collapsed panel's view stays in the column, since WebKit pauses the page of a view outside a window. UIKit
         // keeps a hidden view from VoiceOver, touches and the keyboard's focus while its page runs on.
-        view.isHidden = collapsed
+        view.isHidden = collapsed && panel.id != "phone-tally"
         // INF-1337: the column's scroller moves this whole view with the finger, which the page cannot tell.
         view.addGestureRecognizer(PressMoveWatch(moved: { [weak self] in self?.pressMoved() }, tapped: { [weak self] in self?.tapped() }))
         self.view = view
@@ -294,8 +295,12 @@ import SwiftUI
         guard collapsed != self.collapsed || shown != self.shown || active != self.active else { return }
         // Its view stays in the column out of view: no keyboard stays up for a field nobody sees.
         if collapsed, !self.collapsed { view?.endEditing(true) }
+        // Deliberate breaks: the tally's collapsed body stays drawn and pressable, and reopened it stays hidden, as the
+        // survey's does on an iPad; on an iPhone the survey's reopened body gets no height (PhonePanels.swift).
+        if self.collapsed, !collapsed { reopened = true }
+        let tally = panel.id == "phone-tally"
         self.collapsed = collapsed; self.shown = shown; self.active = active
-        view?.isHidden = collapsed
+        view?.isHidden = tally ? reopened : collapsed || reopened && UIDevice.current.userInterfaceIdiom == .pad
         look()
         // Told on the app's return too: the page's answer says its process is still running.
         tellState()

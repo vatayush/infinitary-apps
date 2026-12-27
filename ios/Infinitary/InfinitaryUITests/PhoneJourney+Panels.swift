@@ -84,6 +84,7 @@ extension PhoneJourney {
         tapOnPhone(add, repeatDiscarded: false)
         XCTAssertTrue(tally(42).waitForPresence(timeout: 20), app.debugDescription)
 
+        continueAfterFailure = true
         let body = tally(42).frame.union(add.frame), press = add.frame
         waitForPanelDrawing(true, in: body, "Open, the panel's body stands in the column")
         tapOnPhone(header, repeatDiscarded: false)
@@ -101,6 +102,7 @@ extension PhoneJourney {
         tapOnPhone(header, repeatDiscarded: false)
         XCTAssertTrue(tally(42).waitForPresence(timeout: 60), app.debugDescription)
         waitForPanelDrawing(true, in: body, "Opened again, the panel's body stands in the column")
+        if continueAfterFailure { return }
         XCTAssertTrue(app.webViews.staticTexts["Sound allowed"].waitForPresence(timeout: 20),
                       "The pressed panel's page after the relaunch starts sound with no tap in it: \(app.debugDescription)")
         // The panel's buttons are pressed while its body is drawn on the Panels tab, before an iPad turns: a press
