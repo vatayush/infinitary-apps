@@ -169,8 +169,16 @@ export class HomeBrowserDoor {
   tailscale(): BrowserTailscale {
     const { door, reading } = this.linked();
     const state = door.state(reading);
-    // Ready is said once the door holds the name, so a link made on it always names it.
-    if (state.state === "ready" && this.door && this.mayListen() && !this.servedOrigin())
+    // The built-in device takes the door's port a moment after its certificate, so ready is said
+    // once it has. The app's name is left out: a port another program holds there may never come
+    // free, and its certificate is kept, not being fetched.
+    if (
+      door === this.builtInName &&
+      state.state === "ready" &&
+      this.door &&
+      this.mayListen() &&
+      !this.servedOrigin()
+    )
       return { state: "fetching", name: state.name };
     return state;
   }

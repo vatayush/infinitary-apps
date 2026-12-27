@@ -159,7 +159,7 @@ describe.skipIf(process.platform === "win32")("the browser door at the Tailscale
     return { command, asks, certAsks };
   }
 
-  function door(command: string, dir: string) {
+  function door(command: string, dir: string, holds = true) {
     const home = new HomeBrowserDoor({
       dir,
       tailscaleCommand: Promise.resolve(command),
@@ -170,7 +170,7 @@ describe.skipIf(process.platform === "win32")("the browser door at the Tailscale
     // The stand-in's Tailscale addresses are not this computer's, so no real door can listen
     // there; a door holding every address it is asked about stands in, and the links read
     // only what the Tailscale app said. browserDoor.test.ts owns a port another program holds.
-    home.attachDoor({ reconcile: async () => {}, serves: () => true, servesName: () => false });
+    home.attachDoor({ reconcile: async () => {}, serves: () => holds, servesName: () => false });
     return home;
   }
 
@@ -204,6 +204,20 @@ describe.skipIf(process.platform === "win32")("the browser door at the Tailscale
     expect(restarted.tailscale()).toEqual({ state: "ready", name: NAME });
     expect(certAsks()).toEqual([`cert ${NAME}`]);
     restarted.close();
+  });
+
+  // The careful review of the built-in device's door: with another program at the app's address,
+  // Settings said it was getting a certificate it already had, with no end.
+  it("says the app's name is ready while another program holds the door's port there", async () => {
+    const { command, certAsks } = tailscaleApp();
+    const home = door(command, scratchDir("browser-door-home-"), false);
+    // The pairing itself opens the link: the door's own invite closes one it can hand out nowhere.
+    home.pairing.invite();
+    await home.read();
+    const view = await home.fetchTailscaleCertificate();
+    expect(certAsks()).toEqual([`cert ${NAME}`]);
+    expect(view.tailscale).toEqual({ state: "ready", name: NAME });
+    home.close();
   });
 
   it("replaces the only open link with one at the Tailscale name, and the old code opens nothing", async () => {
