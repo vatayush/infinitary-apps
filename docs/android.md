@@ -207,11 +207,6 @@ the card leaves the row,
 and it comes back when the computer returns it once the critique or advice is in (`docs/delivery-rigor.md`,
 "Critiquing a plan" and "Advising on review findings");
 a refusal brings it back with the change notice.
-Each of the two, and a merge card's Review carefully, is a split button (`ReviewModelButton.kt`):
-its chevron, or a long press on its words, opens the model menu the iPhone's does,
-under the same rules (`docs/ios.md`,
-"The review button's model menu").
-A level's row opens its models in the menu's place, with a row back to the levels, since Android's menus open no second menu beside the first.
 Replies keep their drafts per card, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
 A card's field takes photos from the library through Android's Photo Picker, its Add photos button inside the field's leading end, within the pictures the computer takes; they wait as chips above the field, kept per card while the app runs, and open as the message box's do ("The message box and the Conversation").
 On a phone with a camera, Add photos opens a menu of Choose photos and Take photo, which asks for the camera once and adds the photo it takes (`rememberTakePhoto`); a picture pasted into a card's reply or a task's steer joins its photos as one pasted into the message box does.
