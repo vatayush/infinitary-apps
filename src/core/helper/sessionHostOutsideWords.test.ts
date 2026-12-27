@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { GOOGLE_DATA_KEPT } from "@shared/integrations";
 import { fencedAnswer, GOOGLE_DATA_FENCE } from "@shared/outsideData";
@@ -147,6 +147,36 @@ describe("words from outside saved apart from a conversation on a computer that 
     await deleteOutside(at, READ + 31 * DAY, 2);
     expect(readFileSync(file, "utf8")).toContain(`${BEFORE}\n${NOTE}\n${AFTER}`);
     expect(readFileSync(file, "utf8")).not.toContain("Lena");
+  });
+
+  // INF-19921: a first mate that took over may know of no file saved here before it did, so its
+  // order lists none and the answer that saved one is all that says it is there.
+  it("take along the saved file they name, or wait with it", async () => {
+    const at = await rested();
+    const handover = join(rootOf(at), "temp", "handover");
+    const file = written(join(handover, "0123456789abcdef-invoice-2214.pdf"), "made-up bytes");
+    const brief = written(join(handover, "00112233445566aa-brief.pdf"), "made-up bytes");
+    const answer = fencedAnswer(
+      JSON.stringify({ name: "00112233445566aa-brief.pdf", path: file }),
+      {
+        label: GOOGLE_DATA_FENCE,
+        value: "8c70499a67b71008",
+        at: READ,
+      },
+    );
+    const said = written(join(rootOf(at), "temp", "answers", "tasks-7f3a.txt"), `${answer}\n`);
+    // Stands in on every system for a file another program holds open: a folder with something in it is not removed.
+    rmSync(file);
+    written(join(file, "held"), "made-up bytes");
+    await expect(deleteOutside(at, READ + 31 * DAY, 1)).rejects.toThrow();
+    expect(readFileSync(said, "utf8")).toContain("invoice-2214.pdf");
+
+    rmSync(file, { recursive: true });
+    written(file, "made-up bytes");
+    await deleteOutside(at, READ + 31 * DAY, 2);
+    expect(readFileSync(said, "utf8")).toBe(`${NOTE}\n`);
+    expect(existsSync(file)).toBe(false);
+    expect(existsSync(brief)).toBe(true);
   });
 
   // The first mate: "a running command may still write them. Wait until the

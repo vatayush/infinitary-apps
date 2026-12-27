@@ -23,6 +23,7 @@ import {
   dueInRunning,
   dueRule,
   mayHold,
+  removeNamedFiles,
   removeSavedFiles,
   sessionIdsIn,
   storeDue,
@@ -259,7 +260,10 @@ export class SavedOutsideData {
       this.followLeft();
       await this.oweStores();
       this.oweOutputs();
-      this.options.reads.oweTakenOver(cutoff);
+      this.options.reads.oweWhole(this.options.now(), cutoff, () => [
+        FIRSTMATE_READER,
+        ...this.options.openTasks(),
+      ]);
       const readers = this.options.reads.due(cutoff, this.cutoffs());
       if (readers.length) await this.visitAll(readers, { full: false });
     });
@@ -493,8 +497,7 @@ export class SavedOutsideData {
     const here = reader === record.id && files.length > 0 ? files : [];
     const aside =
       here.length > 0 ? ((await this.options.setAside?.deleteFiles(reader, here)) ?? []) : [];
-    const dir = join(crewmateTempDir(this.options.paths, record.id), HANDOVER_IN_DIR_NAME);
-    const staysHere = await removeSavedFiles(dir, here);
+    const staysHere = await removeSavedFiles(this.handedOverTo(record.id), here);
     for (const { error } of staysHere)
       this.options.log(
         `[outside-data] ${reader}'s saved file stays: ${error instanceof Error ? error.message : String(error)}`,
@@ -524,6 +527,17 @@ export class SavedOutsideData {
     return { there: visit, filesStay: stays.length > 0 || staysHere.length > 0 };
   }
 
+  /** A task's hand-over folder on this computer. */
+  private handedOverTo(taskId: string): string {
+    return join(crewmateTempDir(this.options.paths, taskId), HANDOVER_IN_DIR_NAME);
+  }
+
+  /** The hand-over files due words name go first, those the ledger lists being tried again by name. */
+  private removeNamed(taskId: string, named: readonly string[]): Promise<void> {
+    const listed = this.options.reads.filesOf(taskId).map(({ file }) => file);
+    return removeNamedFiles(this.handedOverTo(taskId), named, listed);
+  }
+
   /** The words due in the files a conversation is saved in on this computer: a task's, or the first mate's without one. */
   private async visitWords(
     visiting: Visiting,
@@ -551,7 +565,8 @@ export class SavedOutsideData {
     const since = full ? undefined : this.options.reads.earliestDue(reader, cutoff);
     const cleared = this.unfinished.get(reader) ?? new ClearedFiles();
     this.unfinished.set(reader, cleared);
-    const { due: found, unread } = await cleared.dueIn(files, { ...due, noWriter }, since);
+    const { due: found, unread, named } = await cleared.dueIn(files, { ...due, noWriter }, since);
+    if (record) await this.removeNamed(record.id, named);
     const { store, due: dueFiles } = record
       ? await storeDue(
           crewmateSessionsDir(this.options.paths, record.id),
@@ -626,7 +641,8 @@ export class SavedOutsideData {
   private async withLeftHere(there: Exclude<Visit, "gone">, visiting: Visiting): Promise<Visit> {
     const { kinds, legacy } = visiting.due;
     const rule = dueRule(kinds);
-    const { due, unread } = await dueAmong(await this.outputsHere(visiting), rule, legacy);
+    const { due, unread, named } = await dueAmong(await this.outputsHere(visiting), rule, legacy);
+    await this.removeNamed(visiting.reader, named);
     const written = due.length > 0 ? await writeDue(due, rule, legacy) : undefined;
     if (unread.length > 0) throw new Error(unread.join("; "));
     if (written && !written.finished) return typeof there === "string" ? "waiting" : there;

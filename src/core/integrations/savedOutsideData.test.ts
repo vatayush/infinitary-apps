@@ -478,6 +478,42 @@ describe("words from outside in saved conversations", () => {
     expect(w.listings.count).toBe(listed);
   });
 
+  // INF-19921: a takeover's ledger may list no file at all, so the answer that saved one is all that
+  // says it is there: "a pass that replaces that answer can remove the file it names".
+  it("wait with a saved attachment no ledger lists until both can go", async () => {
+    const w = await world();
+    const folder = join(crewmateTempDir(w.paths, "task-1"), HANDOVER_IN_DIR_NAME);
+    const attachment = join(folder, "0123456789abcdef-invoice-2214.pdf");
+    const brief = join(folder, "00112233445566aa-brief.pdf");
+    mkdirSync(folder, { recursive: true });
+    for (const file of [attachment, brief]) writeFileSync(file, "made-up bytes");
+    const said = JSON.stringify({ name: "00112233445566aa-brief.pdf", size: 13, path: attachment });
+    w.append(
+      w.piFile,
+      w.piTurn(
+        "call-1",
+        fencedAnswer(said, {
+          label: GOOGLE_DATA_FENCE,
+          value: "8c70499a67b71008",
+          at: w.clock.now,
+        }),
+      ),
+    );
+    w.reads.note("task-1", w.clock.now, GOOGLE_DATA_FENCE);
+    holdOpen(attachment);
+    w.clock.now += 31 * DAY;
+    await w.saved.sweep();
+    expect(readFileSync(w.piFile, "utf8")).toContain("invoice-2214.pdf");
+
+    letGoOf(attachment);
+    w.clock.now += 60 * 60_000;
+    await w.saved.sweep();
+    expect(readFileSync(w.piFile, "utf8")).not.toContain("invoice-2214.pdf");
+    expect(existsSync(attachment)).toBe(false);
+    // The answer only repeats this one's name: someone handed it to the task.
+    expect(existsSync(brief)).toBe(true);
+  });
+
   it("go on Google's own delete while a saved attachment cannot be removed, which goes at the first sweep that can", async () => {
     const w = await world();
     w.append(w.piFile, w.piTurn("call-1", await w.crewReads("task-1")));

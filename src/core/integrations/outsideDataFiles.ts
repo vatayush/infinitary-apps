@@ -1,6 +1,7 @@
 import { lstatSync, renameSync, type Stats, statSync, utimesSync } from "node:fs";
 import { type FileHandle, open, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, sep } from "node:path";
+import { HANDOVER_FILE_NAME } from "@shared/work";
 import { crewStore, standsStore } from "../antigravity/antigravityHomes";
 import type { RunningOutput } from "../jobs/jobManager";
 import {
@@ -14,6 +15,7 @@ import {
   scrubText,
   scrubValue,
 } from "../storage/outsideDataScrub";
+import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { placeFiles } from "./livePlaces";
 import { namesIn, textFilesUnder } from "./textFiles";
 
@@ -65,6 +67,33 @@ export async function removeSavedFiles(
       stays.push({ file, error });
     }
   return stays;
+}
+
+/**
+ * The kept name of a hand-over file where a text says its path, as the
+ * answer that saved it does (`saveDeliveredFile`). A name alone may be that
+ * of a file someone handed the task, which a place only repeats.
+ */
+const NAMED_FILE = new RegExp(
+  `(?<=[\\\\/]${HANDOVER_IN_DIR_NAME}[\\\\/]+)${HANDOVER_FILE_NAME.source.slice(1, -1)}`,
+  "g",
+);
+
+/**
+ * Removes the hand-over files that due words name (`DueFound.named`), before
+ * those words go. A ledger that began from an older copy may list none of
+ * them (`OutsideReads.oweWhole`), and then these words alone say one is
+ * there. So one that stays throws, for the next pass to find it named again,
+ * unless it is `listed` and so tried again by its name.
+ */
+export async function removeNamedFiles(
+  dir: string,
+  named: readonly string[],
+  listed: readonly string[] = [],
+): Promise<void> {
+  const stays = await removeSavedFiles(dir, named);
+  const lost = stays.find(({ file }) => !listed.includes(file));
+  if (lost) throw lost.error;
 }
 
 /**
@@ -351,26 +380,37 @@ async function readFor(
 /**
  * What is due in a conversation's files. `unread` says why each file that
  * could not be read was not: the others still go, and the caller never takes
- * that conversation for clean but reads it again later.
+ * that conversation for clean but reads it again later. `named` holds the
+ * hand-over files the due words name, as an answer that saved one does.
  */
-export type DueFound = { due: DueFile[]; unread: string[] };
+export type DueFound = { due: DueFile[]; unread: string[]; named: string[] };
 
-/** What `read` finds due in each file, which share the room for what a pass keeps. */
+/** What `read` finds due by `rule` in each file, which share the room for what a pass keeps. */
 async function eachDue(
   files: readonly string[],
-  read: (file: string, kept: KeptWrites) => Promise<DueFile | undefined>,
+  rule: ScrubRule,
+  read: (file: string, rule: ScrubRule, kept: KeptWrites) => Promise<DueFile | undefined>,
 ): Promise<DueFound> {
-  const found: DueFound = { due: [], unread: [] };
+  const found = { due: [] as DueFile[], unread: [] as string[] };
+  const named = new Set<string>();
+  const naming: ScrubRule = {
+    ...rule,
+    due: (label, at, words) => {
+      const due = rule.due(label, at, words);
+      if (due) for (const [name] of words?.matchAll(NAMED_FILE) ?? []) named.add(name);
+      return due;
+    },
+  };
   const kept = keptWrites();
   for (const file of files) {
     try {
-      const due = await read(file, kept);
+      const due = await read(file, naming, kept);
       if (due) found.due.push(due);
     } catch (error) {
       found.unread.push(error instanceof Error ? error.message : String(error));
     }
   }
-  return found;
+  return { ...found, named: [...named] };
 }
 
 /** What is due in a conversation's files, as `dueIn` finds it in each. */
@@ -379,7 +419,7 @@ export function dueAmong(
   rule: ScrubRule,
   legacy: readonly LegacyCalls[],
 ): Promise<DueFound> {
-  return eachDue(files, (file, kept) => dueIn(file, rule, legacy, undefined, kept));
+  return eachDue(files, rule, (file, naming, kept) => dueIn(file, naming, legacy, undefined, kept));
 }
 
 /**
@@ -430,13 +470,13 @@ export class ClearedFiles {
     if (asked !== this.asked) this.files.clear();
     this.asked = asked;
     const until = Math.max(...kinds.map((kind) => kind.until));
-    return eachDue(files, async (file, kept) => {
+    return eachDue(files, rule, async (file, naming, kept) => {
       if (await this.stillClear(file, until)) return undefined;
       let left = Number.POSITIVE_INFINITY;
       const noting: ScrubRule = {
-        ...rule,
-        due: (label, at, ...rest) => {
-          if (rule.due(label, at, ...rest)) return true;
+        ...naming,
+        due: (label, at, words) => {
+          if (naming.due(label, at, words)) return true;
           if (rule.labels?.includes(label)) left = Math.min(left, at);
           return false;
         },

@@ -162,6 +162,8 @@ export class IntegrationsService {
   private readonly keeps: IntegrationPlaceKeeps;
   private readonly grants: PanelGrants;
   private readonly consent: CallConsent;
+  /** The names calls reached a removed row by, which its binding no longer says while its words are deleted. */
+  private readonly removedCalls: LegacyCalls[] = [];
   readonly keyHandOver: KeyHandOver;
 
   constructor(private readonly options: IntegrationsServiceOptions) {
@@ -1436,7 +1438,7 @@ Do not repeat this call; read ${name} to check what happened first.`
   }
 
   legacyCalls(): LegacyCalls[] {
-    return legacyOutsideCalls(this.options.bindings, this.options.store);
+    return [...legacyOutsideCalls(this.options.bindings, this.options.store), ...this.removedCalls];
   }
 
   /** True once every connection's keys are reachable (`KeysReady`). */
@@ -1529,6 +1531,9 @@ Do not repeat this call; read ${name} to check what happened first.`
    */
   async remove(id: string): Promise<IntegrationsView> {
     const row = this.byId(id);
+    // Only the removed row's kind goes: another service's words keep their days.
+    const label = row.binding.kept || row.connection.kept ? keptLabelOf(row) : undefined;
+    const called = this.legacyCalls().filter((calls) => calls.label === label);
     try {
       await row.binding.remove(row.connection.id);
     } catch (error) {
@@ -1550,8 +1555,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     }
     // A conversation in a turn is replaced once it pauses, so the row goes
     // without waiting for it.
-    // Only the removed row's kind goes: another service's words keep their days.
-    const label = row.binding.kept || row.connection.kept ? keptLabelOf(row) : undefined;
+    this.removedCalls.push(...called);
     if (label && this.options.deleteOutside)
       this.options
         .deleteOutside(label)

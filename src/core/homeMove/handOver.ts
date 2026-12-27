@@ -14,7 +14,7 @@ import { placedEventRecordSchema } from "@shared/work";
 import { writePrivate } from "../devices/identity";
 import { DevicePairing } from "../devices/pairing";
 import { readInstalled, writeInstalled } from "../helper/background";
-import { ledgerArrivedOn, outsideReadsFile } from "../integrations/outsideReads";
+import { FIRSTMATE_READER, ledgerArrivedOn, outsideReadsFile } from "../integrations/outsideReads";
 import { appPathsFor } from "../paths";
 import { STANDBY_DIR } from "../standby/keeper";
 import { STANDBYS_FILE, standbysSchema } from "../standby/named";
@@ -291,7 +291,10 @@ function handOverOutsideReads(
 ): void {
   const file = outsideReadsFile(appPathsFor(homeData).integrationsDir);
   const takeOver = readTakeOver(homeData);
-  const tookOver = takeOver?.id === move ? { at: takeOver.at, tasks: openTasks() } : undefined;
+  const tookOver =
+    takeOver?.id === move
+      ? { at: takeOver.at, readers: [FIRSTMATE_READER, ...openTasks()] }
+      : undefined;
   const arrived = ledgerArrivedOn(file, deviceId, tookOver);
   if (arrived) journal.write(file, arrived);
 }

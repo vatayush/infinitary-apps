@@ -1,7 +1,10 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { mcpOwnAppReturn } from "@shared/integrations";
 import { fencedSpans, spansLeftOut } from "@shared/outsideData";
+import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import type { IntegrationAllowance, IntegrationAsk } from "@shared/writeAsk";
-import { X_CONSOLE_PAGE, X_MCP_ADDRESS } from "@shared/x";
+import { X_CONSOLE_PAGE, X_CONTENT, X_MCP_ADDRESS } from "@shared/x";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../../../tests/helpers/claimedPort";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
@@ -9,7 +12,12 @@ import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { serveX, X_UNOFFERED_TOOLS } from "../../../../../tests/helpers/xStandIn";
 import { hostEnv } from "../../../hostEnv";
 import { atUtilityQos } from "../../../utilityQos";
-import { IntegrationSettingsStore, IntegrationsService } from "../../index";
+import {
+  dueRule,
+  IntegrationSettingsStore,
+  IntegrationsService,
+  rewriteOutsideData,
+} from "../../index";
 import { mcpIntegration } from "./mcpIntegration";
 
 /**
@@ -55,6 +63,7 @@ async function xWorld(secret?: string) {
   const allowances = new Map<string, IntegrationAllowance[]>();
   const notes: { reader: string; at: number }[] = [];
   const deleted: string[] = [];
+  const saved = join(root, "conversation.jsonl");
   const binding = mcpIntegration({
     root,
     env: () => hostEnv(),
@@ -77,6 +86,7 @@ async function xWorld(secret?: string) {
     reads: { note: (reader, at) => notes.push({ reader, at }) },
     deleteOutside: async (label) => {
       deleted.push(label);
+      if (existsSync(saved)) await deletes(label);
     },
     asks: {
       keep: (_taskId, ask) => {
@@ -101,6 +111,13 @@ async function xWorld(secret?: string) {
     () => x.close(),
     () => integrations.dispose(),
   );
+  /** The app's own delete of a label's words, over `saved`. */
+  const deletes = (label: string) =>
+    rewriteOutsideData(
+      saved,
+      dueRule([{ label, until: clock, note: outsideDataDeletedNote(X_CONTENT) }]),
+      integrations.legacyCalls(),
+    );
   const row = (name: string) =>
     integrations.view().integrations.find((entry) => entry.name === name);
   return {
@@ -110,6 +127,8 @@ async function xWorld(secret?: string) {
     kept,
     notes,
     deleted,
+    deletes,
+    saved,
     row,
     add: async (
       name: string,
@@ -309,6 +328,53 @@ describe("X through the person's own app", () => {
     expect(spansLeftOut(refused.text)).not.toContain("launch");
     expect(world.notes.map((note) => note.reader)).toContain("task-1");
   });
+
+  // INF-19921: earlier versions saved a refusal with no marks, so a delete finds it by its call. A
+  // removed row's delete runs once the row, and the name its calls used, is gone from the list.
+  it.each(["X's own delete", "the row's removal"])(
+    "finds a refusal an earlier version saved with no marks at %s",
+    async (by) => {
+      const world = await xWorld();
+      await world.add("Studio X", X_MCP_ADDRESS);
+      const call = (id: string, place: string) =>
+        [
+          {
+            role: "assistant",
+            content: [
+              {
+                type: "toolCall",
+                id,
+                name: "bash",
+                arguments: {
+                  command: `infinitary-integrations-axi call "${place}" get_posts '{}'`,
+                },
+              },
+            ],
+          },
+          {
+            role: "toolResult",
+            toolCallId: id,
+            toolName: "bash",
+            content: [{ type: "text", text: `${place} could not do that: the launch moved.` }],
+          },
+        ]
+          .map((message) => {
+            const timestamp = "2026-12-01T18:00:00Z";
+            return `${JSON.stringify({ type: "message", timestamp, message })}\n`;
+          })
+          .join("");
+      writeFileSync(world.saved, call("call-1", "Studio X") + call("call-2", "Calendar tool"));
+
+      if (by === "the row's removal") {
+        await world.service.remove(world.row("Studio X")?.id ?? "");
+        expect(world.deleted).toEqual(["x-data"]);
+      } else await world.deletes("x-data");
+      await expect
+        .poll(() => readFileSync(world.saved, "utf8"))
+        .not.toContain("Studio X could not do that");
+      expect(readFileSync(world.saved, "utf8")).toContain("Calendar tool could not do that");
+    },
+  );
 
   it("signs a second account in with the app the first kept, and names each @handle", async () => {
     const world = await xWorld();

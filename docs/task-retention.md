@@ -582,6 +582,13 @@ since nothing here can reach them.
 While the list, or what each computer on it may do, cannot be read (`DevicePairing.knowsComputers`),
 no computer counts as gone:
 the files and the words there stay listed for a later sweep.
+The answer that saved a file names its path in that folder,
+so a pass that replaces the answer removes the file with it (`removeNamedFiles`),
+which reaches one the ledger does not list,
+such as one saved after the copy a takeover started from.
+A file the ledger does not list that cannot be removed keeps the answer until it can be,
+since nothing else says it is there.
+A file someone handed the task stays, whatever an answer says of its name.
 The task's close removes the folder sooner.
 Words a crewmate read inside such a file are not fenced, so no pass finds them; Google's notice says so.
 
@@ -591,7 +598,13 @@ The cut copy a late first mate turn goes on in keeps each line's own time, so it
 `IntegrationsService` reads the kinds, retention periods and names of older calls through `src/core/integrations/outsideDataInventory.ts`.
 A passage is one fenced span with the reminder lines before and after it that name its fence; a span a shell cut short goes from its opening mark to the end of that text, or from its start to its closing mark (`src/core/storage/outsideDataScrub.ts`).
 Each span is dated by the moment in its own opening mark, so an older answer goes and a newer one beside it stays.
-An answer saved before the fence existed carries no marks: a delete finds it by the call that fetched it, the first mate's `use_integration` or a crewmate's `infinitary-integrations-axi call` naming that integration, and replaces the whole answer.
+An answer saved before the fence existed carries no marks,
+and neither does a refusal that an earlier version saved:
+a pass finds each by the call that fetched it,
+the first mate's `use_integration` or a crewmate's `infinitary-integrations-axi call` naming that integration,
+and replaces the whole answer,
+dated by its own line.
+A refusal in the conversation of a task closed before the update waits for a delete, since no hour brings the 30-day pass to it.
 An answer an earlier pass cleaned is left as it is,
 so a later delete neither lets go of its conversation nor counts it:
 one that is empty, that is a note and nothing else, or that holds a note on a line of its own for each time its command called the integration (`JsonLineScrub.cleaned`).
@@ -731,10 +744,13 @@ and each kind's own last delete,
 made when a row of that kind was removed,
 which reaches that kind's words alone.
 `IntegrationsService` writes an hour there whenever it fences an answer or a rule's event summary for a reader.
-A first mate that took over starts from a copy,
-which may lack the last hours the one before it wrote,
-so the tasks open at the takeover are each read whole once more when everything read before it is due (`OutsideReads.oweTakenOver`).
-A file saved from outside after that copy is named in no ledger here, so it stays until its task's temporary folder goes.
+Some conversations may hold words no hour there names,
+so each is read whole once more when everything read by then is due (`OutsideReads.oweWhole`):
+the first mate's and those of the tasks open at a takeover,
+which starts from a copy that may lack the last hours the first mate before it wrote,
+and at the update from a version that noted no hour for a refusal.
+Such a read says nothing of the Antigravity program's store,
+which goes only when the ledger or the conversation's own text says it holds due words.
 A sweep on the shared ticker, once a minute, reads only the conversations holding an hour that is now due, and only the files written since then, so it never walks every saved session.
 A conversation in a turn is never rewritten under its writer.
 The pass lets go of it between turns, so its next turn opens it from its files, and one that is working is noted to be visited again on the next sweep, whatever its files' age.

@@ -77,17 +77,18 @@ const fileSchema = z.object({
    */
   outputsRead: z.array(z.string().max(128)).default([]),
   /**
-   * Each takeover that made a home with this ledger, by its time, with the
-   * tasks open in the copy it started from until each was read once more
-   * (`oweTakenOver`): the copy may lack the last hours noted before it.
+   * Conversations that may hold words no hour here names, each to be read
+   * whole once everything read before `at` is due (`oweWhole`). Absent in a
+   * ledger an earlier version wrote.
    */
-  takeOvers: z.array(z.object({ at: z.number(), tasks: z.array(z.string()) })).default([]),
+  wholeReads: z.array(z.object({ at: z.number(), readers: z.array(z.string()) })).optional(),
   overflow: overflowReadSchema.optional(),
 });
 
 /** One file from outside a task's hand-over folder holds (`OutsideReads.saved`). */
 export type OutsideFile = { file: string; label: string; at: number };
 type LedgerFile = z.infer<typeof fileSchema>;
+type WholeRead = NonNullable<LedgerFile["wholeReads"]>[number];
 
 /** The ledger's file in the first mate's `integrations/` folder. */
 export const outsideReadsFile = (root: string): string => join(root, FILE);
@@ -96,7 +97,7 @@ function ledgerIn(file: string): LedgerFile {
   try {
     return fileSchema.parse(JSON.parse(readFileSync(file, "utf8")));
   } catch {
-    return fileSchema.parse({ deleteBefore: null, hours: {} });
+    return fileSchema.parse({ deleteBefore: null, hours: {}, wholeReads: [] });
   }
 }
 
@@ -107,12 +108,15 @@ const ledgerText = (state: LedgerFile): string => `${JSON.stringify(state)}\n`;
  * `computer`, whose tasks are its own from then on (docs/devices.md, "The
  * work already there"). The mark for its own computer spoke of the one it
  * left, so it stays only where `computer`'s saved outputs were read too:
- * otherwise the next sweep reads them. Undefined when it stays as it is.
+ * otherwise the next sweep reads them. One that took over (`tookOver`) began
+ * from a copy, which may lack the last hours the one before it noted while
+ * the computers that kept working hold the words. Undefined when it stays as
+ * it is.
  */
 export function ledgerArrivedOn(
   file: string,
   computer: string,
-  tookOver?: LedgerFile["takeOvers"][number],
+  tookOver?: WholeRead,
 ): string | undefined {
   const state = ledgerIn(file);
   const read = new Set(state.outputsRead);
@@ -121,7 +125,7 @@ export function ledgerArrivedOn(
   return ledgerText({
     ...state,
     outputsRead: [...read],
-    takeOvers: [...state.takeOvers, ...(tookOver ? [tookOver] : [])],
+    ...(tookOver ? { wholeReads: [...(state.wholeReads ?? []), tookOver] } : {}),
   });
 }
 
@@ -195,28 +199,28 @@ export class OutsideReads {
    * so no hour names those: each has one from now on, long due.
    */
   oweStores(readers: readonly string[]): void {
-    this.oweWhole(readers);
-    this.state.storesOwed = true;
-    this.write();
-  }
-
-  private oweWhole(readers: readonly string[]): void {
     for (const reader of readers) {
       this.state.storeReads[reader] = { ...this.inStore(reader), [UNKNOWN_KIND]: READ_HOUR_MS };
       this.addHour(reader, 1);
     }
+    this.state.storesOwed = true;
+    this.write();
   }
 
   /**
-   * The tasks open when a first mate took over are due once more, whole, as
-   * soon as everything read before then is: a computer that kept working may
-   * hold words whose hour only the first mate before it noted.
+   * Puts in line the conversations owed a whole read (`wholeReads`) once
+   * everything read before then is due. An earlier version noted no hour for
+   * a place's words in a refusal, so its ledger owes one of each of
+   * `readers`, from the first sweep after it. Hour 0 says nothing of the
+   * Antigravity program's store, which goes only on what is known of it.
    */
-  oweTakenOver(cutoff: number): void {
-    const owed = this.state.takeOvers.filter(({ at }) => at <= cutoff);
-    if (owed.length === 0) return;
-    this.oweWhole(owed.flatMap(({ tasks }) => tasks));
-    this.state.takeOvers = this.state.takeOvers.filter(({ at }) => at > cutoff);
+  oweWhole(now: number, cutoff: number, readers: () => string[]): void {
+    const reads = this.state.wholeReads ?? [{ at: now, readers: readers() }];
+    const later = reads.filter(({ at }) => at > cutoff);
+    if (this.state.wholeReads?.length === later.length) return;
+    for (const reader of reads.flatMap((read) => (read.at > cutoff ? [] : read.readers)))
+      this.addHour(reader, 0);
+    this.state.wholeReads = later;
     this.write();
   }
 

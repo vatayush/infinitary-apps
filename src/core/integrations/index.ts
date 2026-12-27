@@ -40,6 +40,7 @@ export {
   dueIn,
   dueInRunning,
   dueRule,
+  removeNamedFiles,
   removeSavedFiles,
   rewrite as rewriteOutsideData,
   sessionIdsIn,

@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { GOOGLE_DATA_KEPT } from "@shared/integrations";
 import { fencedAnswer, GOOGLE_DATA_FENCE } from "@shared/outsideData";
@@ -43,7 +43,11 @@ function passOver({
     claudeLoginFolders: () => [],
     firstmate: { conversationBusy: () => false },
     supervisor: {
-      sessions: { conversationBusy: () => false, conversationHeld: () => false },
+      sessions: {
+        conversationBusy: () => false,
+        conversationHeld: () => false,
+        releaseConversation: async () => true,
+      },
       cards: { scheduleBroadcast: () => {} },
     },
     placed: { cleaningOutputs: () => [], deleteOutside: async () => "unchanged" },
@@ -120,6 +124,30 @@ it("reads once the outputs of each task that can still hold some, those in kept 
   expect(asked).toHaveLength(2);
 });
 
+/** A Pi session's lines for one shell command and what it printed. */
+const shellCall = (command: string, printed: string, at: number) =>
+  [
+    {
+      role: "assistant",
+      content: [{ type: "toolCall", id: "call-1", name: "bash", arguments: { command } }],
+    },
+    {
+      role: "toolResult",
+      toolCallId: "call-1",
+      toolName: "bash",
+      content: [{ type: "text", text: `exit 0\n${printed}` }],
+      isError: false,
+    },
+  ]
+    .map((message, n) => {
+      const timestamp = new Date(at).toISOString();
+      return `${JSON.stringify({ type: "message", id: `m${n}`, timestamp, message })}\n`;
+    })
+    .join("");
+
+const CONVERSATION = ["sessions", "2026-09-20T16-05-00-000Z_01a09ddd.jsonl"];
+const MOVE = "3f0c9a52-6d1e-4b7a-9c58-2e41d7b06f93";
+
 /**
  * A work service's folder on `COMPUTER` with one open task, beside the record
  * of the first mate arriving there and the ledger that came with it.
@@ -151,6 +179,21 @@ function arrival(ledger: { outputsRead: string[] }) {
     /** A file of the task's, on the service before the hand-over and in the first mate's folder after it. */
     there: (...file: string[]) => join(workDir, "tasks", "t-1", ...file),
     here: (...file: string[]) => join(paths.crewmatesDir, "t-1", ...file),
+    /** The record of the first mate that took over there at `at`, under `MOVE`. */
+    tookOver: (at: number) =>
+      put(
+        join(homeData, "devices", "take-over.json"),
+        JSON.stringify({
+          version: 1,
+          id: MOVE,
+          at,
+          homeNumber: 2,
+          deviceId: COMPUTER,
+          name: "Mac Studio",
+          stream: "0f6c2f9e-91a4-4e4e-8f0b-5d1c7f3a2b60",
+          seq: 41,
+        }),
+      ),
     handOver: (move: string) =>
       handOverWork({
         workDir,
@@ -191,43 +234,24 @@ it.each([
 );
 
 // INF-18841: "one check fails when such content is left in a live place". A takeover starts from a
-// copy, so an hour the first mate before it noted after that copy is in no ledger here, while the
-// computers that kept working hold the words.
-it("reads each task open at a takeover once more when everything read before it is due", async () => {
+// copy, so an hour or a saved file the first mate before it noted after that copy is in no ledger
+// here, while the computers that kept working hold both.
+it("reads each task open at a takeover once more when everything read before it is due, and removes the file its words name", async () => {
   const at = arrival({ outputsRead: ["", COMPUTER] });
   const tookOver = Date.now();
-  const move = "3f0c9a52-6d1e-4b7a-9c58-2e41d7b06f93";
-  const conversation = ["sessions", "2026-09-20T16-05-00-000Z_01a09ddd.jsonl"];
-  const words = fencedAnswer("Payment is due by Nov 4.", {
-    label: GOOGLE_DATA_FENCE,
-    value: "8c70499a67b71008",
-    at: tookOver - DAY,
-  });
-  const message = {
-    role: "toolResult",
-    toolCallId: "call-1",
-    toolName: "bash",
-    content: [{ type: "text", text: `exit 0\n${words}` }],
-    isError: false,
-  };
-  at.put(at.there(...conversation), `${JSON.stringify({ type: "message", id: "m1", message })}\n`);
-  const read = new Date(tookOver - DAY);
-  utimesSync(at.there(...conversation), read, read);
-  at.put(
-    join(at.paths.userData, "devices", "take-over.json"),
-    JSON.stringify({
-      version: 1,
-      id: move,
-      at: tookOver,
-      homeNumber: 2,
-      deviceId: COMPUTER,
-      name: "Mac Studio",
-      stream: "0f6c2f9e-91a4-4e4e-8f0b-5d1c7f3a2b60",
-      seq: 41,
-    }),
+  const invoice = ["temp", "handover", "0123456789abcdef-invoice-2214.pdf"];
+  const brief = ["temp", "handover", "00112233445566aa-brief.pdf"];
+  const words = fencedAnswer(
+    `Payment is due by Nov 4. See 00112233445566aa-brief.pdf.\n${JSON.stringify({ path: `/work/tasks/t-1/${invoice.join("/")}` })}`,
+    { label: GOOGLE_DATA_FENCE, value: "8c70499a67b71008", at: tookOver - DAY },
   );
+  at.put(at.there(...CONVERSATION), shellCall("cat notes.txt", words, tookOver - DAY));
+  const read = new Date(tookOver - DAY);
+  utimesSync(at.there(...CONVERSATION), read, read);
+  for (const file of [invoice, brief]) at.put(at.there(...file), "made-up bytes");
+  at.tookOver(tookOver);
 
-  await at.handOver(move);
+  await at.handOver(MOVE);
   let now = tookOver;
   const released: string[] = [];
   const tick = passOver({
@@ -242,20 +266,99 @@ it("reads each task open at a takeover once more when everything read before it 
       cards: { scheduleBroadcast: () => {} },
     },
   });
-  const saved = () => readFileSync(at.here(...conversation), "utf8");
+  const saved = () => readFileSync(at.here(...CONVERSATION), "utf8");
 
   for (const days of [0, GOOGLE_DATA_KEPT.days - 2]) {
     now = tookOver + days * DAY;
     await tick();
     expect(saved()).toContain("Payment is due by Nov 4.");
+    expect(existsSync(at.here(...invoice))).toBe(true);
   }
 
   now = tookOver + (GOOGLE_DATA_KEPT.days + 1) * DAY;
   await tick();
   expect(saved()).toContain(`exit 0\\n${outsideDataDeletedNote(GOOGLE_DATA_KEPT.what)}`);
+  expect(existsSync(at.here(...invoice))).toBe(false);
+  // A file someone handed the task, which the message only mentions, is not Google's.
+  expect(existsSync(at.here(...brief))).toBe(true);
   await tick();
   expect(released).toEqual(["t-1"]);
 });
+
+// The Antigravity program's store goes whole, and the crewmate's conversation with it, so it goes
+// only on what is known of it, never because a takeover may have missed something.
+it("keeps the Antigravity conversation of a task open at a takeover that holds nothing from outside", async () => {
+  const at = arrival({ outputsRead: ["", COMPUTER] });
+  const tookOver = Date.now();
+  const store = [
+    "sessions",
+    "antigravity",
+    "antigravity-cli",
+    "conversations",
+    "11111111-2222-4333-8444-555555555555.db",
+  ];
+  at.put(at.there(...store), "made-up conversation");
+  const talked = shellCall("node build-invoices.js", "42 invoices built.", tookOver - DAY);
+  at.put(at.there(...CONVERSATION), talked);
+  at.tookOver(tookOver);
+
+  await at.handOver(MOVE);
+  let now = tookOver;
+  const tick = passOver({ ...at, now: () => now });
+  await tick();
+  now += (GOOGLE_DATA_KEPT.days + 1) * DAY;
+  await tick();
+  expect(readFileSync(at.here(...CONVERSATION), "utf8")).toBe(talked);
+  expect(existsSync(at.here(...store))).toBe(true);
+});
+
+// INF-19921: "Refusals that earlier versions saved in a conversation also outlast the 30 days". Those
+// versions noted no hour for one. This version notes each, so a ledger it began owes no such read.
+it.each([
+  { ledger: { deleteBefore: null, hours: {}, storesOwed: true, outputsRead: [""] }, goes: true },
+  { ledger: undefined, goes: false },
+])(
+  "reads each open conversation once for refusals an earlier version saved, 30 days after the update: $goes",
+  async ({ ledger, goes }) => {
+    const paths = appPathsFor(join(scratchDir("infinitary-refusals-owed-"), "userData"));
+    const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true });
+    seedTask(tasks, { id: "t-1", title: "Answer Lena", status: "idle" });
+    const updated = Date.now();
+    if (ledger) {
+      mkdirSync(paths.integrationsDir, { recursive: true });
+      writeFileSync(join(paths.integrationsDir, "outside-reads.json"), JSON.stringify(ledger));
+    }
+    const saved = join(paths.crewmatesDir, "t-1", ...CONVERSATION);
+    mkdirSync(dirname(saved), { recursive: true });
+    writeFileSync(
+      saved,
+      shellCall(
+        "infinitary-integrations-axi call Google read_message '{}'",
+        "Gmail refused: the message from Lena Ortiz is gone.",
+        updated - DAY,
+      ),
+    );
+    let now = updated;
+    const tick = passOver({
+      paths,
+      tasks,
+      settings: new SettingsStore(freshDatabase()),
+      now: () => now,
+      integrations: {
+        kept: () => [{ label: GOOGLE_DATA_FENCE, ...GOOGLE_DATA_KEPT }],
+        legacyCalls: () => [{ label: GOOGLE_DATA_FENCE, names: ["Google"] }],
+      },
+    });
+    for (const days of [0, GOOGLE_DATA_KEPT.days - 2]) {
+      now = updated + days * DAY;
+      await tick();
+      expect(readFileSync(saved, "utf8")).toContain("Lena Ortiz");
+    }
+    now = updated + (GOOGLE_DATA_KEPT.days + 1) * DAY;
+    await tick();
+    expect(readFileSync(saved, "utf8").includes("Lena Ortiz")).toBe(!goes);
+  },
+);
 
 // INF-18075: "Google or X content past its days also goes from every message still waiting for a
 // crewmate on the first mate's computer, at the first pass after its days, whether or not the first

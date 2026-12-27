@@ -16,11 +16,17 @@ It holds file names and times, none of the words.
 A ledger without them reads as none read, so the next sweep visits those tasks and reads the whole folder once.
 An older build ignores both and drops them at its next write, so a newer one reads everything once more.
 
-It gains `takeOvers` too:
-each takeover that made a home with this ledger,
-by its time,
-with the tasks open then,
-until everything read before it is due and each was read once more (`OutsideReads.oweTakenOver`).
-A ledger without it owes none,
-and an older build drops it at its next write,
-so what only the first mate before the takeover noted then stays until the captain deletes it.
+It gains `wholeReads` too:
+conversations that may hold words no hour in the ledger names,
+each entry with the moment they are owed from,
+until everything read before it is due and each conversation was put in line to be read once more,
+whole (`OutsideReads.oweWhole`).
+A takeover adds one for the first mate and the tasks open then,
+since it starts from a copy.
+A ledger without the field was written by an earlier version,
+which noted no hour for a refusal that repeats Google's or X's words,
+so the first sweep adds one for the first mate and the tasks open at the update.
+A ledger this version begins has the field,
+empty.
+An older build drops it at its next write,
+and a newer one then owes that read again from its first sweep.
