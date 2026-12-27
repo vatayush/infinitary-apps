@@ -168,6 +168,25 @@
   justify-content: space-between;
   gap: var(--space-4);
 }
+.phone-switch-row:has(.phone-info) {
+  display: flex;
+  align-items: center;
+}
+.phone-heading-info {
+  flex-direction: row;
+  align-items: center;
+}
+.phone-info {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+}
 .phone-amount {
   display: flex;
   align-items: center;

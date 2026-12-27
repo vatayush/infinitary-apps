@@ -91,3 +91,11 @@ export const COMPUTER = (
     <path d="M8 20h8M12 16v4" />
   </Icon>
 );
+
+export const INFO = (
+  <Icon size={16}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 16v-4" />
+    <path d="M12 8h.01" />
+  </Icon>
+);

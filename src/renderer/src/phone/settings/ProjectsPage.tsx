@@ -2,6 +2,7 @@ import type { RepoPolicyPatch } from "@shared/repos";
 import { Fragment, useState } from "react";
 import { Button, Switch } from "../../design";
 import type { PhoneProject, PhoneProjects } from "../../settings/phonePages";
+import { INFO } from "../icons";
 import { ChoiceList, Heading, Note, OpenRow, PageName, Problem, Segments } from "./parts";
 import type { PhoneChanges, PhonePages } from "./usePhonePages";
 
@@ -66,7 +67,7 @@ export function ProjectPage({
     void changes.run(project.id, () =>
       window.infinitary.repos.configure(project.id, patch as RepoPolicyPatch).then(refresh),
     );
-  const { delivery, asks, decisionCards, rigor, cost } = project;
+  const { delivery, asks, mergeNotes, decisionCards, rigor, cost } = project;
   return (
     <>
       <div className="phone-group">
@@ -108,6 +109,13 @@ export function ProjectPage({
           />
         )}
       </section>
+      {mergeNotes && (
+        <MergeNotes
+          notes={mergeNotes}
+          off={changes.off}
+          onChange={(on) => save({ mergeNotes: on })}
+        />
+      )}
       {decisionCards && (
         <section className="phone-group">
           <Heading title={decisionCards.title}>{decisionCards.description}</Heading>
@@ -165,6 +173,40 @@ export function ProjectPage({
       )}
       <Problem words={changes.problem?.id === project.id ? changes.problem.words : null} />
     </>
+  );
+}
+
+/** What on and off do opens under the row: a finger never rests on a mark, so the window's own label cannot say it. */
+function MergeNotes({
+  notes,
+  off,
+  onChange,
+}: {
+  notes: NonNullable<PhoneProject["mergeNotes"]>;
+  off: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const [explained, setExplained] = useState(false);
+  return (
+    <section className="phone-group">
+      <div className="phone-switch-row">
+        <div className="phone-heading phone-heading-info">
+          <h3>{notes.title}</h3>
+          <button
+            type="button"
+            className="phone-info"
+            aria-label={notes.info}
+            aria-expanded={explained}
+            data-phone-info=""
+            onClick={() => setExplained(!explained)}
+          >
+            {INFO}
+          </button>
+        </div>
+        <Switch checked={notes.on} aria-label={notes.title} disabled={off} onChange={onChange} />
+      </div>
+      {explained && <Note>{notes.info}</Note>}
+    </section>
   );
 }
 
