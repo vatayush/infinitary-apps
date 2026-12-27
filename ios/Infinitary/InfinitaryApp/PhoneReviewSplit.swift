@@ -157,7 +157,7 @@ struct PhoneMenuPress: UIViewRepresentable {
         button.accessibilityLabel = label
         button.accessibilityValue = value
         button.press = press
-        button.highlighted = highlighted
+        button.onHighlight = highlighted
         button.showsMenuAsPrimaryAction = press == nil
         button.show(menu)
     }
@@ -168,7 +168,7 @@ struct PhoneMenuPress: UIViewRepresentable {
 
     final class Button: UIButton {
         var press: (@MainActor () -> Void)?
-        var highlighted: @MainActor (Bool) -> Void = { _ in }
+        var onHighlight: @MainActor (Bool) -> Void = { _ in }
         private var latest: PhoneReviewMenu?
         private var drawn: (label: String, pick: PhoneReviewPick?)?
 
@@ -181,7 +181,7 @@ struct PhoneMenuPress: UIViewRepresentable {
         @available(*, unavailable) required init?(coder: NSCoder) { nil }
 
         override var isHighlighted: Bool {
-            didSet { if isHighlighted != oldValue { highlighted(isHighlighted) } }
+            didSet { if isHighlighted != oldValue { onHighlight(isHighlighted) } }
         }
 
         /// Sets a new menu only when what it draws changes, so a redraw around an open menu leaves it open.
