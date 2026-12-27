@@ -1,4 +1,5 @@
-import { mkdirSync, readFileSync } from "node:fs";
+import { must, say, scenario } from "../../../tests/helpers/proofSay";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Type } from "typebox";
 import { afterEach, expect, it, vi } from "vitest";
@@ -10,6 +11,7 @@ import {
   startStubApi,
   writeAnthropicToolUse,
 } from "../../../tests/helpers/anthropicDialect";
+import { CLAUDE_SEAT_MODEL, claudeFlagship } from "../../../tests/helpers/claudeFlagship";
 import { setup } from "../../../tests/helpers/firstmateHarness";
 import { PI_CONTRACT_MODEL, piContractModels } from "../../../tests/helpers/piContractWorld";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -19,6 +21,7 @@ import {
   scriptedClaudeQuery,
   scriptedRecordsFlushed,
 } from "../../../tests/helpers/scriptedClaudeQuery";
+import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { catalogRefreshesSettled, createModelRuntime } from "../pi/modelRuntime";
 import { createPiSessionFactory } from "../pi/session";
 import { BoundsWatcher } from "../session/bounds";
@@ -146,19 +149,31 @@ it("ends a Claude client that ignores its stop before the same conversation open
   // Only the waits are the test's: the session's own files are real.
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   const handed: SDKUserMessage[] = [];
+  const configDir = scratchDir("interrupt-claude-");
   const script = scriptedClaudeQuery({
-    onInput: (input) => handed.push(input),
+    onInput: (input) => {
+      handed.push(input);
+      // The client's own transcript, without which no conversation can go on.
+      const { cwd, sessionId } = script.harness().options;
+      if (!cwd || !sessionId) return;
+      const dir = join(configDir, "projects", encodeClaudeProjectDir(cwd));
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(
+        join(dir, `${sessionId}.jsonl`),
+        `${JSON.stringify({ type: "user", uuid: input.uuid, sessionId, message: input.message })}\n`,
+      );
+    },
     ignoresEndOfInput: true,
   });
-  const claude = watcher().factory(
-    scriptedClaudeFactory({ configDir: scratchDir("interrupt-claude-"), query: script.factory }),
-  );
+  const claude = watcher().factory(scriptedClaudeFactory({ configDir, query: script.factory }));
   const alive: number[] = [];
   const f = setup({
     now: () => Date.now(),
-    piSeat: async (spec) => {
+    flagship: claudeFlagship(),
+    availableModels: () => [CLAUDE_SEAT_MODEL],
+    claudeSeat: (spec) => {
       alive.push(script.attachments.filter((client) => !client.closed()).length);
-      return claude.open({ ...spec, binding: { backend: "claude", accountId: "claude" } as never });
+      return claude.open(spec);
     },
   });
   await f.agent.converse(MESSAGE);
@@ -175,8 +190,158 @@ it("ends a Claude client that ignores its stop before the same conversation open
   await until(() => expect(handed).toHaveLength(2));
   expect(alive).toEqual([0, 0]);
   expect(script.attachments).toHaveLength(2);
+  expect(first.options.sessionId).toEqual(expect.any(String));
+  expect(script.harness().options.resume).toBe(first.options.sessionId);
   const next = JSON.stringify(handed[1]?.message.content);
   expect(next).toContain(NEXT);
   expect(next).toContain(BY_HAND);
   f.agent.dispose();
 });
+
+// ---- the live proof, on the real clock ----
+const pressTimed = async (f: ReturnType<typeof setup>) => {
+  const from = Date.now();
+  const result = await f.agent.stop.interrupt(f.agent.stop.interruptible()?.id ?? "nothing runs");
+  const ms = Date.now() - from;
+  say(`  the captain interrupts: "${result}" after ${ms} ms, busy ${f.agent.isBusy()}`);
+  must("ended within about 5 seconds", ms < 5_600, true);
+  must("busy", f.agent.isBusy(), false);
+};
+const lineIn = (text: string) => text.match(/The captain interrupted your last turn by hand.{0,330}/)?.[0] ?? "(no line)";
+
+it("pi-hung-turn", async () => {
+  scenario("pi-hung-turn", "a model request that never answers (real Pi session, local server, real clock)");
+  let w = await onPi();
+  w.stub.answer((request, res) => {
+    if (request.n > 1) answerText(request, res, "Here.");
+  });
+  await w.f.agent.converse(MESSAGE);
+  await until(() => expect(w.stub.requests).toHaveLength(1));
+  let file = w.file();
+  say("  the request reached the server, which never answers");
+  await new Promise((r) => setTimeout(r, 3_000));
+  must("busy after 3 seconds", w.f.agent.isBusy(), true);
+  await pressTimed(w.f);
+  await w.f.agent.converse(NEXT);
+  await until(() => expect(w.stub.requests).toHaveLength(2));
+  await until(() => expect(w.f.agent.isBusy()).toBe(false));
+  must("the second turn uses the same saved conversation", w.file() === file, true);
+  must("its request still holds the first message", w.words(1).includes(MESSAGE), true);
+  must("its request holds the next message", w.words(1).includes(NEXT), true);
+  say(`      the request says: ${lineIn(w.words(1))}`);
+  must("its request holds the line", w.words(1).includes(BY_HAND), true);
+  w.f.agent.dispose();
+  await catalogRefreshesSettled();
+  await api?.close();
+  api = undefined;
+
+  scenario("pi-hung-turn", "a tool that ignores its stop, so its prompt never settles (real Pi session, real clock)");
+  w = await onPi();
+  w.stub.answer((request, res) => {
+    if (request.n > 1) return answerText(request, res, "Here.");
+    beginAnthropicStream(res, 42, request.n);
+    writeAnthropicToolUse(res, 0, { id: "toolu_1", name: "stuck", args: {} });
+    finishAnthropicStream(res, "tool_use", 7);
+  });
+  await w.f.agent.converse(MESSAGE);
+  await until(() => expect(w.returns).toHaveLength(1));
+  file = w.file();
+  say("  the tool runs and does not return");
+  await new Promise((r) => setTimeout(r, 3_000));
+  await pressTimed(w.f);
+  await w.f.agent.converse(NEXT);
+  await until(() => expect(w.stub.requests).toHaveLength(2));
+  await until(() => expect(w.f.agent.isBusy()).toBe(false));
+  must("the second turn uses the same saved conversation", w.file() === file, true);
+  say(`      the request says: ${lineIn(w.words(1))}`);
+  must("its request names the tool", w.words(1).includes("your tool call stuck, which had run for"), true);
+  const settled = readFileSync(file, "utf8");
+  w.returns[0]?.();
+  await new Promise((r) => setTimeout(r, 1_000));
+  say("  the tool returns at last");
+  must("the saved conversation is unchanged", readFileSync(file, "utf8") === settled, true);
+  must("requests to the model", w.stub.requests.length, 2);
+  w.f.agent.dispose();
+}, 90_000);
+
+for (const kind of ["says it is running, then ignores the interrupt", "says nothing at all", "is still attaching for a second turn"])
+  it(`claude-hung-turn, a client that ${kind}`, async () => {
+    scenario("claude-hung-turn", `a client that ${kind} (real Claude session code, stand-in client, real clock)`);
+    const attaching = kind.startsWith("is still attaching");
+    const configDir = scratchDir("proof-claude-");
+    const handed: SDKUserMessage[] = [];
+    const script = scriptedClaudeQuery({
+      onInput: (input, emit) => {
+        handed.push(input);
+        const { cwd, sessionId } = script.harness().options;
+        if (cwd && sessionId) {
+          const dir = join(configDir, "projects", encodeClaudeProjectDir(cwd));
+          mkdirSync(dir, { recursive: true });
+          writeFileSync(join(dir, `${sessionId}.jsonl`), `${JSON.stringify({ type: "user", uuid: input.uuid, sessionId, message: input.message })}\n`);
+        }
+        if (attaching && handed.length === 1) {
+          emit({ type: "system", subtype: "session_state_changed", state: "running" });
+          emit({ type: "user", isReplay: true, uuid: input.uuid, message: input.message, parent_tool_use_id: null });
+          emit({ type: "result", subtype: "success", is_error: false, result: "Aye.", total_cost_usd: 0, modelUsage: {} });
+          emit({ type: "system", subtype: "session_state_changed", state: "idle" });
+        } else if (kind.startsWith("says it")) emit({ type: "system", subtype: "session_state_changed", state: "running" });
+      },
+      ignoresEndOfInput: true,
+    });
+    const late: (() => void)[] = [];
+    let hang = false;
+    const claude = watcher().factory(
+      scriptedClaudeFactory({
+        configDir,
+        query: script.factory,
+        accessSettings: () => (hang ? new Promise((r) => late.push(() => r({} as never))) : Promise.resolve({} as never)),
+      }),
+    );
+    const alive: number[] = [];
+    const f = setup({
+      now: () => Date.now(),
+      flagship: claudeFlagship(),
+      availableModels: () => [CLAUDE_SEAT_MODEL],
+      claudeSeat: (spec) => {
+        alive.push(script.attachments.filter((client) => !client.closed()).length);
+        return claude.open(spec);
+      },
+    });
+    await f.agent.converse(MESSAGE);
+    await until(() => expect(handed).toHaveLength(1));
+    const id = script.harness().options.sessionId;
+    if (attaching) {
+      await until(() => expect(f.agent.isBusy()).toBe(false));
+      say("  a first turn ran and ended; then its client exits, so the next message has to attach again");
+      script.harness().end();
+      await new Promise((r) => setTimeout(r, 200));
+      hang = true;
+      await f.agent.converse("count the lanterns");
+      await until(() => expect(late).toHaveLength(1));
+      hang = false;
+    }
+    await new Promise((r) => setTimeout(r, 1_000));
+    const before = script.attachments.length;
+    const inputs = handed.length;
+    say(`  the turn is stuck; clients started so far: ${before}`);
+    must("busy", f.agent.isBusy(), true);
+    await pressTimed(f);
+    must("clients alive after the press", script.attachments.filter((client) => !client.closed()).length, 0);
+    await f.agent.converse(NEXT);
+    await until(() => expect(handed).toHaveLength(inputs + 1));
+    must("clients alive each time a conversation opened", alive, [0, 0]);
+    if (attaching) {
+      late[0]?.();
+      await new Promise((r) => setTimeout(r, 1_000));
+      say("  the stopped attach finishes late");
+    }
+    must("clients alive now", script.attachments.filter((client) => !client.closed()).length, 1);
+    must("clients started since the press", script.attachments.length - before, 1);
+    say(`  first client's conversation ${id}; the new client resumes ${script.harness().options.resume}`);
+    must("the new client resumes the first one's id", script.harness().options.resume === id && id !== undefined, true);
+    const next = JSON.stringify(handed.at(-1)?.message.content);
+    say(`      it is served: ${lineIn(next)}`);
+    must("served the line and the next message", [next.includes(BY_HAND), next.includes(NEXT)], [true, true]);
+    f.agent.dispose();
+    for (const client of script.attachments) client.end();
+  }, 60_000);

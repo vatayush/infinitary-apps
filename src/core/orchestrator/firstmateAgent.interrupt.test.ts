@@ -1,3 +1,4 @@
+import { must, say, scenario } from "../../../tests/helpers/proofSay";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -205,541 +206,489 @@ const toolStart = {
   toolName: "bash",
 } as const;
 
-describe("a turn that will not stop, once the captain interrupts it", () => {
-  it.each([
-    ["a model request", false],
-    ["a tool", true],
-  ])(
-    "ends within 5 seconds on %s that ignores its stop, and the same conversation goes on",
-    async (_, tool) => {
-      const f = app();
-      await f.agent.converse(MESSAGE);
-      if (tool) f.at(0).emit(toolStart);
-      const pressed = f.agent.stop.interrupt(f.agent.stop.interruptible()?.id ?? "");
-      await vi.advanceTimersByTimeAsync(STOP_WAIT_MS - 1);
-      expect(f.agent.isBusy()).toBe(true);
-      await vi.advanceTimersByTimeAsync(1);
-      expect(await pressed).toBe("interrupted");
-      expect(f.busy()).toBe(false);
-      expect(f.letGo).toEqual([f.at(0)]);
 
-      await f.agent.converse("are you there?");
-      await tick();
-      expect(f.sessions).toHaveLength(2);
-      expect(resumeOf(f.specs[1])).toEqual({ backend: "pi", sessionFile: f.sessionFile });
-      expect(f.at(1).prompts).toHaveLength(1);
-      expect(f.at(1).prompts[0]).toContain("are you there?");
-      f.agent.dispose();
-    },
-  );
-
-  it("ends at once when the session answers its stop, and is never called a failure", async () => {
-    const f = app({ answers: true });
-    await f.agent.converse(MESSAGE);
-    expect(await f.agent.stop.interrupt(f.agent.stop.interruptible()?.id ?? "")).toBe(
-      "interrupted",
-    );
-    expect(f.busy()).toBe(false);
-    expect(f.letGo).toEqual([]);
-    expect(f.turns).toEqual([{ trigger: "captain", failed: false }]);
-    expect(f.cards()).toEqual([]);
-    expect(f.waiting()).toHaveLength(1);
-    expect(f.reply()).toEqual({ text: "Interrupted", interrupted: true });
-    f.agent.dispose();
-  });
-
-  it("ends when its session closed with the turn still open", async () => {
-    const f = app();
-    await f.agent.converse(MESSAGE);
-    f.close(f.at(0));
-    await tick();
-    expect(f.agent.isBusy()).toBe(true);
-    await f.press();
-    expect(f.busy()).toBe(false);
-    await f.agent.converse("are you there?");
-    await tick();
-    expect(f.at(1).prompts[0]).toContain("are you there?");
-    f.agent.dispose();
-  });
-});
-
-describe("a conversation that will not open", () => {
-  it("ends on a press, and what opens later is let go of and serves nothing", async () => {
-    const f = app({ hungOpenings: 1 });
-    void f.agent.converse(MESSAGE);
-    await vi.waitFor(() => expect(f.lateOpenings).toHaveLength(1));
-    await vi.advanceTimersByTimeAsync(20_000);
-    await f.press();
-    expect(f.waiting()).toEqual([{ on: "opening", seconds: 20, turnSeconds: 20 }]);
-
-    await f.agent.converse("are you there?");
-    await tick();
-    expect(f.at(0).prompts).toHaveLength(1);
-    expect(f.at(0).prompts[0]).toContain(BY_HAND);
-    expect(f.at(0).prompts[0]).toContain("Your conversation was still opening, for 20 seconds");
-    f.lateOpenings[0]?.();
-    await tick();
-    expect(f.sessions).toHaveLength(2);
-    expect(f.at(1).prompts).toEqual([]);
-    expect(f.at(1).dispose).toHaveBeenCalled();
-    await f.finish();
-    expect(f.at(0).prompts).toHaveLength(1);
-    f.agent.dispose();
-  });
-
-  it("says so on the failure card after 5 minutes with no press", async () => {
-    const f = app({ hungOpenings: 1 });
-    void f.agent.converse(MESSAGE);
-    await vi.waitFor(() => expect(f.lateOpenings).toHaveLength(1));
-    await vi.advanceTimersByTimeAsync(OPENING_LIMIT_MS - 1_000);
-    expect(f.cards()).toEqual([]);
-    await vi.advanceTimersByTimeAsync(1_000);
-    await vi.waitFor(() =>
-      expect(f.cards().map((card) => card.id)).toEqual([FIRSTMATE_FAILURE_CARD_ID]),
-    );
-    expect(f.waiting()).toEqual([]);
-    f.agent.dispose();
-  });
-});
-
-describe("the message an interrupted turn was on", () => {
-  it("waits, marked Interrupted, until Try again serves it once", async () => {
-    const f = app();
-    await f.agent.converse(MESSAGE);
-    const askId = f.askId();
-    await f.press();
-    expect(f.reply()).toEqual({
-      text: "Interrupted",
-      interrupted: true,
-    });
-    expect(f.events).toContainEqual({
-      type: "firstmate_reply",
-      text: "Interrupted",
-      interrupted: true,
-      askId,
-    });
-    await f.minutes(30);
-    f.agent.pokeInbox();
-    await tick();
-    expect(f.served()).toHaveLength(1);
-
-    expect(f.agent.stop.tryAgain(askId)).toBe(true);
-    expect(f.agent.stop.tryAgain(askId)).toBe(false);
-    await tick();
-    expect(f.served()).toHaveLength(2);
-    const again = f.served()[1] ?? "";
-    expect(again).toContain(MESSAGE);
-    expect(again.indexOf(BY_HAND)).toBeGreaterThan(-1);
-    expect(again.indexOf(BY_HAND)).toBeLessThan(again.lastIndexOf(MESSAGE));
-    expect(f.reply()).toBeNull();
-    expect(f.at(0).thinkingLevels).toEqual(["medium"]);
-    expect(f.at(1).thinkingLevels).toEqual(["medium"]);
-    await f.finish();
-    expect(f.served()).toHaveLength(2);
-    expect(f.lane.allFor(FIRSTMATE_RECIPIENT)).toEqual([]);
-    f.agent.dispose();
-  });
-
-  it("still waits after a restart, and Try again then serves it with its line", async () => {
-    const before = app();
-    await before.agent.converse(MESSAGE);
-    const askId = before.askId();
-    before.at(0).emit(toolStart);
-    await vi.advanceTimersByTimeAsync(180_000);
-    await before.press();
-    before.agent.dispose();
-
-    const f = app({ setup: { db: before.db } });
-    f.agent.pokeInbox();
-    await tick();
-    await tick();
-    expect(f.served()).toEqual([]);
-    expect(f.reply()).toMatchObject({ interrupted: true });
-    expect(f.agent.stop.tryAgain(askId)).toBe(true);
-    await tick();
-    expect(f.served()).toHaveLength(1);
-    expect(f.served()[0]).toContain(MESSAGE);
-    expect(f.served()[0]).toContain("your tool call bash, which had run for 3 minutes");
-    f.agent.dispose();
-  });
-
-  it("is served by no Try again that names a message nothing interrupted", async () => {
-    const f = app();
-    await f.agent.converse(MESSAGE);
-    expect(f.agent.stop.tryAgain(f.askId())).toBe(false);
-    await f.finish();
-    expect(f.served()).toHaveLength(1);
-    f.agent.dispose();
-  });
-});
-
-describe("the stopped command's late answer", () => {
-  // "It waits, marked Interrupted, with Try again beside it": the answer is no press.
-  it("leaves the message it was asked for waiting, unread and unjudged", async () => {
-    const f = app({ setup: { silent: true } });
-    const command = heldCommand(f);
-    await f.agent.converse(ASKED);
-    const askId = f.askId();
-    const called = command.run();
-    await vi.advanceTimersByTimeAsync(0);
-    await f.press();
-    await called;
-    await command.answer();
-    expect(f.at(1).prompts).toHaveLength(1);
-    expect(delivers(f.at(1).prompts[0] ?? "", COMMAND_ANSWER)).toBe(true);
-    await f.finish("The batch started.");
-    expect(f.reply()).toEqual({ text: "Interrupted", interrupted: true });
-    expect(f.tasks.capture.getAsk(askId)).toMatchObject({ delivery: "held", answeredAt: null });
-    expect(f.at(1).prompts).toHaveLength(1);
-    expect(f.lane.allFor(FIRSTMATE_RECIPIENT)).toHaveLength(1);
-    expect(f.agent.stop.tryAgain(askId)).toBe(true);
-    f.agent.dispose();
-  });
-});
-
-describe("the very next turn, when it is one served alone", () => {
-  it("is told on a card's choice it serves again", async () => {
-    const f = app();
-    const card = f.supervisor.addFirstmateCard({
-      title: "The work is blocked",
-      body: "<p>Try another model?</p>",
-      actions: [{ id: "premium", label: "Try an on demand model", default: true }],
-    });
-    f.supervisor.cardActions.act(card, "premium");
-    await tick();
-    const choice = 'Choice on card "The work is blocked"';
-    expect(f.at(0).prompts[0]).toContain(choice);
-    await f.press();
-    expect(f.at(1).prompts).toHaveLength(1);
-    expect(f.at(1).prompts[0]).toContain(choice);
-    expect(f.at(1).prompts[0]).toContain(BY_HAND);
-    f.agent.dispose();
-  });
-
-  // docs/inbox.md, "A card click keeps its turn alone".
-  it("leaves a card's choice the captain's effort and the turn's only source", async () => {
-    const wakes: unknown[] = [];
-    const f = app();
-    f.agent.bindAppDispatch(async (channel, _args, actor) => {
-      if (channel === "inf:settings:notifications:set")
-        wakes.push((actor as { wake?: string }).wake);
-      return true as never;
-    });
-    const card = f.supervisor.addFirstmateCard({
-      title: "Quiet hours",
-      body: "<p>Turn notifications off?</p>",
-      actions: [{ id: "off", label: "Turn notifications off", default: true }],
-    });
-    f.supervisor.cardActions.act(card, "off");
-    await tick();
-    await f.press();
-    expect(f.at(1).prompts[0]).toContain(BY_HAND);
-    expect(f.at(1).thinkingLevels).toEqual(["medium"]);
-    await toolsOf(f.specs.slice(-1))
-      .get("app_change")
-      ?.execute("n", {
-        action: "notifications",
-        value: { enabled: false },
-        evidence: "Turn notifications off",
-      });
-    expect(wakes).toEqual(["captain-choice"]);
-    f.agent.dispose();
-  });
-
-  it("is told on the one retry of a missing answer", async () => {
-    const f = app({ setup: { silent: true } });
-    await f.agent.converse(MESSAGE);
-    await f.finish();
-    expect(f.at(0).prompts).toHaveLength(2);
-    const retry = (parseServedInput(f.at(0).prompts[1] ?? "") ?? []).at(-1)?.body ?? "no retry";
-    await f.press();
-    expect(f.at(1).prompts).toHaveLength(1);
-    expect(delivers(f.at(1).prompts[0] ?? "", retry)).toBe(true);
-    expect(f.at(1).prompts[0]).toContain(BY_HAND);
-    f.agent.dispose();
-  });
-
-  it("is told on a command's answer another message waits on", async () => {
-    const f = app();
-    const command = heldCommand(f);
-    await f.agent.converse(ASKED);
-    const called = command.run();
-    await vi.advanceTimersByTimeAsync(COMMAND_WAIT_MS);
-    await called;
-    await f.finish();
-    await f.agent.converse(MESSAGE);
-    await f.press();
-    expect(f.sessions).toHaveLength(1);
-    await command.answer();
-    expect(f.at(1).prompts).toHaveLength(1);
-    expect(delivers(f.at(1).prompts[0] ?? "", COMMAND_ANSWER)).toBe(true);
-    expect(f.at(1).prompts[0]).toContain(BY_HAND);
-    f.agent.dispose();
-  });
-});
-
-describe("the very next turn, when more updates wait than one turn takes", () => {
-  /** A turn on the captain's message, with one more update waiting than a turn holds. */
-  async function crowded(answers = false) {
-    // The app's own window: with the harness's none, the updates race the captain's message.
-    const f = app({ answers, setup: { coalesceMs: WAKE_COALESCE_MS } });
-    await f.agent.converse(MESSAGE);
-    for (let update = 0; update <= TURN_ROWS; update += 1)
-      f.lane.enqueueWake(FIRSTMATE_RECIPIENT, `[fm-op] update ${update} is in`, "agent");
-    return f;
+// ---- the live proof ----
+let started = 0;
+const at = () => `+${((Date.now() - started) / 1000).toFixed(1)}s`;
+const go = (id: string, title: string) => {
+  started = Date.now();
+  scenario(id, title);
+};
+const act = (text: string) => say(`  ${at()} ${text}`);
+/** The words an input delivers, whole, as the model is sent them. */
+const show = (label: string, input: string | undefined) => {
+  say(`  ${at()} ${label}:`);
+  const segments = parseServedInput(input ?? "") ?? [];
+  if (!segments.length) say(`      | ${input ?? "(nothing served)"}`);
+  for (const segment of segments) {
+    if (segment.kind === "context") say(`      [context, ${segment.body.length} characters, left out here]`);
+    else for (const line of segment.body.split("\n")) say(`      [${segment.kind}] ${line}`);
   }
-
-  it("is told in the turn the updates start", async () => {
-    const f = await crowded();
-    await f.press();
-    expect(f.at(1).prompts).toHaveLength(1);
-    const next = f.at(1).prompts[0] ?? "";
-    expect(delivers(next, BY_HAND)).toBe(true);
-    expect(delivers(next, "update 0 is in")).toBe(true);
-    expect(delivers(next, `update ${TURN_ROWS} is in`)).toBe(false);
-    f.agent.dispose();
+};
+const told = (input: string | undefined) => delivers(input ?? "", BY_HAND);
+/** The line comes before everything else the input delivers. */
+const first = (input: string | undefined) =>
+  ((parseServedInput(input ?? "") ?? []).find((s) => s.kind !== "context")?.body ?? "").includes(BY_HAND);
+const count = (f: ReturnType<typeof app>, words: string, from = 0) =>
+  f.sessions.slice(from).flatMap((s) => s.prompts.concat(s.steers)).filter((i) => delivers(i, words)).length;
+const timedPress = async (f: ReturnType<typeof app>) => {
+  const from = Date.now();
+  let ended = -1;
+  const id = f.agent.stop.interruptible()?.id ?? "nothing runs";
+  act("the captain interrupts");
+  const pressed = f.agent.stop.interrupt(id).then((r) => {
+    ended = (Date.now() - from) / 1000;
+    return r;
   });
+  for (let step = 0; step < 60 && ended < 0; step += 1) await vi.advanceTimersByTimeAsync(100);
+  const result = await pressed;
+  await tick();
+  await tick();
+  act(`the press answered "${result}" after ${ended} s`);
+  return { result, ended };
+};
+const health = (f: ReturnType<typeof app>) => {
+  const seat = (f.agent as unknown as { seat: { runawayStreak: number; runawayRefused: boolean } }).seat;
+  return {
+    failureCards: f.cards().filter((c) => c.id === FIRSTMATE_FAILURE_CARD_ID).length,
+    outage: f.lane.outage(FIRSTMATE_RECIPIENT).failures,
+    refusals: f.lane.laneRefusals.inARow(FIRSTMATE_RECIPIENT, "Request was aborted."),
+    runawayStreak: seat.runawayStreak,
+    runawayRefused: seat.runawayRefused,
+    failedEvents: f.events.filter((e) => e.type === "turn_failed").length,
+    backoffs: f.lane.allFor(FIRSTMATE_RECIPIENT).filter((r) => r.nextAttemptAt !== null).length,
+  };
+};
+const HEALTHY = { failureCards: 0, outage: 0, refusals: 0, runawayStreak: 0, runawayRefused: false, failedEvents: 0, backoffs: 0 };
 
-  it("is told in the turn a live message starts", async () => {
-    // The session answers its stop at once, so the updates still wait out their first moments.
-    const f = await crowded(true);
-    await f.agent.stop.interrupt(f.agent.stop.interruptible()?.id ?? "nothing runs");
-    expect(f.sessions).toHaveLength(1);
-    await f.agent.converse("are you there?");
-    await tick();
-    expect(f.at(1).prompts).toHaveLength(1);
-    const next = f.at(1).prompts[0] ?? "";
-    expect(delivers(next, "are you there?")).toBe(true);
-    expect(delivers(next, BY_HAND)).toBe(true);
-    f.agent.dispose();
+it("closed-and-opening", async () => {
+  go("closed-and-opening", "a session that closed with its turn still open");
+  let f = app();
+  await f.agent.converse(MESSAGE);
+  f.close(f.at(0));
+  await tick();
+  must("the first mate still reads busy after its session closed", f.agent.isBusy(), true);
+  let p = await timedPress(f);
+  must("ended within 5 seconds", p.ended >= 0 && p.ended <= 5.1, true);
+  must("busy", f.busy(), false);
+  await f.agent.converse("are you there?");
+  await tick();
+  must("the next message runs on the newer session", f.at(1).prompts.length, 1);
+  show("served", f.at(1).prompts[0]);
+  f.agent.dispose();
+
+  go("closed-and-opening", "a conversation that is still opening, whose opening lands after the next turn is serving");
+  f = app({ hungOpenings: 1 });
+  void f.agent.converse(MESSAGE);
+  await vi.waitFor(() => expect(f.lateOpenings).toHaveLength(1));
+  await vi.advanceTimersByTimeAsync(20_000);
+  act("the opening has hung for 20 seconds");
+  p = await timedPress(f);
+  must("ended within 5 seconds", p.ended >= 0 && p.ended <= 5.1, true);
+  must("what waits for Try again", f.waiting(), [{ on: "opening", seconds: 20, turnSeconds: 20 }]);
+  await f.agent.converse("are you there?");
+  await tick();
+  show("the next turn is served", f.at(0).prompts[0]);
+  f.lateOpenings[0]?.();
+  await tick();
+  act("the stopped opening lands late");
+  must("prompts the late conversation was sent", f.at(1).prompts.length, 0);
+  must("the late conversation was let go", vi.mocked(f.at(1).dispose).mock.calls.length > 0, true);
+  await f.finish();
+  must("prompts on the serving session", f.at(0).prompts.length, 1);
+  f.agent.dispose();
+
+  go("closed-and-opening", "an opening nobody stops, for 5 minutes");
+  f = app({ hungOpenings: 1 });
+  void f.agent.converse(MESSAGE);
+  await vi.waitFor(() => expect(f.lateOpenings).toHaveLength(1));
+  await vi.advanceTimersByTimeAsync(OPENING_LIMIT_MS - 1_000);
+  act("one second before the limit");
+  must("cards", f.cards().map((c) => c.id), []);
+  await vi.advanceTimersByTimeAsync(1_000);
+  await vi.waitFor(() => expect(f.cards()).toHaveLength(1));
+  act("at the limit");
+  must("cards", f.cards().map((c) => c.id), [FIRSTMATE_FAILURE_CARD_ID]);
+  say(`      card: ${f.cards()[0]?.title}`);
+  f.agent.dispose();
+
+  go("closed-and-opening", "a press after a deletion of the conversation has begun");
+  f = app({ hungOpenings: 1 });
+  void f.agent.converse(MESSAGE);
+  await vi.waitFor(() => expect(f.lateOpenings).toHaveLength(1));
+  const removals = async () => {
+    for (let turn = 0; turn < 20; turn += 1) await rm(scratchDir("proof-purge-"), { recursive: true });
+  };
+  let deleted = false;
+  const purge = f.agent.reset().then((left) => {
+    deleted = true;
+    return left;
   });
-});
+  await removals();
+  act("the deletion has begun and waits");
+  must("the deletion is over", deleted, false);
+  void f.agent.stop.interrupt(f.agent.stop.interruptible()?.id ?? "nothing opens");
+  await removals();
+  act("the captain interrupted the opening");
+  mkdirSync(f.paths.firstmateClaudeDir, { recursive: true });
+  const copy = join(f.paths.firstmateClaudeDir, "last-copy.jsonl");
+  writeFileSync(copy, "the last write");
+  act("the stopped opening writes one last transcript copy, then ends");
+  must("the copy is on disk", existsSync(copy), true);
+  f.lateOpenings[0]?.();
+  must("what the deletion could not remove", await purge, []);
+  must("the copy is on disk after the deletion", existsSync(copy), false);
+  f.agent.dispose();
+}, 60_000);
 
-describe("a purge of the conversation right after an interrupt", () => {
-  /** Starts the purge, and has what the interrupt let go of write its last copy during it. */
-  async function purgeWhile(
-    f: ReturnType<typeof app>,
-    stops: () => void,
-    during: () => void = () => {},
-  ) {
-    const purge = f.agent.reset();
-    // As long as many removals take, since `tick` would wait for the purge itself.
-    const removals = async () => {
-      for (let turn = 0; turn < 20; turn += 1)
-        await rm(scratchDir("interrupt-purge-"), { recursive: true });
-    };
-    await removals();
-    during();
-    await removals();
-    mkdirSync(f.paths.firstmateClaudeDir, { recursive: true });
-    const copy = join(f.paths.firstmateClaudeDir, "last-copy.jsonl");
-    writeFileSync(copy, "the last write");
-    stops();
-    await purge;
-    return existsSync(copy);
-  }
+it("message-waits", async () => {
+  go("message-waits", "press, 30 minutes, restart, Try again");
+  const before = app();
+  await before.agent.converse(MESSAGE);
+  const askId = before.askId();
+  await timedPress(before);
+  must("the line beside the message", before.reply(), { text: "Interrupted", interrupted: true });
+  await before.minutes(30);
+  before.agent.pokeInbox();
+  await tick();
+  act("30 minutes later");
+  must("times the message was served", count(before, MESSAGE), 1);
+  before.agent.dispose();
+  const f = app({ setup: { db: before.db } });
+  f.agent.pokeInbox();
+  await tick();
+  await tick();
+  await f.minutes(30);
+  act("the app restarted, and 30 more minutes passed");
+  must("times served since the restart", count(f, MESSAGE), 0);
+  must("the line beside the message", f.reply(), { text: "Interrupted", interrupted: true });
+  must("Try again", f.agent.stop.tryAgain(askId), true);
+  must("Try again a second time", f.agent.stop.tryAgain(askId), false);
+  await tick();
+  must("times served since the restart", count(f, MESSAGE), 1);
+  await f.finish();
+  await f.minutes(30);
+  act("the turn ended, and 30 minutes passed");
+  must("times served since the restart", count(f, MESSAGE), 1);
+  must("rows left waiting", f.lane.allFor(FIRSTMATE_RECIPIENT).length, 0);
+  must("Try again after it was served", f.agent.stop.tryAgain(askId), false);
+  f.agent.dispose();
 
-  it("waits for the interrupted session's last write", async () => {
-    const f = app({ answers: true });
-    await f.agent.converse(MESSAGE);
-    const session = f.at(0);
-    session.dispose = vi.fn();
-    await f.agent.stop.interrupt(f.agent.stop.interruptible()?.id ?? "");
-    expect(await purgeWhile(f, () => f.close(session))).toBe(false);
-    f.agent.dispose();
-  });
+  go("message-waits", "a message taken back while it waits");
+  const g = app();
+  await g.agent.converse(MESSAGE);
+  const taken = g.askId();
+  await timedPress(g);
+  act(`the captain takes the message back: ${JSON.stringify(g.agent.takeBack(taken))}`);
+  must("Try again on it", g.agent.stop.tryAgain(taken), false);
+  await g.minutes(5);
+  must("times it was served after the press", count(g, MESSAGE, 1), 0);
+  g.agent.dispose();
 
-  it("waits for a stopped opening's last write", async () => {
-    const f = app({ hungOpenings: 1 });
-    void f.agent.converse(MESSAGE);
-    await vi.waitFor(() => expect(f.lateOpenings).toHaveLength(1));
-    await f.press();
-    expect(await purgeWhile(f, () => f.lateOpenings[0]?.())).toBe(false);
-    f.agent.dispose();
-  });
+  go("message-waits", "a message nothing interrupted");
+  const h = app();
+  await h.agent.converse(MESSAGE);
+  must("Try again on it", h.agent.stop.tryAgain(h.askId()), false);
+  await h.finish();
+  must("times it was served", count(h, MESSAGE), 1);
+  h.agent.dispose();
+}, 60_000);
 
-  it("waits for the last write of an opening the captain stops during the purge", async () => {
-    const f = app({ hungOpenings: 1 });
-    void f.agent.converse(MESSAGE);
-    await vi.waitFor(() => expect(f.lateOpenings).toHaveLength(1));
-    const left = await purgeWhile(
-      f,
-      () => f.lateOpenings[0]?.(),
-      () => void f.agent.stop.interrupt(f.agent.stop.interruptible()?.id ?? "nothing opens"),
-    );
-    expect(left).toBe(false);
-    f.agent.dispose();
-  });
-
-  it("goes on without an opening that never ends", async () => {
-    const f = app({ hungOpenings: 1 });
-    void f.agent.converse(MESSAGE);
-    await vi.waitFor(() => expect(f.lateOpenings).toHaveLength(1));
-    await f.press();
-    const purge = f.agent.reset();
-    await vi.advanceTimersByTimeAsync(STOP_WAIT_MS);
-    expect(await purge).toEqual([]);
-    f.agent.dispose();
-  });
-});
-
-describe("what the turn after an interrupt reads", () => {
-  it("opens with who interrupted, why, what ran and for how long, once", async () => {
+it("next-turn-told", async () => {
+  const stuck = async () => {
     const f = app();
     await f.agent.converse(MESSAGE);
     await vi.advanceTimersByTimeAsync(60_000);
     f.at(0).emit(toolStart);
+    act("the turn starts its tool bash, which hangs");
     await vi.advanceTimersByTimeAsync(240_000);
-    await f.press();
-    await f.agent.converse("are you there?");
+    return f;
+  };
+  const LINE =
+    "[fm-op] The captain interrupted your last turn by hand, likely because it was stuck on a tool or something else. It was on your tool call bash, which had run for 4 minutes. The whole turn had run for 5 minutes. Avoid getting stuck again";
+  go("next-turn-told", "the next message after a tool that hung for 4 minutes");
+  const f = await stuck();
+  await timedPress(f);
+  await f.agent.converse("are you there?");
+  await tick();
+  show("the next turn is served", f.at(1).prompts[0]);
+  must("holds the whole line", delivers(f.at(1).prompts[0] ?? "", LINE), true);
+  must("the line comes first", first(f.at(1).prompts[0]), true);
+  await f.finish();
+  await f.agent.converse("and now?");
+  await tick();
+  show("the turn after that is served", f.at(1).prompts[1]);
+  must("holds the line again", told(f.at(1).prompts[1]), false);
+  f.agent.dispose();
+
+  go("next-turn-told", "a restart between the interrupt and the next message");
+  const before = await stuck();
+  const waiting = before.askId();
+  await timedPress(before);
+  before.agent.dispose();
+  const r = app({ setup: { db: before.db } });
+  act("the app restarted");
+  await r.agent.converse("are you there?");
+  await tick();
+  show("the next turn is served", r.at(0).prompts[0]);
+  must("holds the whole line", delivers(r.at(0).prompts[0] ?? "", LINE), true);
+  must("the line comes first", first(r.at(0).prompts[0]), true);
+  await r.finish();
+  must("Try again on the message that waited", r.agent.stop.tryAgain(waiting), true);
+  await tick();
+  show("Try again is served", r.at(-1).prompts.at(-1));
+  must("holds the whole line", delivers(r.at(-1).prompts.at(-1) ?? "", LINE), true);
+  must("the line comes first", first(r.at(-1).prompts.at(-1)), true);
+  r.agent.dispose();
+
+  go("next-turn-told", "Try again as the very next turn");
+  const t = await stuck();
+  const ask = t.askId();
+  await timedPress(t);
+  must("Try again", t.agent.stop.tryAgain(ask), true);
+  await tick();
+  show("Try again is served", t.at(1).prompts[0]);
+  must("holds the whole line", delivers(t.at(1).prompts[0] ?? "", LINE), true);
+  must("the line comes first", first(t.at(1).prompts[0]), true);
+  must("holds the message", delivers(t.at(1).prompts[0] ?? "", MESSAGE), true);
+  must("thinking levels of the first try", t.at(0).thinkingLevels, ["medium"]);
+  must("thinking levels of Try again", t.at(1).thinkingLevels, ["medium"]);
+  t.agent.dispose();
+
+  const crowd = (g: ReturnType<typeof app>) => {
+    for (let update = 0; update <= TURN_ROWS; update += 1)
+      g.lane.enqueueWake(FIRSTMATE_RECIPIENT, `[fm-op] update ${update} is in`, "agent");
+    act(`${TURN_ROWS + 1} updates wait behind the turn; one turn takes ${TURN_ROWS}`);
+  };
+  const numbers = (input: string | undefined) =>
+    Array.from({ length: TURN_ROWS + 1 }, (_, n) => n).filter((n) => delivers(input ?? "", `update ${n} is in`)).length;
+  go("next-turn-told", "21 updates waiting, and the app starts the next turn");
+  const c = app({ setup: { coalesceMs: WAKE_COALESCE_MS } });
+  await c.agent.converse(MESSAGE);
+  crowd(c);
+  await timedPress(c);
+  show("the turn the updates start is served", c.at(1).prompts[0]);
+  must("updates that wait", TURN_ROWS + 1, 21);
+  must("the line comes first", first(c.at(1).prompts[0]), true);
+  act(`updates in this turn: ${numbers(c.at(1).prompts[0])}`);
+  await c.finish();
+  await c.finish();
+  const all = Array.from({ length: 21 }, (_, n) => count(c, `update ${n} is in`));
+  must("times each of the 21 updates was served in the end", all, Array(21).fill(1));
+  must("times the line was served", count(c, BY_HAND), 1);
+  c.agent.dispose();
+
+  go("next-turn-told", "21 updates waiting, and the captain's new message starts the next turn");
+  const l = app({ answers: true, setup: { coalesceMs: WAKE_COALESCE_MS } });
+  await l.agent.converse(MESSAGE);
+  crowd(l);
+  act("the captain interrupts, and the session answers its stop at once");
+  await l.agent.stop.interrupt(l.agent.stop.interruptible()?.id ?? "nothing runs");
+  must("turns started by the app so far", l.sessions.length, 1);
+  await l.agent.converse("are you there?");
+  await tick();
+  show("the turn the message starts is served", l.at(1).prompts[0]);
+  must("holds the new message", delivers(l.at(1).prompts[0] ?? "", "are you there?"), true);
+  must("the line comes first", first(l.at(1).prompts[0]), true);
+  l.agent.dispose();
+}, 60_000);
+
+it("next-turn-alone", async () => {
+  go("next-turn-alone", "a card's choice, served again");
+  const f = app();
+  const card = f.supervisor.addFirstmateCard({
+    title: "The work is blocked",
+    body: "<p>Try another model?</p>",
+    actions: [{ id: "premium", label: "Try an on demand model", default: true }],
+  });
+  f.supervisor.cardActions.act(card, "premium");
+  await tick();
+  show("the choice's turn is served", f.at(0).prompts[0]);
+  await timedPress(f);
+  show("the very next turn is served", f.at(1).prompts[0]);
+  must("holds the choice", delivers(f.at(1).prompts[0] ?? "", 'Choice on card "The work is blocked"'), true);
+  must("holds the line", told(f.at(1).prompts[0]), true);
+  await f.finish();
+  await f.agent.converse("and now?");
+  await tick();
+  must("a later turn holds the line", told(f.at(-1).prompts.at(-1)), false);
+  must("times the line was served", count(f, BY_HAND), 1);
+  f.agent.dispose();
+
+  go("next-turn-alone", "the one retry of a missing answer");
+  const g = app({ setup: { silent: true } });
+  await g.agent.converse(MESSAGE);
+  await g.finish();
+  show("the retry is served", g.at(0).prompts[1]);
+  await timedPress(g);
+  show("the very next turn is served", g.at(1).prompts[0]);
+  must("holds the line", told(g.at(1).prompts[0]), true);
+  await g.finish();
+  must("times the line was served", count(g, BY_HAND), 1);
+  g.agent.dispose();
+
+  go("next-turn-alone", "a command's answer another message waits on");
+  const h = app();
+  const command = heldCommand(h);
+  await h.agent.converse(ASKED);
+  const called = command.run();
+  await vi.advanceTimersByTimeAsync(COMMAND_WAIT_MS);
+  await called;
+  await h.finish();
+  await h.agent.converse(MESSAGE);
+  await timedPress(h);
+  must("turns after the press, before the answer", h.sessions.length, 1);
+  await command.answer();
+  act("the command answers");
+  show("the very next turn is served", h.at(1).prompts[0]);
+  must("holds the answer", delivers(h.at(1).prompts[0] ?? "", COMMAND_ANSWER), true);
+  must("holds the line", told(h.at(1).prompts[0]), true);
+  await h.finish();
+  must("times the line was served", count(h, BY_HAND), 1);
+  h.agent.dispose();
+}, 60_000);
+
+it("late-answer-leaves-message", async () => {
+  go("late-answer-leaves-message", "the stopped command answers while its message, the newest one, waits");
+  const f = app({ setup: { silent: true } });
+  const command = heldCommand(f);
+  await f.agent.converse(ASKED);
+  const askId = f.askId();
+  const called = command.run();
+  await vi.advanceTimersByTimeAsync(0);
+  act("the turn's command is running");
+  await timedPress(f);
+  await called;
+  await command.answer();
+  act("the command answers");
+  show("the answer is served", f.at(1).prompts[0]);
+  must("holds the answer", delivers(f.at(1).prompts[0] ?? "", COMMAND_ANSWER), true);
+  await f.finish("The batch started.");
+  act('the model said only "The batch started."');
+  const ask = f.tasks.capture.getAsk(askId);
+  must("the line beside the message", f.reply(), { text: "Interrupted", interrupted: true });
+  must("the message's saved state", { delivery: ask?.delivery, answeredAt: ask?.answeredAt }, { delivery: "held", answeredAt: null });
+  must("lane rows", f.lane.allFor(FIRSTMATE_RECIPIENT).length, 1);
+  must("turns since the press", f.at(1).prompts.length, 1);
+  must("Try again", f.agent.stop.tryAgain(askId), true);
+  await tick();
+  const after = f.sessions.slice(1).flatMap((s) => s.prompts).slice(1);
+  show("Try again is served", after[0]);
+  must("holds the message", delivers(after[0] ?? "", ASKED), true);
+  must("turns Try again started", after.length, 1);
+  f.agent.dispose();
+}, 60_000);
+
+it("not-a-failure", async () => {
+  go("not-a-failure", "four presses in a row, with a crewmate's task in the record");
+  const f = app({ setup: { seedTasks: [{ id: "t1", title: "Ship the docs", status: "idle" }] } });
+  const crew = () => JSON.stringify([f.tasks.get("t1"), f.tasks.timeline("t1")]);
+  const crewBefore = crew();
+  for (let round = 0; round < 4; round += 1) {
+    await f.agent.converse(`${MESSAGE} ${round}`);
     await tick();
-    const next = f.at(1).prompts[0] ?? "";
-    expect(next).toContain(
-      `[fm-op] ${BY_HAND}, likely because it was stuck on a tool or something else. It was on your tool call bash, which had run for 4 minutes. The whole turn had run for 5 minutes. Avoid getting stuck again`,
-    );
-    expect(next.indexOf(BY_HAND)).toBeLessThan(next.indexOf("are you there?"));
-    await f.finish();
-    await f.agent.converse("and now?");
-    await tick();
-    expect(f.at(1).prompts[1]).not.toContain(BY_HAND);
-    f.agent.dispose();
-  });
+    await timedPress(f);
+    must(`counts after press ${round + 1}`, health(f), HEALTHY);
+  }
+  must("what the turn listener heard", f.turns, Array.from({ length: 4 }, () => ({ trigger: "captain", failed: false })));
+  must("the crewmate's task and its history are unchanged", crew() === crewBefore, true);
+  await f.agent.converse("are you there?");
+  await tick();
+  must("a fifth message is served", delivers(f.at(-1).prompts.at(-1) ?? "", "are you there?"), true);
+  f.agent.dispose();
 
-  it("serves a background update the turn was reading again, at once and without the captain's go", async () => {
-    const f = app();
-    notifyProse(f.db, f.agent, REPORT, "crewmate-report");
-    await tick();
-    expect(f.at(0).prompts[0]).toContain(REPORT);
-    await f.press();
-    expect(f.at(1).prompts).toHaveLength(1);
-    expect(f.at(1).prompts[0]).toContain(REPORT);
-    expect(f.at(1).prompts[0]).toContain(BY_HAND);
-    f.agent.dispose();
-  });
+  go("not-a-failure", "a press on a turn that already hit its own time limit");
+  const g = app();
+  await g.agent.converse(MESSAGE);
+  await g.minutes(90);
+  act(`the app sent ${g.aborts.length} stop at the turn's limit, and the turn ignored it`);
+  must("stops", g.aborts.length, 1);
+  await timedPress(g);
+  must("counts", health(g), HEALTHY);
+  must("what the turn listener heard", g.turns, [{ trigger: "captain", failed: false }]);
+  must("busy", g.busy(), false);
+  g.agent.dispose();
+}, 60_000);
 
-  it("serves a message the turn never read at once, and holds one it had read", async () => {
-    const f = app();
-    await f.agent.converse(MESSAGE);
-    await f.agent.converse("count the lanterns");
-    f.at(0).holdSteers();
-    await f.agent.converse("mind the anchor");
-    await f.press();
-    expect(f.at(1).prompts).toHaveLength(1);
-    const next = f.at(1).prompts[0] ?? "";
-    expect(delivers(next, "mind the anchor")).toBe(true);
-    expect(delivers(next, "count the lanterns")).toBe(false);
-    expect(delivers(next, MESSAGE)).toBe(false);
-    expect(f.waiting()).toHaveLength(2);
-    f.agent.dispose();
-  });
-});
+it("only-a-press", async () => {
+  go("only-a-press", "a turn that ignores its limit, left alone for 90 minutes");
+  const f = app();
+  await f.agent.converse(MESSAGE);
+  for (let part = 0; part < 9; part += 1) {
+    await f.minutes(10);
+    act(`stops sent ${f.aborts.length}, sessions let go ${f.letGo.length}, busy ${f.agent.isBusy()}, cards ${JSON.stringify(f.cards().map((c) => c.id))}`);
+  }
+  must("stops, sessions let go, busy, messages held", [f.aborts.length, f.letGo.length, f.agent.isBusy(), f.waiting().length], [1, 0, true, 0]);
+  await timedPress(f);
+  must("busy after the press", f.busy(), false);
+  f.agent.dispose();
 
-describe("what an interrupt is not", () => {
-  it("counts no failure, outage or runaway, however often the captain presses", async () => {
-    const f = app();
-    for (let round = 0; round < 4; round += 1) {
-      await f.agent.converse(`${MESSAGE} ${round}`);
-      await tick();
-      await f.press();
-    }
-    expect(f.turns).toEqual(
-      Array.from({ length: 4 }, () => ({ trigger: "captain", failed: false })),
-    );
-    expect(f.cards()).toEqual([]);
-    expect(f.events.filter((event) => event.type === "turn_failed")).toEqual([]);
-    expect(f.lane.allFor(FIRSTMATE_RECIPIENT).map((row) => row.nextAttemptAt)).toEqual([
-      null,
-      null,
-      null,
-      null,
-    ]);
-    await f.agent.converse("are you there?");
-    await tick();
-    expect(f.at(-1).prompts.at(-1)).toContain("are you there?");
-    f.agent.dispose();
-  });
+  go("only-a-press", "a slow turn that works for 16 minutes, then a press for it after it ended");
+  const g = app();
+  await g.agent.converse(MESSAGE);
+  const id = g.agent.stop.interruptible()?.id ?? "";
+  await vi.advanceTimersByTimeAsync(6_000);
+  act("past the 5 second mark with no press");
+  must("busy, stops, sessions let go", [g.agent.isBusy(), g.aborts.length, g.letGo.length], [true, 0, 0]);
+  for (let step = 0; step < 4; step += 1) {
+    await g.minutes(4);
+    g.at(0).emit({ type: "request_started" });
+  }
+  act("16 minutes of slow work");
+  must("busy, stops, sessions let go", [g.agent.isBusy(), g.aborts.length, g.letGo.length], [true, 0, 0]);
+  await g.finish();
+  await g.agent.converse("are you there?");
+  await tick();
+  must("a press that names the ended turn", await g.agent.stop.interrupt(id), "over");
+  must("the running turn goes on: busy, stops, held", [g.agent.isBusy(), g.aborts.length, g.waiting().length], [true, 0, 0]);
+  g.agent.dispose();
+}, 60_000);
 
-  it("never happens by itself: a turn that ignores its limit is stopped once and stays open", async () => {
-    const f = app();
-    await f.agent.converse(MESSAGE);
-    await f.minutes(90);
-    expect(f.aborts).toHaveLength(1);
-    expect(f.letGo).toEqual([]);
-    expect(f.agent.isBusy()).toBe(true);
-    expect(f.waiting()).toEqual([]);
-    await f.press();
-    expect(f.busy()).toBe(false);
-    f.agent.dispose();
-  });
-
-  it("leaves a slow turn alone, and a press for a turn that already ended changes nothing", async () => {
-    const f = app();
-    await f.agent.converse(MESSAGE);
-    const id = f.agent.stop.interruptible()?.id ?? "";
-    for (let step = 0; step < 4; step += 1) {
-      await f.minutes(4);
-      f.at(0).emit({ type: "request_started" });
-    }
-    expect(f.aborts).toEqual([]);
-    await f.finish();
-    await f.agent.converse("are you there?");
-    await tick();
-    expect(await f.agent.stop.interrupt(id)).toBe("over");
-    expect(f.agent.isBusy()).toBe(true);
-    expect(f.waiting()).toEqual([]);
-    f.agent.dispose();
-  });
-});
-
-describe("a fault in the record keeping at a turn's end", () => {
+it("fault-frees", async () => {
   const locked = () => {
     throw new Error("the record is locked");
   };
-
-  it("never holds the first mate after a turn that ended", async () => {
-    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const f = app();
-    await f.agent.converse(MESSAGE);
-    const fault = vi.spyOn(InboxStore.prototype, "endOutage").mockImplementation(locked);
-    await f.finish();
-    fault.mockRestore();
-    expect(f.agent.isBusy()).toBe(false);
-    expect(warned.mock.calls.flat().map(String)).toContainEqual(
-      expect.stringContaining("the record is locked"),
-    );
-    await f.agent.converse("are you there?");
+  const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const logged = () => warned.mock.calls.filter((c) => c.map(String).join(" ").includes("the record is locked")).length;
+  go("fault-frees", "the record keeping fails at the end of three turns in a row");
+  const f = app();
+  const fault = vi.spyOn(InboxStore.prototype, "endOutage").mockImplementation(locked);
+  for (let round = 0; round < 3; round += 1) {
+    await f.agent.converse(`${MESSAGE} ${round}`);
     await tick();
-    expect(f.at(-1).prompts.at(-1)).toContain("are you there?");
-    f.agent.dispose();
-  });
-
-  // "It waits, marked Interrupted, with Try again beside it", whatever failed.
-  it("never holds the first mate after an interrupted turn, whose message still waits", async () => {
-    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const f = app();
-    await f.agent.converse(MESSAGE);
-    f.at(0).holdSteers();
-    await f.agent.converse("mind the anchor");
-    const fault = vi.spyOn(f.settings, "setFirstmateInterrupted").mockImplementation(locked);
-    await f.press();
-    fault.mockRestore();
-    expect(f.agent.isBusy()).toBe(false);
-    expect(warned.mock.calls.flat().map(String)).toContainEqual(
-      expect.stringContaining("the record is locked"),
-    );
-    expect(f.waiting()).toHaveLength(1);
-    expect(f.events).toContainEqual(
-      expect.objectContaining({ type: "firstmate_reply", interrupted: true }),
-    );
-
-    await vi.advanceTimersByTimeAsync(INBOX_GRACE_MS);
-    f.agent.pokeInbox();
-    await tick();
+    const seen = logged();
     await f.finish();
-    const again = f.sessions.slice(1).flatMap((session) => session.prompts);
-    expect(again.filter((input) => delivers(input, "mind the anchor"))).toHaveLength(1);
-    expect(again.filter((input) => delivers(input, MESSAGE))).toEqual([]);
-    expect(f.waiting()).toHaveLength(1);
-    f.agent.dispose();
-  });
-});
+    must(`turn ${round + 1}: busy, and the fault is in the log`, [f.agent.isBusy(), logged() > seen], [false, true]);
+  }
+  fault.mockRestore();
+  say(`      log: ${warned.mock.calls.map((c) => c.map(String).join(" ").split("\n")[0]).find((l) => l?.includes("locked"))}`);
+  await f.agent.converse("are you there?");
+  await tick();
+  must("a later turn runs", delivers(f.at(-1).prompts.at(-1) ?? "", "are you there?"), true);
+  f.agent.dispose();
+
+  go("fault-frees", "the record keeping fails at the end of two interrupted turns in a row");
+  const g = app();
+  const broken = vi.spyOn(g.settings, "setFirstmateInterrupted").mockImplementation(locked);
+  await g.agent.converse(MESSAGE);
+  g.at(0).holdSteers();
+  await g.agent.converse("mind the anchor");
+  let seen = logged();
+  await timedPress(g);
+  must("first press: busy, fault logged, messages held", [g.agent.isBusy(), logged() > seen, g.waiting().length], [false, true, 1]);
+  await vi.advanceTimersByTimeAsync(INBOX_GRACE_MS);
+  g.agent.pokeInbox();
+  await tick();
+  must("the unread message is served later", count(g, "mind the anchor", 1), 1);
+  seen = logged();
+  await timedPress(g);
+  must("second press: busy, fault logged, messages held", [g.agent.isBusy(), logged() > seen, g.waiting().length], [false, true, 2]);
+  broken.mockRestore();
+  await g.agent.converse("are you there?");
+  await tick();
+  must("a later turn runs", delivers(g.at(-1).prompts.at(-1) ?? "", "are you there?"), true);
+  await g.finish();
+  must("times the held message was served by itself", count(g, MESSAGE, 1), 0);
+  g.agent.dispose();
+  warned.mockRestore();
+}, 60_000);

@@ -1,3 +1,4 @@
+import { must, say, scenario } from "../../../tests/helpers/proofSay";
 import { parseServedInput } from "@shared/servedFrame";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -209,6 +210,7 @@ async function run(c: Case) {
 
 describe("every order of a turn's interrupt, its late return, its command and Try again", () => {
   it("runs no command twice and loses no message", async () => {
+    scenario("nothing-twice-or-lost", "every order; after each press the old session also asks for one more command, which must be refused");
     const wrong: unknown[] = [];
     for (const c of CASES) {
       const retried = c.retry === "never" ? 0 : 1;
@@ -225,7 +227,9 @@ describe("every order of a turn's interrupt, its late return, its command and Tr
       };
       const got = await run(c).catch((caught: unknown) => ({ threw: String(caught) }));
       if (JSON.stringify(got) !== JSON.stringify(expected)) wrong.push({ c, got, expected });
+      say(`  ${JSON.stringify(got) === JSON.stringify(expected) ? "ok   " : "WRONG"} ${JSON.stringify(c)} -> ${JSON.stringify(got)}`);
     }
+    must("orders run, orders wrong", [CASES.length, wrong.length], [264, 0]);
     expect(CASES).toHaveLength(264);
     expect(wrong.slice(0, 5)).toEqual([]);
   }, 180_000);
