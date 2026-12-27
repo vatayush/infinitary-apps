@@ -72,10 +72,13 @@ export async function removeSavedFiles(
 /**
  * The kept name of a hand-over file where a text says its path, as the
  * answer that saved it does (`saveDeliveredFile`). A name alone may be that
- * of a file someone handed the task, which a place only repeats.
+ * of a file someone handed the task, which a place only repeats. The folder
+ * is matched before the name, not looked back for from it: a look back reads
+ * a run of slashes again from each one, and any sender can write a run long
+ * enough to hold the main thread for minutes.
  */
 const NAMED_FILE = new RegExp(
-  `(?<=[\\\\/]${HANDOVER_IN_DIR_NAME}[\\\\/]+)${HANDOVER_FILE_NAME.source.slice(1, -1)}`,
+  `[\\\\/]${HANDOVER_IN_DIR_NAME}[\\\\/]+(${HANDOVER_FILE_NAME.source.slice(1, -1)})`,
   "g",
 );
 
@@ -411,7 +414,8 @@ async function eachDue(
       ...rule,
       due: (label, at, words) => {
         const due = rule.due(label, at, words);
-        for (const [name] of words?.matchAll(NAMED_FILE) ?? []) (due ? named : stay).add(name);
+        for (const [, name = ""] of words?.matchAll(NAMED_FILE) ?? [])
+          (due ? named : stay).add(name);
         return due;
       },
     };
