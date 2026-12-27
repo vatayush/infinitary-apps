@@ -524,6 +524,10 @@ jobs:
             SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) INFINITARY_LIBTAILSCALE' \
             LIBRARY_SEARCH_PATHS="\$(inherited) \"$ts_out\"" \
             OTHER_LDFLAGS='$(inherited) -ltailscale_ios_sim -lresolv'
+      # Outside request #1382: the browser part drives a task's browser, whose engine is Google Chrome.
+      - name: Install Google Chrome for the browser part
+        if: ${{ steps.scope.outputs.gate == 'true' && (contains(toJSON(matrix.passes), '"browser"') || (!matrix.passes && (inputs.source_commit != '' || contains(inputs.parts, 'browser')))) }}
+        uses: ./Application Support/firstmate/.github/actions/google-chrome
       # test-phone owns a fresh HOME, real fixture and simulators, and disables signing.
       # It checks Swift trust, native recovery and the published client; pnpm check checks generated files.
       # INF-662: one gate checks and builds once, its device on one simulator it starts
