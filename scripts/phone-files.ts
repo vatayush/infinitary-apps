@@ -181,9 +181,14 @@ function phoneTree(root: string, commit: string, { inPlace = false } = {}): stri
 /** A chooser asks for one version more than once, and each writing takes about a minute. */
 const TREES = new Map<string, string>();
 
-function versionTree(root: string, commit: string, inPlace: boolean): string {
+/** Whether a commit is from before the phone files left git, so its copies are what someone committed, not a build's. */
+export function holdsPhoneFiles(root: string, commit: string): boolean {
   const held = git(root, ["ls-tree", "-r", "-z", "--name-only", "--full-tree", commit, "--", "ios", "android"]);
-  if (held.split("\0").some(isPhoneFile)) return git(root, ["rev-parse", `${commit}^{tree}`]).trim();
+  return held.split("\0").some(isPhoneFile);
+}
+
+function versionTree(root: string, commit: string, inPlace: boolean): string {
+  if (holdsPhoneFiles(root, commit)) return git(root, ["rev-parse", `${commit}^{tree}`]).trim();
   if (inPlace) {
     writePhoneFiles(root, "pipe");
     return withWritten(root, commit, root);
