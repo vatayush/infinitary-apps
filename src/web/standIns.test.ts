@@ -11,6 +11,21 @@ function tabFor(opened: string[]) {
   };
 }
 
+const PAGE: StandInContext = {
+  system: "mac",
+  push: () => {},
+  thisMac: () => null,
+  appVersion: "0.0.0",
+  leave: () => {},
+  ask: async (channel) => Promise.reject(new Error(channel)),
+  blocked: () => {},
+  takeNotified: () => null,
+  notifications: {
+    state: async () => ({ state: "unsupported" }),
+    turnOn: async () => ({ state: "unsupported" }),
+  },
+};
+
 /**
  * From the careful review of the browser door (its keyboard-save-in-browser
  * finding): every request the desktop program answers for its window is
@@ -46,12 +61,7 @@ describe("a private site's link in a paired browser", () => {
     const opened: string[] = [];
     vi.stubGlobal("window", { open: tabFor(opened) });
     const context: StandInContext = {
-      system: "mac",
-      push: () => {},
-      thisMac: () => null,
-      appVersion: "0.0.0",
-      leave: () => {},
-      blocked: () => {},
+      ...PAGE,
       ask: async (channel) =>
         channel === "inf:browser:private-sites"
           ? { available: true, sites: ["macbook", ".corp.example"] }
@@ -72,11 +82,7 @@ describe("a private site's link in a paired browser", () => {
     vi.stubGlobal("window", { open: () => null });
     const blocked: string[] = [];
     const context: StandInContext = {
-      system: "mac",
-      push: () => {},
-      thisMac: () => null,
-      appVersion: "0.0.0",
-      leave: () => {},
+      ...PAGE,
       blocked: (url) => blocked.push(url),
       ask: async () => ({ available: true, sites: ["macbook"] }),
     };
@@ -95,11 +101,7 @@ describe("a private site's link in a paired browser", () => {
     });
     const blocked: string[] = [];
     const context: StandInContext = {
-      system: "mac",
-      push: () => {},
-      thisMac: () => null,
-      appVersion: "0.0.0",
-      leave: () => {},
+      ...PAGE,
       blocked: (url) => blocked.push(url),
       ask: async () => ({ available: true, sites: ["macbook"] }),
     };
@@ -119,18 +121,8 @@ describe("the project's page opened from a paired browser", () => {
     vi.stubGlobal("window", { open: tabFor(opened) });
     const asked: string[] = [];
     const context: StandInContext = {
-      system: "mac",
-      push: () => {},
-      thisMac: () => null,
-      appVersion: "0.0.0",
-      leave: () => {},
-      blocked: () => {},
+      ...PAGE,
       ask: async (channel) => asked.push(channel),
-      takeNotified: () => null,
-      notifications: {
-        state: async () => ({ state: "unsupported" }),
-        turnOn: async () => ({ state: "unsupported" }),
-      },
     };
     answerHere("inf:app:open-external", ["https://docs.example.com/tides"], context);
     expect(asked).toEqual([]);
