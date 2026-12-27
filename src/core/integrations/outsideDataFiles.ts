@@ -80,20 +80,23 @@ const NAMED_FILE = new RegExp(
 );
 
 /**
- * Removes the hand-over files that due words name (`DueFound.named`), before
- * those words go. A ledger that began from an older copy may list none of
- * them (`OutsideReads.oweWhole`), and then these words alone say one is
- * there. So one that stays throws, for the next pass to find it named again,
- * unless it is `listed` and so tried again by its name.
+ * Removes the hand-over files that only due words name (`DueFound.named`),
+ * before those words go. A ledger that began from an older copy may list
+ * none of them (`OutsideReads.oweWhole`), and then these words alone say one
+ * is there. So one that cannot be removed throws, for the next pass to find
+ * it named again. One the ledger lists (`listed`) is left to its own days
+ * there, which start over when the same file is saved again.
  */
 export async function removeNamedFiles(
   dir: string,
   named: readonly string[],
   listed: readonly string[] = [],
 ): Promise<void> {
-  const stays = await removeSavedFiles(dir, named);
-  const lost = stays.find(({ file }) => !listed.includes(file));
-  if (lost) throw lost.error;
+  const [stays] = await removeSavedFiles(
+    dir,
+    named.filter((file) => !listed.includes(file)),
+  );
+  if (stays) throw stays.error;
 }
 
 /**
@@ -381,7 +384,8 @@ async function readFor(
  * What is due in a conversation's files. `unread` says why each file that
  * could not be read was not: the others still go, and the caller never takes
  * that conversation for clean but reads it again later. `named` holds the
- * hand-over files the due words name, as an answer that saved one does.
+ * hand-over files that due words name, as an answer that saved one does, and
+ * no words that stay: the same file saved again keeps its one kept name.
  */
 export type DueFound = { due: DueFile[]; unread: string[]; named: string[] };
 
@@ -389,28 +393,37 @@ export type DueFound = { due: DueFile[]; unread: string[]; named: string[] };
 async function eachDue(
   files: readonly string[],
   rule: ScrubRule,
-  read: (file: string, rule: ScrubRule, kept: KeptWrites) => Promise<DueFile | undefined>,
+  read: (
+    file: string,
+    rule: ScrubRule,
+    kept: KeptWrites,
+    stay: Set<string>,
+  ) => Promise<DueFile | undefined>,
 ): Promise<DueFound> {
   const found = { due: [] as DueFile[], unread: [] as string[] };
   const named = new Set<string>();
-  const naming: ScrubRule = {
-    ...rule,
-    due: (label, at, words) => {
-      const due = rule.due(label, at, words);
-      if (due) for (const [name] of words?.matchAll(NAMED_FILE) ?? []) named.add(name);
-      return due;
-    },
-  };
+  const stays = new Set<string>();
   const kept = keptWrites();
   for (const file of files) {
+    // What words that stay in this file name, apart from the others' for `ClearedFiles`.
+    const stay = new Set<string>();
+    const naming: ScrubRule = {
+      ...rule,
+      due: (label, at, words) => {
+        const due = rule.due(label, at, words);
+        for (const [name] of words?.matchAll(NAMED_FILE) ?? []) (due ? named : stay).add(name);
+        return due;
+      },
+    };
     try {
-      const due = await read(file, naming, kept);
+      const due = await read(file, naming, kept, stay);
       if (due) found.due.push(due);
     } catch (error) {
       found.unread.push(error instanceof Error ? error.message : String(error));
     }
+    for (const name of stay) stays.add(name);
   }
-  return { ...found, named: [...named] };
+  return { ...found, named: [...named].filter((name) => !stays.has(name)) };
 }
 
 /** What is due in a conversation's files, as `dueIn` finds it in each. */
@@ -446,12 +459,16 @@ export async function dueInRunning(
  * meanwhile, is tried again within a minute, and each try would read a
  * first mate's gigabytes again. The next try opens a file only when it
  * changed since or something left in it has come due. It holds no words,
- * only each file's size and change time, and when the earliest words left
- * in it were read. A file that could not be read is never one of them.
+ * only each file's size and change time, when the earliest words left in it
+ * were read, and which hand-over files they name (`DueFound.named`). A file
+ * that could not be read is never one of them.
  */
 export class ClearedFiles {
   private asked = "";
-  private readonly files = new Map<string, { size: number; mtimeMs: number; left: number }>();
+  private readonly files = new Map<
+    string,
+    { size: number; mtimeMs: number; left: number; stay: ReadonlySet<string> }
+  >();
 
   /** What is due in a conversation's files, those last written before `since` left out. */
   async dueIn(
@@ -470,8 +487,12 @@ export class ClearedFiles {
     if (asked !== this.asked) this.files.clear();
     this.asked = asked;
     const until = Math.max(...kinds.map((kind) => kind.until));
-    return eachDue(files, rule, async (file, naming, kept) => {
-      if (await this.stillClear(file, until)) return undefined;
+    return eachDue(files, rule, async (file, naming, kept, stay) => {
+      const cleared = await this.stillClear(file, until);
+      if (cleared) {
+        for (const name of cleared.stay) stay.add(name);
+        return undefined;
+      }
       let left = Number.POSITIVE_INFINITY;
       const noting: ScrubRule = {
         ...naming,
@@ -483,18 +504,21 @@ export class ClearedFiles {
       };
       const read = await readFor(file, noting, legacy, since, kept);
       if (!read || read.replaced > 0) return read;
-      this.files.set(file, { size: read.size, mtimeMs: read.mtimeMs, left });
+      this.files.set(file, { size: read.size, mtimeMs: read.mtimeMs, left, stay });
       return undefined;
     });
   }
 
-  private async stillClear(file: string, until: number): Promise<boolean> {
+  private async stillClear(
+    file: string,
+    until: number,
+  ): Promise<{ stay: ReadonlySet<string> } | undefined> {
     const cleared = this.files.get(file);
-    if (!cleared) return false;
+    if (!cleared) return undefined;
     const facts = cleared.left > until ? await stat(file).catch(() => undefined) : undefined;
-    if (facts?.size === cleared.size && facts.mtimeMs === cleared.mtimeMs) return true;
+    if (facts?.size === cleared.size && facts.mtimeMs === cleared.mtimeMs) return cleared;
     this.files.delete(file);
-    return false;
+    return undefined;
   }
 }
 

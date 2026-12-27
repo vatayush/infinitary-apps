@@ -532,7 +532,7 @@ export class SavedOutsideData {
     return join(crewmateTempDir(this.options.paths, taskId), HANDOVER_IN_DIR_NAME);
   }
 
-  /** The hand-over files due words name go first, those the ledger lists being tried again by name. */
+  /** The hand-over files due words name go first, but for those the ledger lists, which have days of their own. */
   private removeNamed(taskId: string, named: readonly string[]): Promise<void> {
     const listed = this.options.reads.filesOf(taskId).map(({ file }) => file);
     return removeNamedFiles(this.handedOverTo(taskId), named, listed);

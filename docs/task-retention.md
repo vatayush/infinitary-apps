@@ -586,6 +586,9 @@ The answer that saved a file names its path in that folder,
 so a pass that replaces the answer removes the file with it (`removeNamedFiles`),
 which reaches one the ledger does not list,
 such as one saved after the copy a takeover started from.
+The same file saved again keeps its one name there and its 30 days start over,
+so it stays while an answer that stays still names it,
+and one the ledger lists goes only by its own days there.
 A file the ledger does not list that cannot be removed keeps the answer until it can be,
 since nothing else says it is there.
 A file someone handed the task stays, whatever an answer says of its name.

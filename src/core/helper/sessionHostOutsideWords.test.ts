@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { GOOGLE_DATA_KEPT } from "@shared/integrations";
 import { fencedAnswer, GOOGLE_DATA_FENCE } from "@shared/outsideData";
@@ -177,6 +185,38 @@ describe("words from outside saved apart from a conversation on a computer that 
     expect(readFileSync(said, "utf8")).toBe(`${NOTE}\n`);
     expect(existsSync(file)).toBe(false);
     expect(existsSync(brief)).toBe(true);
+  });
+
+  // INF-19921: the same file saved again keeps its one name, and its days start over.
+  it.each([
+    { newer: "a newer answer", from: 0 },
+    // As a shell leaves a long output, which is then dated by its file.
+    { newer: "the end of a newer answer", from: 40 },
+  ])("leave the saved file they name while $newer names it too", async ({ from }) => {
+    const at = await rested();
+    const file = written(
+      join(rootOf(at), "temp", "handover", "0123456789abcdef-invoice-2214.pdf"),
+      "made-up bytes",
+    );
+    const saved = (name: string, read: number, cut = 0) => {
+      const fence = { label: GOOGLE_DATA_FENCE, value: "8c70499a67b71008", at: read };
+      const answer = fencedAnswer(JSON.stringify({ path: file }), fence);
+      const text = cut ? answer.slice(answer.indexOf("[[") + cut) : answer;
+      const path = written(join(rootOf(at), "temp", "answers", name), text);
+      utimesSync(path, new Date(read), new Date(read));
+      return path;
+    };
+    const first = saved("tasks-7f3a.txt", READ);
+    const second = saved("tasks-9c1d.txt", READ + 24 * DAY, from);
+
+    await deleteOutside(at, READ + 31 * DAY, 1);
+    expect(readFileSync(first, "utf8")).toBe(NOTE);
+    expect(readFileSync(second, "utf8")).toContain("invoice-2214.pdf");
+    expect(existsSync(file)).toBe(true);
+
+    await deleteOutside(at, READ + 55 * DAY, 2);
+    expect(readFileSync(second, "utf8")).toBe(NOTE);
+    expect(existsSync(file)).toBe(false);
   });
 
   // The first mate: "a running command may still write them. Wait until the

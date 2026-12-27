@@ -18,7 +18,11 @@ import { X_DATA_FENCE } from "@shared/x";
  * earlier pass cleaned stays as it is (`JsonLineScrub.cleaned`).
  */
 
-/** Whether a label's words read at `at` are due to go; `words` are a whole fenced span's own. */
+/**
+ * Whether a label's words read at `at` are due to go; `words` are a fenced
+ * span's own, or all that stands before a closing mark whose opening was cut
+ * off. An answer with no marks (`LegacyCalls`) comes without them.
+ */
 export type DueSpan = (label: string, at: number, words?: string) => boolean;
 
 export type ScrubRule = {
@@ -112,7 +116,7 @@ export function scrubText(text: string, rule: ScrubRule, cutAt: number): Scrubbe
     const [mark, label = "", value = ""] = found;
     cut = { label, value, end: found.index + mark.length };
   }
-  if (cut && rule.due(cut.label, cutAt)) {
+  if (cut && rule.due(cut.label, cutAt, text.slice(0, cut.end))) {
     out = rule.note(cut.label);
     from = afterReminder(text, cut.end, cut.label, cut.value);
     replaced += 1;

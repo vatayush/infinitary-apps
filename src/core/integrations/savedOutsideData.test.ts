@@ -12,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { appendFile, open, readFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/integrations";
 import { fencedAnswer, fencedSpans, GOOGLE_DATA_FENCE } from "@shared/outsideData";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
@@ -513,6 +513,48 @@ describe("words from outside in saved conversations", () => {
     // The answer only repeats this one's name: someone handed it to the task.
     expect(existsSync(brief)).toBe(true);
   });
+
+  // INF-19921: "a file a crewmate saved from Google or X twice is now removed when the first answer
+  // that names it comes due, though the second save restarted its days".
+  it.each([
+    { says: "the newer answer", listed: false },
+    // As while the command that saved it again still runs, so no conversation holds its answer yet.
+    { says: "the ledger", listed: true },
+  ])(
+    "leave an attachment saved again its newer days, where only $says tells of them",
+    async ({ listed }) => {
+      const w = await world();
+      const bytes = randomBytes(4_096);
+      const answers = async () => {
+        const path = await w.crewSaves("task-1", bytes);
+        if (!listed) w.reads.removed("task-1", [basename(path)]);
+        const fence = { label: GOOGLE_DATA_FENCE, value: "8c70499a67b71008", at: w.clock.now };
+        return { path, answer: fencedAnswer(JSON.stringify({ path }), fence) };
+      };
+      const first = await answers();
+      w.append(w.piFile, w.piTurn("call-1", first.answer));
+      w.clock.now += 24 * DAY;
+      const second = await answers();
+      expect(second.path).toBe(first.path);
+      if (!listed) w.append(join(dirname(w.piFile), "s2.jsonl"), w.piTurn("call-2", second.answer));
+
+      // A turn keeps the first sweep from finishing, so the next one skips the file it found nothing due in.
+      w.clock.now += 7 * DAY;
+      w.holding.add("task-1");
+      await w.saved.sweep();
+      expect(readFileSync(w.piFile, "utf8")).toContain("invoice-2214.pdf");
+      expect(existsSync(first.path)).toBe(true);
+      w.holding.clear();
+      w.clock.now += 60_000;
+      await w.saved.sweep();
+      expect(readFileSync(w.piFile, "utf8")).not.toContain("invoice-2214.pdf");
+      expect(existsSync(first.path)).toBe(true);
+
+      w.clock.now += 24 * DAY;
+      await w.saved.sweep();
+      expect(existsSync(first.path)).toBe(false);
+    },
+  );
 
   it("go on Google's own delete while a saved attachment cannot be removed, which goes at the first sweep that can", async () => {
     const w = await world();
