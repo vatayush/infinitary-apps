@@ -169,6 +169,9 @@ describe("a removed browser", () => {
         notifier.stop();
         expect(after).toEqual([]);
       }
+    // A save still waiting makes the scratch folder again once cleanup has removed it.
+    await pairing.saved();
+    await records.written();
     records.close();
     pairing.close();
     expect(tried).toBe(ANSWERS.length * 720);
